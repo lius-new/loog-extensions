@@ -29,7 +29,7 @@ const QUERY_FILES = ['highlights.scm', 'injections.scm'];
  * diagnostics, themes are colour themes. Keep in step with `Contributes` in Loog's
  * src/features/extensions/manifest.rs, which refuses any other name.
  */
-export const CONTRIBUTIONS = ['commands', 'themes', 'snippets', 'languages', 'highlight', 'highlight_queries', 'language_service', 'settings'];
+export const CONTRIBUTIONS = ['commands', 'themes', 'snippets', 'languages', 'highlight', 'highlight_queries', 'language_service', 'previews', 'settings'];
 export const LANGUAGE_SERVICE = ['name', 'servers', 'providers'];
 export const PROVIDER_KINDS = ['completion', 'diagnostics', 'formatting', 'code-actions', 'save-participant', 'hover', 'definition', 'document-symbols', 'signature-help', 'inlay-hints', 'references', 'workspace-symbols', 'document-highlights', 'rename', 'folding-ranges', 'selection-ranges', 'call-hierarchy', 'type-hierarchy', 'code-lens', 'format-on-type', 'execute-command', 'highlights'];
 
@@ -39,6 +39,7 @@ export const KINDS = [
   {prefix: 'loog.lsp.', name: 'language service', need: c => c.language_service?.providers?.length || c.language_service?.servers?.length, message: 'declare language service providers'},
   {prefix: 'loog.theme.', name: 'theme', need: c => c.themes?.length, message: 'contribute a theme'},
   {prefix: 'loog.queries.', name: 'highlight queries', need: c => c.highlight_queries?.length, message: 'contribute highlight queries'},
+  {prefix: 'loog.preview.', name: 'file preview', need: c => c.previews?.length, message: 'contribute a file preview'},
   {prefix: 'loog.runtime.', name: 'runtime', need: () => true, message: ''},
 ];
 export const kindOf = id => KINDS.find(kind => id.startsWith(kind.prefix));
@@ -190,6 +191,52 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
     if (typeof command?.title !== 'string' || !command.title.trim()) add('command title must not be empty');
     if (command.context !== undefined && !['document', 'window'].includes(command.context)) add('command context must be document or window');
   }
+  if (contributes.previews !== undefined) {
+    const previews = contributes.previews;
+    if (!Array.isArray(previews)) add('contributes.previews must be a list');
+    else {
+      const suffixes = new Set();
+      const checkFile = file => {
+        relative(file, 'preview renderer path');
+        const target = path.join(dir, ...file.split('/'));
+        if (!fs.existsSync(target) && !fs.existsSync(`${target}.exe`)) add(`preview renderer: ${file} is not in the package`);
+      };
+      for (const preview of previews) {
+        if (preview?.protocol !== 1) add('unsupported preview transport version');
+        if (Object.keys(preview ?? {}).some(key => !['protocol', 'extensions', 'program', 'args'].includes(key))) {
+          add('unknown field in file preview contribution');
+        }
+        if (!(manifest.capabilities ?? []).includes('process.execute-tool')) add('preview renderers require process.execute-tool');
+        if (!Array.isArray(preview?.extensions) || !preview.extensions.length) {
+          add('preview extensions must be a nonempty list');
+        } else {
+          for (const suffix of preview.extensions) {
+            if (typeof suffix !== 'string' || !/^[a-z0-9]{1,16}$/.test(suffix) || suffixes.has(suffix)) {
+              add('preview extensions must be distinct lowercase file extensions');
+            }
+            suffixes.add(suffix);
+          }
+        }
+        const program = typeof preview?.program === 'string' && /^\$\{(extension|runtime\.[a-z0-9-]+)\}\/(.+)$/.exec(preview.program);
+        try {
+          if (!program) add('preview program must name a package file or declared runtime');
+          else if (program[1] === 'extension') checkFile(program[2]);
+          else {
+            relative(program[2], 'preview runtime path');
+            const id = `loog.${program[1]}`;
+            if (!(manifest.requires ?? []).some(text => parseRequirement(text)?.id === id)) add(`preview runtime ${id} must be declared in requires`);
+          }
+          const args = preview?.args ?? [];
+          if (!Array.isArray(args) || args.length > 16 || args.some(arg => typeof arg !== 'string' || arg.length > 1024 || arg.includes('\0'))) {
+            add('invalid preview renderer arguments');
+          } else {
+            for (const arg of args) if (arg.startsWith('${extension}/')) checkFile(arg.slice('${extension}/'.length));
+          }
+        } catch (error) { add(error.message); }
+      }
+      if (suffixes.size > 32) add('preview renderers may declare up to 32 file extensions');
+    }
+  }
   for (const [kind, what] of [['themes', 'theme'], ['highlight', 'highlight'], ['languages', 'language identity'], ['snippets', 'snippet']]) {
     for (const entry of contributes[kind] ?? []) resource(entry, what);
   }
@@ -269,7 +316,7 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
   if (kind?.name === 'highlight' && !(manifest.recommends ?? []).every(item => item.startsWith('loog.lsp.'))) add('a highlight extension recommends only language service extensions (loog.lsp.*)');
 
   // Grammars run in a sandbox; a native library would not.
-  try { for (const name of files(dir)) if (NATIVE.test(name) && kind?.name !== 'language service' && kind?.name !== 'runtime') add(`${name}: native libraries are not allowed in this kind of extension`); }
+  try { for (const name of files(dir)) if (NATIVE.test(name) && !['language service', 'runtime', 'file preview'].includes(kind?.name)) add(`${name}: native libraries are not allowed in this kind of extension`); }
   catch (error) { add(error.message); }
   return {manifest, problems};
 }

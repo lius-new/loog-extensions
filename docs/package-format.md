@@ -31,7 +31,7 @@ published one must have (`loog-ext check` reports each problem):
 | `recommends` | Extension ids to suggest; a highlight extension recommends only language service extensions |
 | `capabilities` | A language service server declares `process.execute-local` |
 | `executables` | Paths the application marks executable after unpacking |
-| `contributes` | `highlight`, `highlight_queries`, `language_service`, `themes`, `snippets`, `commands`, `settings` |
+| `contributes` | `highlight`, `highlight_queries`, `language_service`, `themes`, `snippets`, `commands`, `previews`, `settings` |
 
 Categories describe a specific function. Use `Syntax Highlighting` for grammar
 packs and highlight queries, and `Language Services` for completion, hover,
@@ -48,6 +48,7 @@ any other name (`languages` and `language_servers` are not accepted):
 | `highlight_queries` | Extra colouring rules for a grammar |
 | `language_service` | Typed `providers` implemented by the extension component |
 | `themes` | Colour themes |
+| `previews` | Extension-owned editor surfaces for selected file extensions |
 
 Names must follow the scheme: `loog.lang.*` contributes highlight, `loog.lsp.*`
 declares language service providers, `loog.theme.*` a theme, `loog.queries.*` highlight
@@ -92,3 +93,12 @@ version.
 A package for a server or runtime holds that platform's program. Highlight, themes and
 highlight queries are the same everywhere and are built once, as `any`. A version is either `any`
 or a set of named platforms, never both.
+
+### File previews
+
+A `loog.preview.*` package registers lowercase suffixes in
+`contributes.previews`. Each entry declares `protocol: 1`, a package or declared
+runtime `program`, and optional fixed `args`. The package requests
+`process.execute-tool`. The renderer receives file bytes and view events from
+Loog and supplies its complete framebuffer. The PDF recipe provides a
+reference implementation in `extensions/loog.preview.pdf`.

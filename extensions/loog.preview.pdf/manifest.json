@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "loog.preview.pdf",
+  "version": "0.1.0",
+  "name": "PDF Preview",
+  "publisher": "Loog",
+  "description": "Read and navigate PDF pages in the editor.",
+  "categories": ["Productivity"],
+  "keywords": ["pdf", "preview", "document"],
+  "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/lius-new/loog-extensions",
+  "icon": "icon.svg",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "engines": {"loog": ">0.2.304"},
+  "requires": ["loog.runtime.node@^0.1.2"],
+  "capabilities": ["process.execute-tool"],
+  "contributes": {
+    "previews": [
+      {"protocol": 1, "extensions": ["pdf"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"]}
+    ]
+  }
+}

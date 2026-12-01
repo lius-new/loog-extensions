@@ -17,6 +17,28 @@ test('requirements are an id and a range', () => {
   for (const bad of ['loog.runtime.node', '@^22', 'node@^22', 'loog.runtime.node@>=a.b']) assert.equal(parseRequirement(bad), null, bad);
 });
 
+test('file previews register a versioned renderer without startup activation', t => {
+  const id = 'loog.preview.demo';
+  const dir = path.join(workspace(t), id);
+  const preview = {protocol: 1, extensions: ['sample'], program: '${runtime.node}/node', args: ['${extension}/render.mjs']};
+  const manifest = {
+    schema: 1, id, version: '0.1.0',
+    capabilities: ['process.execute-tool'], requires: ['loog.runtime.node@^0.1.2'],
+    contributes: {previews: [preview]},
+  };
+  write(dir, 'render.mjs', '');
+  write(dir, 'manifest.json', manifest);
+  assert.deepEqual(problems(dir, {publishing: false}), []);
+  preview.protocol = 2;
+  preview.extensions = ['Sample', 'demo', 'demo'];
+  manifest.requires = [];
+  write(dir, 'manifest.json', manifest);
+  const errors = problems(dir, {publishing: false}).join('\n');
+  assert.match(errors, /unsupported preview transport version/);
+  assert.match(errors, /distinct lowercase file extensions/);
+  assert.match(errors, /preview runtime loog.runtime.node must be declared/);
+});
+
 test('valid theme, language and server extensions have no problems', t => {
   const root = workspace(t);
   assert.deepEqual(problems(theme(root)), []);
