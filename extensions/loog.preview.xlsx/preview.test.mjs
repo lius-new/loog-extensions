@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import {after, test} from 'node:test';
+import {pathToFileURL} from 'node:url';
+import {extractPackage} from '../../scripts/lib/archive.mjs';
+import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
+import {removeUnder} from '../../scripts/lib/util.mjs';
+
+const here = import.meta.dirname;
+const work = path.join(here, '.work');
+const manifest = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
+const temporary = fs.mkdtempSync(path.join(work, 'test-'));
+after(() => removeUnder(work, temporary));
+const archive = path.join(here, 'dist', artifactName(manifest.id, manifest.version, hostPlatform()));
+const extension = await extractPackage(archive, temporary, manifest.id);
+const {Workbook} = await import(pathToFileURL(path.join(extension, 'workbook.mjs')));
+const {utils, write} = await import(pathToFileURL(path.join(extension, 'node_modules/xlsx/xlsx.mjs')));
+
+function sampleWorkbook() {
+  const workbook = utils.book_new();
+  const overview = utils.aoa_to_sheet([
+    ['项目', 'Date', 'Rate', 'Total', 'Pending', 'Done'],
+    ['广州市', {t: 'n', v: 45658, z: 'yyyy-mm-dd'}, {t: 'n', v: 0.42, z: '0%'},
+      {t: 'n', v: 72, f: '6*12'}, {t: 'n', f: '6*13'}, true],
+  ]);
+  utils.sheet_add_aoa(overview, [['Far right']], {origin: 'J40'});
+  utils.book_append_sheet(workbook, overview, 'Overview');
+  utils.book_append_sheet(workbook, utils.aoa_to_sheet([['Hidden']]), 'Internal');
+  utils.book_set_sheet_visibility(workbook, 'Internal', 1);
+  utils.book_append_sheet(workbook, utils.aoa_to_sheet([['天气', '温度'], ['晴', 23]]), '温度');
+  utils.book_append_sheet(workbook, utils.aoa_to_sheet([]), 'Empty');
+  return write(workbook, {type: 'buffer', bookType: 'xlsx', compression: true});
+}
+
+test('keeps worksheet coordinates and displays number formats and formula cache values', async () => {
+  const workbook = await Workbook.open(sampleWorkbook());
+  assert.deepEqual(workbook.sheets.map(sheet => sheet.name), ['Overview', '温度', 'Empty']);
+  const overview = workbook.worksheet(0);
+  assert.deepEqual([overview.rowCount, overview.columnCount], [40, 10]);
+  assert.deepEqual(overview.rows(1, 1, 0, 6), [['广州市', '2025-01-01', '42%', '72', '=6*13', 'TRUE']]);
+  assert.deepEqual(overview.rows(38, 2, 8, 10), [['', ''], ['', 'Far right']]);
+  assert.deepEqual(workbook.worksheet(1).rows(0, 2, 0, 2), [['天气', '温度'], ['晴', '23']]);
+  assert.equal(workbook.worksheet(2).rowCount, 0);
+});
+
+function packet(value) {
+  const json = Buffer.from(JSON.stringify(value));
+  const header = Buffer.alloc(4);
+  header.writeUInt32LE(json.length);
+  return Buffer.concat([header, json]);
+}
+
+const viewport = {width: 450, height: 226};
+function launch(bytes, events = []) {
+  const open = packet({kind: 'open', length: bytes.length, viewport});
+  const result = spawnSync(process.execPath, ['render.mjs'], {
+    cwd: extension, input: Buffer.concat([open, bytes, ...events.map(packet)]),
+    maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
+  });
+  assert.ifError(result.error);
+  return result;
+}
+
+function frames(output) {
+  const result = [];
+  for (let offset = 0; offset < output.length;) {
+    const width = output.readUInt32LE(offset);
+    const height = output.readUInt32LE(offset + 4);
+    const next = offset + 8 + width * height * 4;
+    assert.ok(next <= output.length);
+    result.push({width, height, data: output.subarray(offset + 8, next)});
+    offset = next;
+  }
+  return result;
+}
+
+test('packaged worker switches worksheets, restores scroll position, and handles resize', () => {
+  const pointer = x => ({kind: 'pointer', phase: 'down', button: 'primary', x, y: 48});
+  const result = launch(sampleWorkbook(), [
+    {kind: 'wheel', x: -168, y: -56},
+    pointer(190),
+    pointer(70),
+    {kind: 'resize', viewport: {width: 350, height: 180}},
+    {kind: 'key', key: 'unknown'},
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [initial, scroll, second, restored, resized, noop] = frames(result.stdout);
+  assert.notDeepEqual(initial.data, scroll.data);
+  assert.notDeepEqual(second.data, scroll.data);
+  assert.deepEqual(restored.data, scroll.data);
+  assert.deepEqual([resized.width, resized.height], [350, 180]);
+  assert.deepEqual([noop.width, noop.height, noop.data.length], [0, 0, 0]);
+});
+
+test('packaged worker rejects files without a valid workbook archive', () => {
+  const result = launch(Buffer.from('data,not a workbook'));
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout.length, 0);
+  assert.match(result.stderr.toString(), /unencrypted \.xlsx/);
+});

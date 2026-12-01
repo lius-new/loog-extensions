@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "loog.preview.xlsx",
+  "version": "0.1.0",
+  "name": "Excel Preview",
+  "publisher": "Loog",
+  "description": "Read Excel workbooks as tables in the editor.",
+  "categories": ["Productivity"],
+  "keywords": ["excel", "xlsx", "spreadsheet", "preview"],
+  "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/lius-new/loog-extensions",
+  "icon": "icon.svg",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "engines": {"loog": ">0.2.304"},
+  "requires": ["loog.runtime.node@^0.1.2"],
+  "capabilities": ["process.execute-tool"],
+  "contributes": {
+    "previews": [
+      {"protocol": 1, "extensions": ["xlsx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"]}
+    ]
+  }
+}
