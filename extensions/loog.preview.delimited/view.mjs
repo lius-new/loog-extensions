@@ -1,33 +1,30 @@
-import {colors, fill, TableView, text} from './table-view.mjs';
+import {cellAddress, dimensionsText, readOnlyStatus, TableView} from './table-view.mjs';
 
 export class DelimitedView extends TableView {
-  constructor(table, format, size) {
+  constructor(table, size, {format, encoding}) {
     super(table, size, {hasHeader: true});
-    this.format = format;
+    this.sortColumn = null;
+    this.sortDirection = 1;
+    this.fileType = format.toUpperCase();
+    this.separator = format === 'tsv' ? '制表符分隔' : '逗号分隔';
+    this.encoding = encoding.toUpperCase();
   }
 
-  button() {
-    const width = Math.min(168, Math.max(24, this.size.width - 16));
-    return {width, left: Math.max(0, this.size.width - width - 8)};
+  status() {
+    const {rowCount, columnCount} = this.table;
+    const labels = [dimensionsText(Math.max(0, rowCount - 1), columnCount), this.encoding, this.separator];
+    if (this.selected) labels.push(cellAddress({...this.selected, row: this.table.sourceRow(this.selected.row)}));
+    return readOnlyStatus(this.fileType, labels.join(' · '));
   }
 
-  toolbarPointer(x, y, {toolbar}) {
-    const {left, width} = this.button();
-    if (!this.table.rowCount || x < left || x >= left + width || y < 7 || y >= toolbar - 7) return false;
-    this.hasHeader = !this.hasHeader;
+  headerPointer(column) {
+    const direction = this.sortColumn === column ? -this.sortDirection : 1;
+    if (!this.table.sort(column, direction)) return false;
+    this.sortColumn = column;
+    this.sortDirection = direction;
+    this.selected = null;
     this.scroll(this.x, 0);
+    this.updateFind();
     return true;
-  }
-
-  paintToolbar(context, {toolbar, dataRows}) {
-    const {left, width} = this.button();
-    text(context, colors.text,
-      `${this.format.toUpperCase()}  ·  ${dataRows.toLocaleString('en-US')} rows  ·  ${this.table.columnCount.toLocaleString('en-US')} columns`,
-      12, toolbar / 2, left - 22);
-    if (this.table.rowCount && toolbar >= 26) {
-      fill(context, colors.header, left, 7, width, toolbar - 14);
-      fill(context, this.hasHeader ? colors.accent : colors.thumb, left + 8, Math.floor(toolbar / 2) - 4, 8, 8);
-      text(context, colors.headerText, 'First row as headers', left + 23, toolbar / 2, width - 29);
-    }
   }
 }

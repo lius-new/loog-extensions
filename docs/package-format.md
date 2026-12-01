@@ -97,8 +97,9 @@ or a set of named platforms, never both.
 ### File previews
 
 A `loog.preview.*` package registers lowercase suffixes in
-`contributes.previews`. Each entry declares `protocol: 1`, a package or declared
-runtime `program`, and optional fixed `args`. The package requests
+`contributes.previews`. Each entry declares a `protocol` of `1` or `2`, a package
+or declared runtime `program`, and optional fixed `args`. The package requests
 `process.execute-tool`. The renderer receives file bytes and view events from
-Loog and supplies its complete framebuffer. The PDF recipe provides a
-reference implementation in `extensions/loog.preview.pdf`.
+Loog and supplies its framebuffer. Protocol 2 also lets the renderer contribute
+native status bar nodes and handle events from its own buttons. The PDF recipe
+provides a reference implementation in `extensions/loog.preview.pdf`.

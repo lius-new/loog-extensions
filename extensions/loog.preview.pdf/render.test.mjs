@@ -5,6 +5,7 @@ import path from 'node:path';
 import {after, test} from 'node:test';
 import * as tar from 'tar';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
+import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
 const temporary = fs.mkdtempSync(path.join(import.meta.dirname, '.work', 'test-'));
@@ -39,61 +40,61 @@ function samplePdf() {
   return Buffer.from(pdf);
 }
 
-function packet(event) {
-  const json = Buffer.from(JSON.stringify(event));
-  const header = Buffer.alloc(4);
-  header.writeUInt32LE(json.length);
-  return Buffer.concat([header, json]);
-}
-
 const viewport = {width: 360, height: 260};
 const start = (events, input = samplePdf()) => {
-  const open = packet({kind: 'open', length: input.length, viewport});
+  const open = packet({kind: 'open', protocol: 2, length: input.length, viewport});
   return spawnSync(process.execPath, ['render.mjs'], {
     cwd: extension, input: Buffer.concat([open, input, ...events.map(packet)]),
     timeout: 20_000, maxBuffer: 4 * 1024 * 1024,
   });
 };
 
-function frames(bytes) {
-  const items = [];
-  let offset = 0;
-  while (offset < bytes.length) {
-    const width = bytes.readUInt32LE(offset);
-    const height = bytes.readUInt32LE(offset + 4);
-    const length = width * height * 4;
-    offset += 8;
-    assert.ok(offset + length <= bytes.length, 'whole frame');
-    items.push({width, height, pixels: bytes.subarray(offset, offset + length)});
-    offset += length;
-  }
-  return items;
-}
-
 function pixel(frame, x, y) {
   const offset = (y * frame.width + x) * 4;
-  return [...frame.pixels.subarray(offset, offset + 4)];
+  return [...frame.data.subarray(offset, offset + 4)];
 }
 
-test('renders two pages, handles toolbar input and zoom, and preserves the page on resize', () => {
+test('renders PDF thumbnails, handles native zoom button clicks and preserves the page on resize', () => {
   const result = start([
-    {kind: 'pointer', phase: 'down', button: 'primary', x: 195, y: 17},
-    {kind: 'key', key: '+'},
+    {kind: 'pointer', phase: 'down', button: 'primary', x: 45, y: 166},
+    {kind: 'ui', id: 'zoom-in', event: 'click'},
     {kind: 'resize', viewport: {width: 266, height: 218}},
-    {kind: 'key', key: 'unknown'},
+    {kind: 'ui', id: 'wrong-node', event: 'click'},
+    {kind: 'ui', id: 'zoom-fit', event: 'click'},
+    {kind: 'ui', id: 'zoom-out', event: 'click'},
   ]);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr.toString());
-  const [first, second, zoom, resized, noop] = frames(result.stdout);
+  const [first, second, zoom, resized, noop, fitted, smaller] = frames(result.stdout);
+  const [fileType, minus, readout, plus] = first.status.items;
+  assert.equal(fileType.text, 'PDF');
+  assert.deepEqual([minus.kind, readout.kind, plus.kind], ['button', 'button', 'button']);
+  assert.deepEqual([minus.width, readout.width, plus.width], [22, 40, 22]);
+  assert.match(minus.icon, /^svg-path:24x24:/);
+  assert.match(plus.icon, /^svg-path:24x24:/);
+  const scale = frame => frame.status.items.find(item => item.id === 'zoom-fit').text;
+  assert.equal(scale(first), '100%');
+  assert.equal(second.status, undefined);
+  assert.equal(scale(zoom), '115%');
+  assert.equal(resized.status, undefined);
+  assert.equal(noop.status, undefined);
+  assert.equal(scale(fitted), '100%');
+  assert.equal(scale(smaller), '85%');
   const red = [0, 0, 255, 255];
   const blue = [255, 0, 0, 255];
-  assert.deepEqual(pixel(first, 180, 140), red);
-  assert.deepEqual(pixel(second, 180, 140), blue);
-  assert.notDeepEqual(pixel(second, 2, 140), blue);
-  assert.deepEqual(pixel(zoom, 2, 140), blue);
+  const accent = [248, 140, 129, 255];
+  assert.deepEqual(pixel(first, 226, 130), red);
+  assert.deepEqual(pixel(first, 45, 50), red);
+  assert.deepEqual(pixel(first, 45, 168), blue);
+  assert.deepEqual(pixel(first, 12, 50), accent);
+  assert.notDeepEqual(pixel(second, 12, 50), accent);
+  assert.deepEqual(pixel(second, 12, 168), accent);
+  assert.deepEqual(pixel(second, 226, 130), blue);
+  assert.notDeepEqual(pixel(second, 94, 130), blue);
+  assert.deepEqual(pixel(zoom, 94, 130), blue);
   assert.deepEqual([resized.width, resized.height], [266, 218]);
-  assert.deepEqual(pixel(resized, 133, 110), blue);
-  assert.equal(noop.pixels.length, 0);
+  assert.deepEqual(pixel(resized, 167, 110), blue);
+  assert.equal(noop.data.length, 0);
 });
 
 test('reports an invalid PDF without publishing a frame', () => {

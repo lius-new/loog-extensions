@@ -7,6 +7,7 @@ import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
 import {decode, DelimitedTable} from './table.mjs';
+import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -36,16 +37,9 @@ test('TSV handles UTF-16 byte order marks, tabs in quoted cells, and sparse row 
   assert.throws(() => decode(Buffer.from([0xff, 0x81, 0x00])), /UTF-8/);
 });
 
-function packet(value) {
-  const json = Buffer.from(JSON.stringify(value));
-  const header = Buffer.alloc(4);
-  header.writeUInt32LE(json.length);
-  return Buffer.concat([header, json]);
-}
-
 const viewport = {width: 420, height: 208};
 function launch(format, input, events = []) {
-  const open = packet({kind: 'open', length: input.length, viewport});
+  const open = packet({kind: 'open', protocol: 2, length: input.length, viewport});
   const result = spawnSync(process.execPath, ['render.mjs', format], {
     cwd: extension, input: Buffer.concat([open, input, ...events.map(packet)]),
     maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
@@ -54,45 +48,62 @@ function launch(format, input, events = []) {
   return result;
 }
 
-function frames(output) {
-  const result = [];
-  for (let offset = 0; offset < output.length;) {
-    const width = output.readUInt32LE(offset);
-    const height = output.readUInt32LE(offset + 4);
-    const end = offset + 8 + width * height * 4;
-    assert.ok(end <= output.length);
-    result.push({width, height, data: output.subarray(offset + 8, end)});
-    offset = end;
-  }
-  return result;
-}
-
-test('packaged table keeps its header during vertical scrolling and handles horizontal movement', () => {
+test('packaged table keeps row one as headers while scrolling and sorting', () => {
   const lines = Array.from({length: 160}, (_, row) => `Name ${row},${row},Value ${row},Status ${row}`);
   const input = Buffer.from('Name,Amount,Description,Status\n' + lines.join('\n'));
   const result = launch('csv', input, [
     {kind: 'wheel', x: 0, y: -84},
     {kind: 'key', key: 'ArrowRight'},
-    {kind: 'pointer', phase: 'down', button: 'primary', x: 352, y: 20},
+    {kind: 'pointer', phase: 'down', button: 'primary', x: 212, y: 13},
     {kind: 'resize', viewport: {width: 370, height: 172}},
     {kind: 'key', key: 'unknown'},
   ]);
   assert.equal(result.status, 0, result.stderr.toString());
-  const [initial, vertical, horizontal, noHeader, resized, noop] = frames(result.stdout);
-  const stickyArea = viewport.width * 74 * 4;
+  const [initial, vertical, horizontal, sorted, resized, noop] = frames(result.stdout);
+  const statusText = Object.fromEntries(initial.status.items.map(({id, text}) => [id, text]));
+  assert.equal(statusText['file-type'], 'CSV');
+  assert.equal(statusText.details, '160 行 × 4 列 · UTF-8 · 逗号分隔');
+  assert.equal(statusText.readonly, '只读');
+  assert.equal(vertical.status, undefined);
+  const stickyArea = viewport.width * 26 * 4;
   assert.deepEqual(initial.data.subarray(0, stickyArea), vertical.data.subarray(0, stickyArea));
   assert.notDeepEqual(initial.data.subarray(stickyArea), vertical.data.subarray(stickyArea));
   assert.notDeepEqual(vertical.data.subarray(0, stickyArea), horizontal.data.subarray(0, stickyArea));
-  assert.notDeepEqual(horizontal.data, noHeader.data);
+  assert.notDeepEqual(horizontal.data, sorted.data);
+  assert.deepEqual(sorted.data.subarray(0, 4), horizontal.data.subarray(0, 4));
   assert.deepEqual([resized.width, resized.height], [370, 172]);
   assert.deepEqual([noop.width, noop.height, noop.data.length], [0, 0, 0]);
-  assert.deepEqual([...initial.data.subarray(0, 4)], [36, 28, 23, 255]);
+  assert.deepEqual([...initial.data.subarray(0, 4)], [22, 18, 17, 255]);
+});
+
+test('Find highlights matches in place and Escape restores the unfiltered table', () => {
+  const input = Buffer.from('Name,Amount\nZebra,2\nZinc,4\nPine,5\n');
+  const result = launch('csv', input, [
+    {kind: 'key', key: 'f', ctrl: true},
+    {kind: 'key', key: 'z'},
+    {kind: 'key', key: 'Enter'},
+    {kind: 'key', key: 'Escape'},
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [initial, opened, found, next, closed] = frames(result.stdout);
+  const color = (frame, x, y) => [...frame.data.subarray((y * frame.width + x) * 4, (y * frame.width + x) * 4 + 4)];
+  const active = [40, 86, 119, 255];
+  assert.notDeepEqual(opened.data, initial.data);
+  assert.deepEqual(color(found, 150, 41), active);
+  assert.deepEqual(color(next, 150, 64), active);
+  assert.deepEqual(color(next, 150, 91), color(initial, 150, 91));
+  assert.deepEqual(closed.data, initial.data);
 });
 
 test('packaged TSV supports empty input and returns an error for an unclosed quoted cell', () => {
   const empty = launch('tsv', Buffer.alloc(0));
   assert.equal(empty.status, 0, empty.stderr.toString());
   assert.equal(frames(empty.stdout)[0].height, viewport.height);
+  const utf16 = launch('tsv', Buffer.from('\ufeffName\tValue\rOne\t0', 'utf16le'));
+  assert.equal(utf16.status, 0, utf16.stderr.toString());
+  const statusText = Object.fromEntries(frames(utf16.stdout)[0].status.items.map(({id, text}) => [id, text]));
+  assert.equal(statusText['file-type'], 'TSV');
+  assert.equal(statusText.details, '1 行 × 2 列 · UTF-16LE · 制表符分隔');
   const malformed = launch('tsv', Buffer.from('name\tvalue\n"broken\tvalue'));
   assert.equal(malformed.status, 1);
   assert.equal(malformed.stdout.length, 0);

@@ -17,8 +17,8 @@
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 1, "extensions": ["csv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "csv"]},
-      {"protocol": 1, "extensions": ["tsv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "tsv"]}
+      {"protocol": 2, "extensions": ["csv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "csv"]},
+      {"protocol": 2, "extensions": ["tsv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "tsv"]}
     ]
   }
 }

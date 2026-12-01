@@ -30,6 +30,9 @@ test('file previews register a versioned renderer without startup activation', t
   write(dir, 'manifest.json', manifest);
   assert.deepEqual(problems(dir, {publishing: false}), []);
   preview.protocol = 2;
+  write(dir, 'manifest.json', manifest);
+  assert.deepEqual(problems(dir, {publishing: false}), []);
+  preview.protocol = 3;
   preview.extensions = ['Sample', 'demo', 'demo'];
   manifest.requires = [];
   write(dir, 'manifest.json', manifest);

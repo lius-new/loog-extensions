@@ -4,11 +4,15 @@ const tab = '\t'.charCodeAt(0);
 const quote = '"'.charCodeAt(0);
 const lineFeed = '\n'.charCodeAt(0);
 const carriageReturn = '\r'.charCodeAt(0);
+const sortLimit = 250_000;
 
-export function decode(bytes) {
-  let encoding = 'utf-8';
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) encoding = 'utf-16le';
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) encoding = 'utf-16be';
+export function encodingOf(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return 'utf-16le';
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return 'utf-16be';
+  return 'utf-8';
+}
+
+export function decode(bytes, encoding = encodingOf(bytes)) {
   try {
     const text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
     if (text.includes('\0')) throw new Error('Unexpected NUL character');
@@ -64,6 +68,7 @@ export class DelimitedTable {
     this.text = text;
     this.delimiter = format === 'tsv' ? tab : comma;
     this.checkpoints = [];
+    this.order = null;
     this.rowCount = 0;
     this.columnCount = 0;
     let offset = 0;
@@ -78,22 +83,83 @@ export class DelimitedTable {
 
   rows(firstRow, count, firstColumn, lastColumn) {
     if (firstRow >= this.rowCount || count <= 0) return [];
+    const end = Math.min(firstRow + count, this.rowCount);
+    if (this.order) {
+      const visible = [];
+      for (let row = firstRow; row < end; row++) {
+        const entry = row === 0 ? {offset: 0, row} : this.order[row - 1];
+        visible.push(this.readCells(entry.offset, entry.row, firstColumn, lastColumn).cells);
+      }
+      return visible;
+    }
     const block = Math.floor(firstRow / checkpointInterval);
     let row = block * checkpointInterval;
     let offset = this.checkpoints[block];
-    const end = Math.min(firstRow + count, this.rowCount);
     const visible = [];
     for (; row < end; row++) {
-      const cells = [];
-      const collect = row < firstRow ? undefined : (column, first, last, quoted) => {
-        if (column < firstColumn || column >= lastColumn) return;
-        // Bound text shaping for oversized fields. The record index tracks their full length.
-        const value = this.text.slice(first, Math.min(last, first + 1024));
-        cells.push((quoted ? value.replaceAll('""', '"') : value) + (last - first > 1024 ? '…' : ''));
-      };
-      offset = readRecord(this.text, offset, this.delimiter, row, collect).next;
-      if (collect) visible.push(cells);
+      if (row < firstRow) offset = readRecord(this.text, offset, this.delimiter, row).next;
+      else {
+        const {cells, next} = this.readCells(offset, row, firstColumn, lastColumn);
+        visible.push(cells);
+        offset = next;
+      }
     }
     return visible;
+  }
+
+  readCells(offset, row, firstColumn, lastColumn) {
+    const cells = [];
+    const {next} = readRecord(this.text, offset, this.delimiter, row, (column, first, last, quoted) => {
+      if (column < firstColumn || column >= lastColumn) return;
+      // Bound text shaping for oversized fields. The record index tracks their full length.
+      const value = this.text.slice(first, Math.min(last, first + 1024));
+      cells.push((quoted ? value.replaceAll('""', '"') : value) + (last - first > 1024 ? '…' : ''));
+    });
+    return {cells, next};
+  }
+
+  sourceRow(row) {
+    return this.order?.[row - 1]?.row ?? row;
+  }
+
+  sort(column, direction) {
+    if (this.rowCount < 3 || this.rowCount - 1 > sortLimit) return false;
+    const order = [];
+    let offset = readRecord(this.text, 0, this.delimiter, 0).next;
+    for (let row = 1; row < this.rowCount; row++) {
+      const {cells, next} = this.readCells(offset, row, column, column + 1);
+      const value = cells[0] ?? '';
+      const numeric = value.trim() ? Number(value) : NaN;
+      order.push({row, offset, value, numeric, isNumber: Number.isFinite(numeric)});
+      offset = next;
+    }
+    const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
+    order.sort((a, b) => {
+      const comparison = a.isNumber !== b.isNumber ? Number(b.isNumber) - Number(a.isNumber)
+        : a.isNumber ? a.numeric - b.numeric : collator.compare(a.value, b.value);
+      return direction * comparison || a.row - b.row;
+    });
+    this.order = order.map(({row, offset}) => ({row, offset}));
+    return true;
+  }
+
+  *find(query, limit = Infinity) {
+    let offset = 0;
+    let matches = 0;
+    for (let row = 0; row < this.rowCount && matches < limit; row++) {
+      const sourceRow = this.sourceRow(row);
+      const start = this.order?.[row - 1]?.offset ?? offset;
+      const columns = [];
+      offset = readRecord(this.text, start, this.delimiter, sourceRow, (column, first, last, quoted) => {
+        if (matches >= limit) return;
+        const raw = this.text.slice(first, last);
+        const value = quoted ? raw.replaceAll('""', '"') : raw;
+        if (value.toLowerCase().includes(query)) {
+          columns.push(column);
+          matches++;
+        }
+      }).next;
+      for (const column of columns) yield {row, column};
+    }
   }
 }

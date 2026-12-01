@@ -8,4 +8,4 @@
 # repin to the resulting main commit and rerun validation before publishing.
 schema = 1
 repository = "lius-new/loog"
-revision = "d38cfa9b15114bf11ae9ff0ec06285a598c7f14d"
+revision = "c1466bedd5415ecabd25ffec6cbe80117ad76711"

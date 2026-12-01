@@ -17,7 +17,7 @@
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 1, "extensions": ["xlsx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"]}
+      {"protocol": 2, "extensions": ["xlsx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"]}
     ]
   }
 }

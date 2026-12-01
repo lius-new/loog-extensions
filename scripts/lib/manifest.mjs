@@ -202,7 +202,10 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
         if (!fs.existsSync(target) && !fs.existsSync(`${target}.exe`)) add(`preview renderer: ${file} is not in the package`);
       };
       for (const preview of previews) {
-        if (preview?.protocol !== 1) add('unsupported preview transport version');
+        // COMPAT(preview-protocol-v1): Keep checking framebuffer-only packages
+        // alongside v2 UI-capable packages. Remove v1 when support for those
+        // packages ends; no removal version is scheduled.
+        if (![1, 2].includes(preview?.protocol)) add('unsupported preview transport version');
         if (Object.keys(preview ?? {}).some(key => !['protocol', 'extensions', 'program', 'args'].includes(key))) {
           add('unknown field in file preview contribution');
         }

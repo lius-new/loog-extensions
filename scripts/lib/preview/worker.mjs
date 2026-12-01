@@ -41,37 +41,65 @@ function viewport({width, height} = {}) {
   return {width, height};
 }
 
-async function render(view) {
-  const {width, height} = view.size;
-  const bytes = view.paint();
+async function pixels(view) {
+  const bytes = await view.paint();
   // The whole canvas is opaque, so BGRA needs only a red/blue swap.
   for (let i = 0; i < bytes.length; i += 4) {
     const red = bytes[i];
     bytes[i] = bytes[i + 2];
     bytes[i + 2] = red;
   }
-  const header = Buffer.alloc(8);
-  header.writeUInt32LE(width, 0);
-  header.writeUInt32LE(height, 4);
+  return bytes;
+}
+
+async function render(view, redraw, ui) {
+  let status;
+  if (redraw) {
+    const contribution = view.status?.() ?? {gap: 0, items: []};
+    ui.handlers.clear();
+    const items = contribution.items.map(({onClick, ...item}) => {
+      if (onClick) ui.handlers.set(item.id, onClick);
+      return item;
+    });
+    const next = {gap: contribution.gap, items};
+    const signature = JSON.stringify(next);
+    if (ui.signature !== signature) {
+      status = next;
+      ui.signature = signature;
+    }
+  }
+  const size = redraw ? view.size : {width: 0, height: 0};
+  const frame = redraw ? await pixels(view) : null;
+  const message = Buffer.from(JSON.stringify({...size, status}));
+  const header = Buffer.alloc(4);
+  header.writeUInt32LE(message.length);
   await reply(header);
-  await reply(bytes);
+  await reply(message);
+  if (frame) await reply(frame);
 }
 
 export async function runPreview(createView) {
   try {
     const open = await receive();
-    if (open?.kind !== 'open' || !Number.isInteger(open.length) || open.length < 0 || open.length > 64 * 1024 * 1024)
+    if (open?.kind !== 'open' || open.protocol !== 2 ||
+        !Number.isInteger(open.length) || open.length < 0 || open.length > 64 * 1024 * 1024)
       throw new Error('Invalid preview request or file exceeds 64 MiB.');
     const size = viewport(open.viewport);
     const view = await createView(await read(open.length), size);
-    await render(view);
-    const unchanged = Buffer.alloc(8);
-    for (let event; (event = await receive());) {
-      if (event.kind === 'resize') {
-        view.resize(viewport(event.viewport));
-        await render(view);
-      } else if (view.handle(event)) await render(view);
-      else await reply(unchanged);
+    try {
+      const ui = {signature: undefined, handlers: new Map()};
+      await render(view, true, ui);
+      for (let event; (event = await receive());) {
+        if (event.kind === 'resize') {
+          view.resize(viewport(event.viewport));
+          await render(view, true, ui);
+        } else if (event.kind === 'ui') {
+          const handler = event.event === 'click' ? ui.handlers.get(event.id) : undefined;
+          await render(view, Boolean(handler?.()), ui);
+        } else await render(view, view.handle(event), ui);
+      }
+    } finally {
+      await view.dispose?.();
     }
   } catch (error) {
     console.error(error.message);

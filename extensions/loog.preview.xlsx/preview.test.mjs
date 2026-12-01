@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
+import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -40,21 +41,16 @@ test('keeps worksheet coordinates and displays number formats and formula cache 
   const overview = workbook.worksheet(0);
   assert.deepEqual([overview.rowCount, overview.columnCount], [40, 10]);
   assert.deepEqual(overview.rows(1, 1, 0, 6), [['广州市', '2025-01-01', '42%', '72', '=6*13', 'TRUE']]);
+  assert.equal(overview.formula({row: 1, column: 3}), '=6*12');
+  assert.deepEqual([...overview.find('far right')], [{row: 39, column: 9}]);
   assert.deepEqual(overview.rows(38, 2, 8, 10), [['', ''], ['', 'Far right']]);
   assert.deepEqual(workbook.worksheet(1).rows(0, 2, 0, 2), [['天气', '温度'], ['晴', '23']]);
   assert.equal(workbook.worksheet(2).rowCount, 0);
 });
 
-function packet(value) {
-  const json = Buffer.from(JSON.stringify(value));
-  const header = Buffer.alloc(4);
-  header.writeUInt32LE(json.length);
-  return Buffer.concat([header, json]);
-}
-
 const viewport = {width: 450, height: 226};
 function launch(bytes, events = []) {
-  const open = packet({kind: 'open', length: bytes.length, viewport});
+  const open = packet({kind: 'open', protocol: 2, length: bytes.length, viewport});
   const result = spawnSync(process.execPath, ['render.mjs'], {
     cwd: extension, input: Buffer.concat([open, bytes, ...events.map(packet)]),
     maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
@@ -63,30 +59,24 @@ function launch(bytes, events = []) {
   return result;
 }
 
-function frames(output) {
-  const result = [];
-  for (let offset = 0; offset < output.length;) {
-    const width = output.readUInt32LE(offset);
-    const height = output.readUInt32LE(offset + 4);
-    const next = offset + 8 + width * height * 4;
-    assert.ok(next <= output.length);
-    result.push({width, height, data: output.subarray(offset + 8, next)});
-    offset = next;
-  }
-  return result;
-}
-
-test('packaged worker switches worksheets, restores scroll position, and handles resize', () => {
-  const pointer = x => ({kind: 'pointer', phase: 'down', button: 'primary', x, y: 48});
+test('packaged worker switches worksheets using bottom tabs, restores scroll position, and handles resize', () => {
+  const pointer = x => ({kind: 'pointer', phase: 'down', button: 'primary', x, y: viewport.height - 12});
   const result = launch(sampleWorkbook(), [
     {kind: 'wheel', x: -168, y: -56},
-    pointer(190),
+    pointer(170),
     pointer(70),
     {kind: 'resize', viewport: {width: 350, height: 180}},
     {kind: 'key', key: 'unknown'},
   ]);
   assert.equal(result.status, 0, result.stderr.toString());
   const [initial, scroll, second, restored, resized, noop] = frames(result.stdout);
+  const status = (frame, id) => frame.status.items.find(item => item.id === id).text;
+  assert.equal(status(initial, 'file-type'), 'XLSX');
+  assert.equal(status(initial, 'details'), '40 行 × 10 列');
+  assert.equal(status(initial, 'readonly'), '只读');
+  assert.equal(scroll.status, undefined);
+  assert.equal(status(second, 'details'), '2 行 × 2 列');
+  assert.equal(status(restored, 'details'), '40 行 × 10 列');
   assert.notDeepEqual(initial.data, scroll.data);
   assert.notDeepEqual(second.data, scroll.data);
   assert.deepEqual(restored.data, scroll.data);
@@ -99,4 +89,18 @@ test('packaged worker rejects files without a valid workbook archive', () => {
   assert.equal(result.status, 1);
   assert.equal(result.stdout.length, 0);
   assert.match(result.stderr.toString(), /unencrypted \.xlsx/);
+});
+
+test('Find follows the active worksheet and leaves its grid in place', () => {
+  const result = launch(sampleWorkbook(), [
+    {kind: 'key', key: 'f', ctrl: true},
+    {kind: 'key', key: '2'},
+    {kind: 'pointer', phase: 'down', button: 'primary', x: 170, y: viewport.height - 12},
+    {kind: 'key', key: 'Escape'},
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [, , , second, closed] = frames(result.stdout);
+  const sample = (row, column) => (row * viewport.width + column) * 4;
+  assert.deepEqual([...second.data.subarray(sample(93, 300), sample(93, 300) + 4)], [40, 86, 119, 255]);
+  assert.notDeepEqual(second.data, closed.data);
 });

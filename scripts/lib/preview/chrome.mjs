@@ -1,0 +1,37 @@
+const font = '"Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+
+export const colors = {
+  surface: '#14161b', chrome: '#111216', header: '#1c1f26', stage: '#181b22',
+  row: '#16181e', line: '#262a35', grid: '#21252e',
+  text: '#e4e4e7', muted: '#a1a1aa', dim: '#85858f', accent: '#818cf8',
+  accentSurface: '#22253a', selected: '#273449', scrollbar: '#454954',
+};
+
+export function fill(context, color, x, y, width, height) {
+  if (width <= 0 || height <= 0) return;
+  context.fillStyle = color;
+  context.fillRect(x, y, width, height);
+}
+
+export function type(context, size = 12, weight = 400) {
+  context.font = `${weight} ${size}px ${font}`;
+  context.textBaseline = 'middle';
+}
+
+export function text(context, color, value, x, y, width) {
+  if (width <= 0) return;
+  const label = String(value).replace(/\r\n|\r|\n/g, ' ↵ ').replace(/\t/g, ' ⇥ ');
+  let display = label;
+  if (context.measureText(label).width > width) {
+    let lo = 0;
+    let hi = label.length;
+    while (lo < hi) {
+      const middle = Math.ceil((lo + hi) / 2);
+      if (context.measureText(label.slice(0, middle) + '…').width <= width) lo = middle;
+      else hi = middle - 1;
+    }
+    display = label.slice(0, lo) + '…';
+  }
+  context.fillStyle = color;
+  context.fillText(display, x, y, width);
+}

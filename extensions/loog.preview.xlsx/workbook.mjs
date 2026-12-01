@@ -66,6 +66,23 @@ class Worksheet {
     }
     return visible;
   }
+
+  formula({row, column}) {
+    const cell = this.sheet[xlsx.encode_cell({r: row, c: column})];
+    return cell?.f ? '=' + cell.f : cellText(cell);
+  }
+
+  *find(query) {
+    // Sparse sheets may declare a very large rectangle with few populated cells.
+    for (const address in this.sheet) {
+      if (!/^[A-Z]+[1-9]\d*$/.test(address)) continue;
+      const value = cellText(this.sheet[address]);
+      if (value && value.toLowerCase().includes(query)) {
+        const {r: row, c: column} = xlsx.decode_cell(address);
+        yield {row, column};
+      }
+    }
+  }
 }
 
 export class Workbook {

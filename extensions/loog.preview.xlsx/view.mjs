@@ -1,52 +1,62 @@
-import {colors, fill, TableView, text} from './table-view.mjs';
+import {colors, fill, text, type} from './chrome.mjs';
+import {cellAddress, dimensionsText, readOnlyStatus, TableView} from './table-view.mjs';
 
-const tabsTop = 36;
-const tabsHeight = 28;
-const tabsLeft = 36;
+const tabsHeight = 29;
+const tabsLeft = 46;
 
 export class WorkbookView extends TableView {
   constructor(workbook, size) {
-    super(workbook.worksheet(0), size, {toolbarHeight: 70});
+    super(workbook.worksheet(0), size, {toolbarHeight: 28, tabsHeight});
     this.workbook = workbook;
     this.sheet = 0;
     this.firstTab = 0;
     this.positions = new Map();
+    this.selected = this.initialCell();
+  }
+
+  initialCell() {
+    return this.table.rowCount && this.table.columnCount ? {row: 0, column: 0} : null;
+  }
+
+  status() {
+    return readOnlyStatus('XLSX', dimensionsText(this.table.rowCount, this.table.columnCount));
   }
 
   sheetTabs() {
     const tabs = [];
-    const end = this.size.width - tabsLeft;
     let x = tabsLeft;
-    for (let index = this.firstTab; x < end && index < this.workbook.sheets.length; index++) {
+    for (let index = this.firstTab; x < this.size.width && index < this.workbook.sheets.length; index++) {
       const {name} = this.workbook.sheets[index];
-      const naturalWidth = Math.max(78, Math.min(184, 22 + name.length * 12));
-      const width = Math.min(naturalWidth, end - x);
-      if (tabs.length && width < 38) break;
+      const naturalWidth = Math.max(56, Math.min(148, 20 + name.length * 10));
+      const width = Math.min(naturalWidth, this.size.width - x);
+      if (tabs.length && width < 32) break;
       tabs.push({index, name, left: x, width});
-      x += width + 3;
+      x += width;
     }
-    return {tabs, end, more: (tabs.at(-1)?.index ?? this.firstTab) + 1 < this.workbook.sheets.length};
+    const more = tabs.length > 0 && tabs.at(-1).index + 1 < this.workbook.sheets.length;
+    return {tabs, more};
   }
 
   select(index) {
     if (index === this.sheet) return false;
     const table = this.workbook.worksheet(index);
-    this.positions.set(this.sheet, {x: this.x, y: this.y});
+    this.positions.set(this.sheet, {x: this.x, y: this.y, selected: this.selected});
     this.table = table;
     this.sheet = index;
-    const {x, y} = this.positions.get(index) ?? {x: 0, y: 0};
+    const {x, y, selected} = this.positions.get(index) ?? {x: 0, y: 0, selected: this.initialCell()};
+    this.selected = selected;
     this.scroll(x, y);
+    this.updateFind();
     return true;
   }
 
-  toolbarPointer(x, y) {
-    if (y < tabsTop || y >= tabsTop + tabsHeight) return false;
-    const {tabs, end, more} = this.sheetTabs();
-    if (x < tabsLeft && this.firstTab > 0) {
+  tabsPointer(x) {
+    const {tabs, more} = this.sheetTabs();
+    if (x < tabsLeft / 2 && this.firstTab > 0) {
       this.firstTab--;
       return true;
     }
-    if (x >= end && more) {
+    if (x >= tabsLeft / 2 && x < tabsLeft && more) {
       this.firstTab++;
       return true;
     }
@@ -54,22 +64,48 @@ export class WorkbookView extends TableView {
     return tab ? this.select(tab.index) : false;
   }
 
-  paintToolbar(context, {toolbar, dataRows}) {
+  paintToolbar(context, {toolbar}) {
     const {width} = this.size;
-    const name = this.workbook.sheets[this.sheet].name;
-    const rows = dataRows.toLocaleString('en-US');
-    const columns = this.table.columnCount.toLocaleString('en-US');
-    text(context, colors.text, `${name}  ·  ${rows} rows  ·  ${columns} columns`, 12, Math.min(18, toolbar / 2), width - 24);
-    if (toolbar < tabsTop + tabsHeight) return;
+    if (!toolbar) return;
+    fill(context, colors.chrome, 0, 0, width, toolbar);
+    fill(context, colors.line, 0, toolbar - 1, width, 1);
+    if (toolbar < 19) return;
+    const address = this.selected ? cellAddress(this.selected) : '';
+    const value = this.selected ? this.table.formula(this.selected) : '';
+    const y = toolbar / 2;
+    const addressWidth = 54;
+    const formulaWidth = 30;
+    fill(context, colors.line, addressWidth, 0, 1, toolbar);
+    fill(context, colors.line, addressWidth + formulaWidth, 0, 1, toolbar);
+    type(context, 11, 600);
+    text(context, colors.accent, address, 8, y, addressWidth - 14);
+    text(context, colors.muted, 'ƒx', addressWidth + 8, y, formulaWidth - 12);
+    type(context, 11);
+    text(context, colors.text, value, addressWidth + formulaWidth + 9, y, width - addressWidth - formulaWidth - 16);
+  }
 
-    const {tabs, end, more} = this.sheetTabs();
-    if (this.firstTab > 0) text(context, colors.accent, '‹', 14, tabsTop + tabsHeight / 2, 14);
-    if (more) text(context, colors.accent, '›', end + 12, tabsTop + tabsHeight / 2, 14);
-    for (const {index, name: tabName, left, width: tabWidth} of tabs) {
+  paintTabs(context, {tabs: top}) {
+    const {width, height: bottom} = this.size;
+    const height = bottom - top;
+    if (height <= 0) return;
+    fill(context, colors.chrome, 0, top, width, height);
+    fill(context, colors.line, 0, top, width, 1);
+    if (height < 16) return;
+
+    const {tabs, more} = this.sheetTabs();
+    const y = top + height / 2;
+    type(context, 13);
+    text(context, this.firstTab > 0 ? colors.text : colors.dim, '‹', 8, y, 12);
+    text(context, more ? colors.text : colors.dim, '›', 30, y, 12);
+    for (const {index, name, left, width: tabWidth} of tabs) {
       const selected = index === this.sheet;
-      fill(context, selected ? '#2c493f' : colors.even, left, tabsTop, tabWidth, tabsHeight);
-      if (selected) fill(context, '#88d9ab', left, tabsTop + tabsHeight - 2, tabWidth, 2);
-      text(context, selected ? '#e0f8e9' : colors.muted, tabName, left + 10, tabsTop + tabsHeight / 2, tabWidth - 20);
+      if (selected) {
+        fill(context, colors.surface, left, top + 1, tabWidth, height - 1);
+        fill(context, colors.accent, left + 1, bottom - 2, tabWidth - 2, 2);
+      }
+      fill(context, colors.line, left, top, 1, height);
+      type(context, 11, selected ? 600 : 400);
+      text(context, selected ? colors.text : colors.muted, name, left + 9, y, tabWidth - 16);
     }
   }
 }
