@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "loog.preview.delimited",
+  "version": "0.1.0",
+  "name": "CSV and TSV Preview",
+  "publisher": "Loog",
+  "description": "Read comma-separated and tab-separated files as tables in the editor.",
+  "categories": ["Productivity"],
+  "keywords": ["csv", "tsv", "table", "preview"],
+  "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/lius-new/loog-extensions",
+  "icon": "icon.svg",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "engines": {"loog": ">0.2.304"},
+  "requires": ["loog.runtime.node@^0.1.2"],
+  "capabilities": ["process.execute-tool"],
+  "contributes": {
+    "previews": [
+      {"protocol": 1, "extensions": ["csv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "csv"]},
+      {"protocol": 1, "extensions": ["tsv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "tsv"]}
+    ]
+  }
+}
