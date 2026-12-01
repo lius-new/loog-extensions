@@ -70,3 +70,7 @@ status.
 
 The renderer starts when the preview is displayed and exits when the tab is
 closed. This extension requires a Loog build with file preview protocol 2.
+
+## Opening as text
+
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, where it can be edited, and then **Open as Table** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.

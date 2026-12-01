@@ -12,13 +12,13 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": {"loog": ">0.2.304"},
+  "engines": {"loog": ">=0.2.305"},
   "requires": ["loog.runtime.node@^0.1.2"],
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 2, "extensions": ["csv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "csv"]},
-      {"protocol": 2, "extensions": ["tsv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "tsv"]}
+      {"protocol": 2, "extensions": ["csv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "csv"], "label": "Table"},
+      {"protocol": 2, "extensions": ["tsv"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs", "tsv"], "label": "Table"}
     ]
   }
 }

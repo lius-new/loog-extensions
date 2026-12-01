@@ -19,3 +19,4 @@
 - Changed the scrollbars to rounded overlays that take no space, with a stronger
   look while pressed.
 - Changed the sort, Find and line break marks from characters to drawn icons.
+- Added **Open as Text** and **Open as Table** for the file, named by the preview's label in the manifest.

@@ -12,12 +12,12 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": {"loog": ">0.2.304"},
+  "engines": {"loog": ">=0.2.305"},
   "requires": ["loog.runtime.node@^0.1.2"],
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 2, "extensions": ["pdf"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"]}
+      {"protocol": 2, "extensions": ["pdf"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"], "label": "Document"}
     ]
   }
 }

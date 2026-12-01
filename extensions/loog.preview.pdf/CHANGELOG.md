@@ -5,3 +5,4 @@
 - Added read-only PDF preview in the editor: the pages scroll continuously as one column, with page navigation and zoom.
 - Added page thumbnails and a toolbar at the right edge, marked by a short bar, that appears when the pointer reaches it: page thumbnails, previous and next page, zoom, fit width and rotate.
 - Added `Ctrl` with `+`, `-` and `0`, and `Ctrl` with the mouse wheel, to zoom.
+- Added **Open as Text** and **Open as Document** for the file, named by the preview's label in the manifest.

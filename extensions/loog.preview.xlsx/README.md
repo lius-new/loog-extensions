@@ -33,3 +33,7 @@ The renderer starts when the preview is shown and exits when the tab is
 closed. Worksheets are parsed when selected. This requires a Loog build with
 file preview protocol 2. Encrypted workbooks and archives with more than 128 MiB
 of workbook XML are reported as unavailable.
+
+## Opening as text
+
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Spreadsheet** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.

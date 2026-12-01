@@ -13,3 +13,4 @@
 - Added Shift-click to extend a selection, copying the selection with Ctrl+C,
   zooming with Ctrl++, Ctrl+- and Ctrl with the wheel, and dragging that goes on
   outside the grid and the window.
+- Added **Open as Text** and **Open as Spreadsheet** for the file, named by the preview's label in the manifest.

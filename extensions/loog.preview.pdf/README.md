@@ -35,3 +35,7 @@ The renderer starts when a PDF preview is displayed. Closing the preview tab
 ends its renderer.
 
 Requires a Loog build with file preview protocol 2.
+
+## Opening as text
+
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Document** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.
