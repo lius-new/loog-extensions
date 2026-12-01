@@ -13,7 +13,7 @@ const targets = arguments_.length === 0 ? PLATFORMS : arguments_.map(name => nam
 const dist = path.join(here, 'dist');
 const work = path.join(here, '.work');
 const cache = path.join(work, 'downloads');
-const files = ['manifest.json', 'README.md', 'CHANGELOG.md', 'icon.svg', 'render.mjs', 'pins.json'];
+const files = ['manifest.json', 'README.md', 'CHANGELOG.md', 'icon.svg', 'render.mjs', 'column.mjs', 'dock.mjs', 'pins.json'];
 fs.mkdirSync(cache, {recursive: true});
 
 async function unpack(name, destination, filter) {

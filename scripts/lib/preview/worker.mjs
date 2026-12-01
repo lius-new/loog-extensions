@@ -70,7 +70,11 @@ async function render(view, redraw, ui) {
   }
   const size = redraw ? view.size : {width: 0, height: 0};
   const frame = redraw ? await pixels(view) : null;
-  const message = Buffer.from(JSON.stringify({...size, status}));
+  // COMPAT(preview-ticks): A host that does not announce `ticks` rejects the unknown
+  // `wake` field, so it is only sent to hosts that do. Views must work without timers.
+  // Remove the check once every supported Loog announces ticks; no removal is scheduled.
+  const wake = ui.ticks ? view.wake?.() : undefined;
+  const message = Buffer.from(JSON.stringify({...size, status, wake}));
   const header = Buffer.alloc(4);
   header.writeUInt32LE(message.length);
   await reply(header);
@@ -87,7 +91,7 @@ export async function runPreview(createView) {
     const size = viewport(open.viewport);
     const view = await createView(await read(open.length), size);
     try {
-      const ui = {signature: undefined, handlers: new Map()};
+      const ui = {signature: undefined, handlers: new Map(), ticks: open.ticks === true};
       await render(view, true, ui);
       for (let event; (event = await receive());) {
         if (event.kind === 'resize') {
@@ -96,6 +100,8 @@ export async function runPreview(createView) {
         } else if (event.kind === 'ui') {
           const handler = event.event === 'click' ? ui.handlers.get(event.id) : undefined;
           await render(view, Boolean(handler?.()), ui);
+        } else if (event.kind === 'tick') {
+          await render(view, Boolean(view.tick?.()), ui);
         } else await render(view, view.handle(event), ui);
       }
     } finally {

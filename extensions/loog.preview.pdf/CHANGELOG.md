@@ -2,5 +2,6 @@
 
 ## 0.1.0
 
-- Added read-only PDF preview with page navigation and zoom in the editor.
-- Added page thumbnails and native status bar zoom controls.
+- Added read-only PDF preview in the editor: the pages scroll continuously as one column, with page navigation and zoom.
+- Added page thumbnails and a toolbar at the right edge, marked by a short bar, that appears when the pointer reaches it: page thumbnails, previous and next page, zoom, fit width and rotate.
+- Added `Ctrl` with `+`, `-` and `0`, and `Ctrl` with the mouse wheel, to zoom.
