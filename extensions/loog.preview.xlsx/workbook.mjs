@@ -38,11 +38,11 @@ async function readParts(bytes) {
   }
 }
 
-function cellText(cell) {
+function cellText(cell, limit = 1024) {
   if (!cell) return '';
   if (cell.f && (cell.v == null || cell.t === 'z')) return '=' + cell.f;
   if (cell.t === 'b') return cell.v ? 'TRUE' : 'FALSE';
-  return String(cell.w ?? cell.v ?? '').slice(0, 1024);
+  return String(cell.w ?? cell.v ?? '').slice(0, limit);
 }
 
 class Worksheet {
@@ -54,17 +54,22 @@ class Worksheet {
     this.columnCount = empty ? 0 : Math.max(0, Math.min(16_384, end.c + 1));
   }
 
-  rows(firstRow, count, firstColumn, lastColumn) {
+  rows(firstRow, count, firstColumn, lastColumn, limit = 1024) {
     const visible = [];
     const stop = Math.min(firstRow + count, this.rowCount);
     for (let row = firstRow; row < stop; row++) {
       const cells = [];
       for (let col = firstColumn; col < lastColumn; col++) {
-        cells.push(cellText(this.sheet[xlsx.encode_cell({r: row, c: col})]));
+        cells.push(cellText(this.sheet[xlsx.encode_cell({r: row, c: col})], limit));
       }
       visible.push(cells);
     }
     return visible;
+  }
+
+  /** A cell with far more of a long text than the table draws, for the expanded view. */
+  cellText(row, column) {
+    return cellText(this.sheet[xlsx.encode_cell({r: row, c: column})], 20_000);
   }
 
   formula({row, column}) {

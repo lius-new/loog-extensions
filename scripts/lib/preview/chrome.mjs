@@ -13,6 +13,18 @@ export function fill(context, color, x, y, width, height) {
   context.fillRect(x, y, width, height);
 }
 
+/** Starts a path that is a rectangle with rounded corners. */
+export function roundRect(context, x, y, width, height, radius) {
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + width, y, x + width, y + height, r);
+  context.arcTo(x + width, y + height, x, y + height, r);
+  context.arcTo(x, y + height, x, y, r);
+  context.arcTo(x, y, x + width, y, r);
+  context.closePath();
+}
+
 export function type(context, size = 12, weight = 400) {
   context.font = `${weight} ${size}px ${font}`;
   context.textBaseline = 'middle';

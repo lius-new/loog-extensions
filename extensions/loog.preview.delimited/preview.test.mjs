@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {after, test} from 'node:test';
+import {pathToFileURL} from 'node:url';
 import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
@@ -12,10 +13,23 @@ import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
 const manifest = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
+const cleanUp = folder => {
+  try {
+    removeUnder(work, folder);
+  } catch (error) {
+    // The native canvas library, loaded below, stays locked on Windows until this process
+    // exits. The next run removes the folder.
+    if (!['EPERM', 'EBUSY'].includes(error.code)) throw error;
+  }
+};
+for (const old of fs.readdirSync(work).filter(name => name.startsWith('test-'))) cleanUp(path.join(work, old));
 const temporary = fs.mkdtempSync(path.join(work, 'test-'));
-after(() => removeUnder(work, temporary));
+after(() => cleanUp(temporary));
 const packageFile = path.join(here, 'dist', artifactName(manifest.id, manifest.version, hostPlatform()));
 const extension = await extractPackage(packageFile, temporary, manifest.id);
+// Import before the first test is declared: the runner starts, and cleans up, while a later await waits.
+const {DelimitedView} = await import(pathToFileURL(path.join(extension, 'view.mjs')));
+const Packaged = (await import(pathToFileURL(path.join(extension, 'table.mjs')))).DelimitedTable;
 
 test('CSV handles BOM, escaped quotes, quoted commas and line breaks, and missing cells', () => {
   const input = Buffer.from('\ufeff名,Notes,Price\r\n"张,三","said ""yes""\r\nagain",12\r\n李四,\r\n王五\r\n');
@@ -38,8 +52,8 @@ test('TSV handles UTF-16 byte order marks, tabs in quoted cells, and sparse row 
 });
 
 const viewport = {width: 420, height: 208};
-function launch(format, input, events = []) {
-  const open = packet({kind: 'open', protocol: 2, length: input.length, viewport});
+function launch(format, input, events = [], size = viewport, announce = {}) {
+  const open = packet({kind: 'open', protocol: 2, length: input.length, viewport: size, ...announce});
   const result = spawnSync(process.execPath, ['render.mjs', format], {
     cwd: extension, input: Buffer.concat([open, input, ...events.map(packet)]),
     maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
@@ -51,13 +65,16 @@ function launch(format, input, events = []) {
 test('packaged table keeps row one as headers while scrolling and sorting', () => {
   const lines = Array.from({length: 160}, (_, row) => `Name ${row},${row},Value ${row},Status ${row}`);
   const input = Buffer.from('Name,Amount,Description,Status\n' + lines.join('\n'));
+  // The columns are fitted to their content (about 330 px in all), so a narrow view is needed to scroll sideways.
+  const narrow = {width: 260, height: 208};
   const result = launch('csv', input, [
     {kind: 'wheel', x: 0, y: -84},
     {kind: 'key', key: 'ArrowRight'},
-    {kind: 'pointer', phase: 'down', button: 'primary', x: 212, y: 13},
-    {kind: 'resize', viewport: {width: 370, height: 172}},
+    // The sort icon of the second heading (Amount, x 114..204) is at its end.
+    {kind: 'pointer', phase: 'down', button: 'primary', x: 192, y: 13},
+    {kind: 'resize', viewport: {width: 230, height: 172}},
     {kind: 'key', key: 'unknown'},
-  ]);
+  ], narrow);
   assert.equal(result.status, 0, result.stderr.toString());
   const [initial, vertical, horizontal, sorted, resized, noop] = frames(result.stdout);
   const statusText = Object.fromEntries(initial.status.items.map(({id, text}) => [id, text]));
@@ -65,13 +82,13 @@ test('packaged table keeps row one as headers while scrolling and sorting', () =
   assert.equal(statusText.details, '160 行 × 4 列 · UTF-8 · 逗号分隔');
   assert.equal(statusText.readonly, '只读');
   assert.equal(vertical.status, undefined);
-  const stickyArea = viewport.width * 26 * 4;
+  const stickyArea = narrow.width * 26 * 4;
   assert.deepEqual(initial.data.subarray(0, stickyArea), vertical.data.subarray(0, stickyArea));
   assert.notDeepEqual(initial.data.subarray(stickyArea), vertical.data.subarray(stickyArea));
   assert.notDeepEqual(vertical.data.subarray(0, stickyArea), horizontal.data.subarray(0, stickyArea));
   assert.notDeepEqual(horizontal.data, sorted.data);
   assert.deepEqual(sorted.data.subarray(0, 4), horizontal.data.subarray(0, 4));
-  assert.deepEqual([resized.width, resized.height], [370, 172]);
+  assert.deepEqual([resized.width, resized.height], [230, 172]);
   assert.deepEqual([noop.width, noop.height, noop.data.length], [0, 0, 0]);
   assert.deepEqual([...initial.data.subarray(0, 4)], [22, 18, 17, 255]);
 });
@@ -89,10 +106,259 @@ test('Find highlights matches in place and Escape restores the unfiltered table'
   const color = (frame, x, y) => [...frame.data.subarray((y * frame.width + x) * 4, (y * frame.width + x) * 4 + 4)];
   const active = [40, 86, 119, 255];
   assert.notDeepEqual(opened.data, initial.data);
-  assert.deepEqual(color(found, 150, 41), active);
-  assert.deepEqual(color(next, 150, 64), active);
+  // The first column runs from x=42 (after the row numbers) to 106, and its text ends before x=90.
+  assert.deepEqual(color(found, 100, 41), active);
+  assert.deepEqual(color(next, 100, 64), active);
   assert.deepEqual(color(next, 150, 91), color(initial, 150, 91));
   assert.deepEqual(closed.data, initial.data);
+});
+
+// The tests below drive the packaged view directly and read its state, so they do not depend on pixels.
+const longText = 'The quick brown fox jumps over the lazy dog. '.repeat(60); // 2,700 characters
+const sample = 'id,name,notes,multi\n' + Array.from({length: 40}, (_, row) =>
+  `${row},name ${row},${row % 2 ? longText : 'short'},"line one\nline two"`).join('\n') + '\n';
+const openView = (size = {width: 420, height: 260}) => new DelimitedView(new Packaged(sample, 'csv'), size, {format: 'csv', encoding: 'utf-8'});
+const press = (view, phase, x, y, extra = {}) => view.handle({kind: 'pointer', phase, button: 'primary', x, y, ...extra});
+const tap = (view, x, y, extra = {}) => { press(view, 'down', x, y, extra); press(view, 'up', x, y, extra); };
+// The middle of a heading's name and of its sort icon.
+const headingPoint = (view, column) => [view.layout().left + view.columns.left(column) + 8 - view.x, 13];
+const sortPoint = (view, column) => [view.layout().left + view.columns.left(column + 1) - 10 - view.x, 13];
+const key = (view, name, extra = {}) => view.handle({kind: 'key', key: name, ctrl: false, shift: false, alt: false, meta: false, ...extra});
+const details = view => view.status().items.find(item => item.id === 'details').text;
+// A point inside a cell of the view when it has not been scrolled.
+const cellPoint = (view, row, column) => {
+  const {left, top, headerRows} = view.layout();
+  return [left + view.columns.left(column) + 6 - view.x, top + (row - headerRows) * 26 + 13 - view.y];
+};
+
+test('columns fit their content, and long text stops at a limit', () => {
+  const {columns} = openView();
+  assert.ok(columns.width(0) < 136 && columns.width(0) >= 64, 'a short column is narrower than the old fixed width');
+  assert.equal(columns.width(2), 320);
+  assert.ok(columns.width(3) > columns.width(0), 'a column of two-line text is wider than the id column');
+});
+
+test('dragging a heading border resizes a column and a double click fits it again', () => {
+  const view = openView();
+  const before = view.columns.width(0);
+  const border = view.layout().left + before;
+  press(view, 'down', border, 13);
+  press(view, 'move', border + 60, 13);
+  press(view, 'up', border + 60, 13);
+  assert.equal(view.columns.width(0), before + 60);
+  const widened = view.layout().left + view.columns.width(0);
+  tap(view, widened, 13);
+  tap(view, widened, 13);
+  assert.ok(view.columns.width(0) <= before, 'fitted to the heading and the visible ids');
+});
+
+test('selects cells, rows and columns with the pointer and the keyboard', () => {
+  const view = openView();
+  const [x1, y1] = cellPoint(view, 2, 1);
+  const [x2, y2] = cellPoint(view, 4, 2);
+  press(view, 'down', x1, y1);
+  press(view, 'move', x2, y2);
+  press(view, 'up', x2, y2);
+  assert.deepEqual(view.range(), {r0: 2, r1: 4, c0: 1, c1: 2});
+  assert.match(details(view), /已选 3 行 × 2 列/);
+  key(view, 'ArrowDown');
+  assert.deepEqual(view.range(), {r0: 5, r1: 5, c0: 2, c1: 2});
+  key(view, 'ArrowRight', {shift: true});
+  assert.deepEqual(view.range(), {r0: 5, r1: 5, c0: 2, c1: 3});
+  key(view, 'a', {ctrl: true});
+  assert.deepEqual(view.range(), {r0: 1, r1: 40, c0: 0, c1: 3});
+  tap(view, 10, 26 + 2 * 26 + 13); // the number of the third row
+  assert.deepEqual(view.range(), {r0: 3, r1: 3, c0: 0, c1: 3});
+  key(view, ' ', {ctrl: true}); // the column of the active cell, which a row selection leaves in the first one
+  assert.deepEqual(view.range(), {r0: 1, r1: 40, c0: 0, c1: 0});
+  key(view, 'Escape');
+  assert.equal(view.range(), null);
+});
+
+test('a cell that does not fit opens in full next to it and scrolls on its own', () => {
+  const view = openView({width: 900, height: 400});
+  tap(view, ...cellPoint(view, 1, 2)); // "short"
+  assert.equal(view.peekBox(view.layout()), null);
+  tap(view, ...cellPoint(view, 2, 2));
+  const card = view.peekBox(view.layout());
+  assert.ok(card.lines.length > card.shown && card.scrollMax > 0);
+  assert.ok(card.lines.every(line => line.length < 90));
+  press(view, 'move', card.x + 10, card.y + 10);
+  assert.equal(key(view, 'unknown'), false);
+  view.handle({kind: 'wheel', x: 0, y: -36});
+  assert.equal(view.peek.scroll, 3);
+  assert.equal(view.y, 0, 'the wheel scrolled the card, not the table');
+  tap(view, ...cellPoint(view, 1, 3)); // two lines in one cell
+  assert.deepEqual(view.peekBox(view.layout()).lines, ['line one', 'line two']);
+  key(view, 'Escape');
+  assert.equal(view.peekBox(view.layout()), null);
+  assert.ok(view.selected, 'Escape closed the card and kept the selection');
+});
+
+test('scrollbars lie over the content, are rounded, and look different while pressed', () => {
+  const size = {width: 300, height: 300};
+  const view = openView(size);
+  const grid = view.layout();
+  assert.deepEqual([grid.right, grid.bottom], [300, 300], 'no strip is kept free for them');
+  assert.ok(grid.yBar.range > 0 && grid.xBar.range > 0);
+  const at = (data, x, y) => [...data.subarray((y * size.width + x) * 4, (y * size.width + x) * 4 + 4)];
+  const sum = pixel => pixel[0] + pixel[1] + pixel[2];
+  const x = size.width - 6;
+  const y = Math.round(grid.yBar.start + 14);
+  const idle = view.paint();
+  press(view, 'down', x, y);
+  const pressed = view.paint();
+  assert.ok(sum(at(pressed, x, y)) > sum(at(idle, x, y)) + 20, 'the pressed thumb is stronger');
+  assert.equal(press(view, 'up', x, y), true);
+  assert.deepEqual(at(view.paint(), x, y), at(idle, x, y), 'and goes back when released');
+  // The thumb is 8 px wide and rounded: its corner pixel is the background.
+  const corner = at(idle, size.width - 10, grid.yBar.start);
+  const outside = at(idle, size.width - 11, grid.yBar.start);
+  assert.ok(corner.every((value, index) => Math.abs(value - outside[index]) <= 3));
+  assert.ok(sum(at(idle, x, y)) > sum(outside) + 20);
+});
+
+test('the preview draws its icons instead of using characters for them', () => {
+  for (const file of ['table-view.mjs', 'view.mjs', 'cell-peek.mjs', 'columns.mjs']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(extension, file), 'utf8'), /[↑↓⌃⌄‹›↵⇥]/, file);
+  }
+});
+
+test('only the sort icon sorts; the heading itself selects the column, and Shift extends a selection', () => {
+  const view = openView();
+  tap(view, ...headingPoint(view, 1));
+  assert.equal(view.sortColumn, null, 'a click on the name does not sort');
+  assert.deepEqual(view.range(), {r0: 1, r1: 40, c0: 1, c1: 1});
+  tap(view, ...headingPoint(view, 3), {shift: true});
+  assert.deepEqual(view.range(), {r0: 1, r1: 40, c0: 1, c1: 3}, 'Shift extends to the clicked column');
+  assert.equal(view.table.order, null);
+  tap(view, ...sortPoint(view, 1));
+  assert.deepEqual([view.sortColumn, view.sortDirection], [1, 1]);
+  assert.notEqual(view.table.order, null, 'the icon sorted the rows');
+  tap(view, ...sortPoint(view, 1));
+  assert.equal(view.sortDirection, -1);
+  assert.equal(view.canSort(0), true);
+  // Shift also extends a range of cells and of rows.
+  tap(view, ...cellPoint(view, 2, 1));
+  tap(view, ...cellPoint(view, 5, 2), {shift: true});
+  assert.deepEqual(view.range(), {r0: 2, r1: 5, c0: 1, c1: 2});
+  tap(view, 10, 26 + 26 + 13);
+  tap(view, 10, 26 + 4 * 26 + 13, {shift: true});
+  assert.deepEqual(view.range(), {r0: 2, r1: 5, c0: 0, c1: 3});
+});
+
+test('a drag goes on when the pointer is outside the table and the press ends outside it', () => {
+  const size = {width: 300, height: 300};
+  const view = openView(size);
+  // Dragging a selection below and to the left of the view scrolls and selects the last rows.
+  tap(view, ...cellPoint(view, 2, 2));
+  press(view, 'down', ...cellPoint(view, 2, 1));
+  for (let step = 0; step < 40; step++) press(view, 'move', -80, size.height + 120);
+  press(view, 'up', -80, size.height + 120);
+  assert.equal(view.range().r1, 40, 'the rows below were reached by scrolling');
+  assert.equal(view.range().c0, 0);
+  assert.ok(view.y > 0);
+  // Dragging the scrollbar far outside the view scrolls to its end; the press ends outside too.
+  const thumb = view.layout().yBar;
+  press(view, 'down', size.width - 6, thumb.start + 10);
+  press(view, 'move', size.width + 500, size.height + 900);
+  assert.equal(view.y, view.layout().yBar.range);
+  assert.equal(press(view, 'up', size.width + 500, size.height + 900), true);
+  assert.equal(view.drag, null);
+});
+
+test('Ctrl+C copies the selection as tab-separated text, with the heading for a column', () => {
+  const text = 'id,name,note\n1,"a\tb",plain\n2,"say ""hi""","two\nlines"\n3,c,d\n';
+  const make = host => {
+    const view = new DelimitedView(new Packaged(text, 'csv'), {width: 420, height: 260}, {format: 'csv', encoding: 'utf-8'});
+    view.host = host;
+    return view;
+  };
+  const view = make({ticks: true, copy: true});
+  tap(view, ...cellPoint(view, 1, 0));
+  tap(view, ...cellPoint(view, 3, 2), {shift: true});
+  assert.equal(key(view, 'c', {ctrl: true}), true);
+  assert.equal(view.takeCopy(), '1\t"a\tb"\tplain\n2\t"say ""hi"""\t"two\nlines"\n3\tc\td');
+  assert.equal(view.takeCopy(), undefined, 'the text is taken once');
+  assert.match(details(view), /已复制 3 行 × 3 列/);
+  assert.equal(view.wake(), 2500);
+  assert.equal(view.tick(), true);
+  assert.doesNotMatch(details(view), /已复制/);
+  tap(view, ...headingPoint(view, 1));
+  key(view, 'c', {ctrl: true});
+  assert.equal(view.takeCopy(), 'name\n"a\tb"\n"say ""hi"""\nc', 'a column copies its heading too');
+  key(view, 'a', {ctrl: true});
+  key(view, 'c', {meta: true});
+  assert.equal(view.takeCopy().split('\n').length, 5, 'everything: the heading and three records');
+  // A host that does not take copied text is left alone.
+  const older = make(null);
+  tap(older, ...cellPoint(older, 1, 0));
+  assert.equal(key(older, 'c', {ctrl: true}), false);
+  assert.equal(older.takeCopy(), undefined);
+});
+
+test('Ctrl with plus, minus, zero and the wheel zoom the table', () => {
+  const view = openView({width: 600, height: 300});
+  const normal = {row: view.rowHeight, column: view.columns.width(0), gutter: view.layout().left};
+  assert.equal(normal.row, 26);
+  key(view, '=', {ctrl: true});
+  assert.equal(view.zoom, 110);
+  assert.ok(view.rowHeight > normal.row && view.columns.width(0) > normal.column && view.layout().left > normal.gutter);
+  assert.match(details(view), /110%/);
+  key(view, '+', {ctrl: true, shift: true});
+  assert.equal(view.zoom, 120);
+  key(view, '-', {meta: true});
+  key(view, '-', {ctrl: true});
+  assert.equal(view.zoom, 100);
+  assert.doesNotMatch(details(view), /%/);
+  view.handle({kind: 'wheel', x: 0, y: 36, ctrl: true});
+  assert.equal(view.zoom, 110);
+  view.handle({kind: 'wheel', x: 0, y: -18, ctrl: true});
+  assert.equal(view.zoom, 110, 'half a notch adds up but does not step');
+  view.handle({kind: 'wheel', x: 0, y: -18, ctrl: true});
+  assert.equal(view.zoom, 100);
+  assert.equal(view.y, 0, 'a zoom wheel does not scroll');
+  for (let step = 0; step < 30; step++) key(view, '=', {ctrl: true});
+  assert.equal(view.zoom, 300);
+  for (let step = 0; step < 40; step++) key(view, '-', {ctrl: true});
+  assert.equal(view.zoom, 50);
+  assert.ok(view.paint().length > 0, 'draws at the smallest size');
+  key(view, '0', {ctrl: true});
+  assert.equal(view.zoom, 100);
+  // The expanded cell is drawn as big as the table.
+  view.scroll(0, 0);
+  tap(view, ...cellPoint(view, 2, 2));
+  const card = view.peekBox(view.layout());
+  key(view, '=', {ctrl: true});
+  key(view, '=', {ctrl: true});
+  view.scroll(0, 0); // zooming keeps the middle of the view, which has moved the cell out of it
+  tap(view, ...cellPoint(view, 2, 2));
+  assert.ok(view.peekBox(view.layout()).lineHeight > card.lineHeight);
+});
+
+test('the packaged worker sends copied text after the pixels, only to a host that announced it', () => {
+  const input = Buffer.from('a,b\n1,2\n3,4\n');
+  const events = [
+    {kind: 'pointer', phase: 'down', button: 'primary', x: 60, y: 39},
+    {kind: 'pointer', phase: 'up', x: 60, y: 39},
+    {kind: 'pointer', phase: 'down', button: 'primary', x: 160, y: 65, shift: true},
+    {kind: 'pointer', phase: 'up', x: 160, y: 65},
+    {kind: 'key', key: 'c', ctrl: true},
+    {kind: 'tick'},
+  ];
+  const copied = launch('csv', input, events, viewport, {ticks: true, copy: true});
+  assert.equal(copied.status, 0, copied.stderr.toString());
+  const [, , , , , copy, tick] = frames(copied.stdout);
+  assert.equal(copy.copyText, '1\t2\n3\t4');
+  assert.equal(copy.wake, 2500);
+  assert.match(copy.status.items.find(item => item.id === 'details').text, /已复制 2 行 × 2 列/);
+  assert.doesNotMatch(tick.status.items.find(item => item.id === 'details').text, /已复制/);
+  assert.equal(tick.copyText, undefined);
+  const older = launch('csv', input, events, viewport, {});
+  const [, , , , , nothing] = frames(older.stdout);
+  assert.equal(nothing.copy, undefined, 'a host that did not announce copy is not sent it');
+  assert.equal(nothing.copyText, undefined);
+  assert.equal(nothing.wake, undefined);
 });
 
 test('packaged TSV supports empty input and returns an error for an unclosed quoted cell', () => {

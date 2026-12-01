@@ -1,4 +1,5 @@
 import {colors, fill, text, type} from './chrome.mjs';
+import {drawIcon} from './icons.mjs';
 import {cellAddress, dimensionsText, readOnlyStatus, TableView} from './table-view.mjs';
 
 const tabsHeight = 29;
@@ -19,7 +20,12 @@ export class WorkbookView extends TableView {
   }
 
   status() {
-    return readOnlyStatus('XLSX', dimensionsText(this.table.rowCount, this.table.columnCount));
+    const labels = [dimensionsText(this.table.rowCount, this.table.columnCount)];
+    const several = this.selectionSize();
+    if (several) labels.push('已选 ' + several);
+    if (this.zoomText) labels.push(this.zoomText);
+    if (this.notice) labels.push(this.notice);
+    return readOnlyStatus('XLSX', labels.join(' · '));
   }
 
   sheetTabs() {
@@ -40,12 +46,13 @@ export class WorkbookView extends TableView {
   select(index) {
     if (index === this.sheet) return false;
     const table = this.workbook.worksheet(index);
-    this.positions.set(this.sheet, {x: this.x, y: this.y, selected: this.selected});
-    this.table = table;
+    this.positions.set(this.sheet, {x: this.x, y: this.y, selected: this.selected, columns: this.columns});
     this.sheet = index;
-    const {x, y, selected} = this.positions.get(index) ?? {x: 0, y: 0, selected: this.initialCell()};
-    this.selected = selected;
-    this.scroll(x, y);
+    // A sheet comes back with the column widths it was left with.
+    const saved = this.positions.get(index);
+    this.setTable(table, saved?.columns);
+    this.selected = saved ? saved.selected : this.initialCell();
+    this.scroll(saved?.x ?? 0, saved?.y ?? 0);
     this.updateFind();
     return true;
   }
@@ -94,9 +101,8 @@ export class WorkbookView extends TableView {
 
     const {tabs, more} = this.sheetTabs();
     const y = top + height / 2;
-    type(context, 13);
-    text(context, this.firstTab > 0 ? colors.text : colors.dim, '‹', 8, y, 12);
-    text(context, more ? colors.text : colors.dim, '›', 30, y, 12);
+    drawIcon(context, 'left', 14, y, this.firstTab > 0 ? colors.text : colors.dim);
+    drawIcon(context, 'right', 34, y, more ? colors.text : colors.dim);
     for (const {index, name, left, width: tabWidth} of tabs) {
       const selected = index === this.sheet;
       if (selected) {

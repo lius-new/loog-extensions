@@ -17,8 +17,11 @@ export function frames(output) {
     offset = start + length;
     const end = offset + header.width * header.height * 4;
     assert.ok(end <= output.length, 'complete framebuffer');
-    result.push({...header, data: output.subarray(offset, end)});
-    offset = end;
+    // Text for the clipboard, when the header names its length, follows the pixels.
+    const copyEnd = end + (header.copy ?? 0);
+    assert.ok(copyEnd <= output.length, 'complete clipboard text');
+    result.push({...header, data: output.subarray(offset, end), copyText: header.copy ? output.subarray(end, copyEnd).toString('utf8') : undefined});
+    offset = copyEnd;
   }
   return result;
 }

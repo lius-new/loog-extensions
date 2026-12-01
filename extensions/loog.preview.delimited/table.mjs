@@ -5,6 +5,8 @@ const quote = '"'.charCodeAt(0);
 const lineFeed = '\n'.charCodeAt(0);
 const carriageReturn = '\r'.charCodeAt(0);
 const sortLimit = 250_000;
+const cellLimit = 1024; // characters of a cell the table draws
+const expandedLimit = 20_000; // characters of a cell the expanded view wraps
 
 export function encodingOf(bytes) {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return 'utf-16le';
@@ -81,14 +83,15 @@ export class DelimitedTable {
     }
   }
 
-  rows(firstRow, count, firstColumn, lastColumn) {
+  /** The cells of some rows, each cut to `limit` characters (what the table draws, by default). */
+  rows(firstRow, count, firstColumn, lastColumn, limit = cellLimit) {
     if (firstRow >= this.rowCount || count <= 0) return [];
     const end = Math.min(firstRow + count, this.rowCount);
     if (this.order) {
       const visible = [];
       for (let row = firstRow; row < end; row++) {
         const entry = row === 0 ? {offset: 0, row} : this.order[row - 1];
-        visible.push(this.readCells(entry.offset, entry.row, firstColumn, lastColumn).cells);
+        visible.push(this.readCells(entry.offset, entry.row, firstColumn, lastColumn, limit).cells);
       }
       return visible;
     }
@@ -99,7 +102,7 @@ export class DelimitedTable {
     for (; row < end; row++) {
       if (row < firstRow) offset = readRecord(this.text, offset, this.delimiter, row).next;
       else {
-        const {cells, next} = this.readCells(offset, row, firstColumn, lastColumn);
+        const {cells, next} = this.readCells(offset, row, firstColumn, lastColumn, limit);
         visible.push(cells);
         offset = next;
       }
@@ -107,15 +110,33 @@ export class DelimitedTable {
     return visible;
   }
 
-  readCells(offset, row, firstColumn, lastColumn) {
+  readCells(offset, row, firstColumn, lastColumn, limit = cellLimit) {
     const cells = [];
     const {next} = readRecord(this.text, offset, this.delimiter, row, (column, first, last, quoted) => {
       if (column < firstColumn || column >= lastColumn) return;
       // Bound text shaping for oversized fields. The record index tracks their full length.
-      const value = this.text.slice(first, Math.min(last, first + 1024));
-      cells.push((quoted ? value.replaceAll('""', '"') : value) + (last - first > 1024 ? '…' : ''));
+      const value = this.text.slice(first, Math.min(last, first + limit));
+      cells.push((quoted ? value.replaceAll('""', '"') : value) + (last - first > limit ? '…' : ''));
     });
     return {cells, next};
+  }
+
+  /** One cell with far more of a long text than the table draws, for the expanded view. */
+  cellText(row, column) {
+    if (row < 0 || row >= this.rowCount) return '';
+    let offset;
+    if (this.order && row > 0) offset = this.order[row - 1].offset;
+    else {
+      const block = Math.floor(row / checkpointInterval);
+      offset = this.checkpoints[block];
+      for (let at = block * checkpointInterval; at < row; at++) offset = readRecord(this.text, offset, this.delimiter, at).next;
+    }
+    return this.readCells(offset, row, column, column + 1, expandedLimit).cells[0] ?? '';
+  }
+
+  /** Whether the headings can sort the rows. */
+  get sortable() {
+    return this.rowCount >= 3 && this.rowCount - 1 <= sortLimit;
   }
 
   sourceRow(row) {
@@ -123,7 +144,7 @@ export class DelimitedTable {
   }
 
   sort(column, direction) {
-    if (this.rowCount < 3 || this.rowCount - 1 > sortLimit) return false;
+    if (!this.sortable) return false;
     const order = [];
     let offset = readRecord(this.text, 0, this.delimiter, 0).next;
     for (let row = 1; row < this.rowCount; row++) {

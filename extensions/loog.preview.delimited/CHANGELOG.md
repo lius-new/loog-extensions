@@ -3,4 +3,19 @@
 ## 0.1.0
 
 - Added read-only CSV and TSV previews with sticky headers and two-axis scrolling.
-- Added column sorting, in-table Find, and file details in the native status bar.
+- Added column sorting from an icon at the end of each heading, in-table Find,
+  and file details in the native status bar.
+- Added column selection by clicking a heading, and Shift-click to extend a
+  selection of cells, rows or columns.
+- Added copying the selection as tab-separated text with Ctrl+C, and zooming
+  rows, text and columns with Ctrl++, Ctrl+- and Ctrl with the wheel.
+- Added dragging that goes on outside the table and the window, for selections
+  and scrollbars.
+- Added column widths fitted to the content, changed by dragging a heading
+  border and fitted again by double-clicking it.
+- Added an expanded card for the selected cell, showing long text and line breaks
+  in full.
+- Added range, row and column selection with the pointer and the keyboard.
+- Changed the scrollbars to rounded overlays that take no space, with a stronger
+  look while pressed.
+- Changed the sort, Find and line break marks from characters to drawn icons.

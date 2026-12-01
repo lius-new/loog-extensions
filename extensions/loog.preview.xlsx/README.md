@@ -5,6 +5,19 @@ sheet from the tabs at the bottom and scroll with the wheel, scrollbars, or
 arrow keys. Column letters stay visible when scrolling vertically. Select a
 cell to see its address and formula or value above the grid.
 
+Columns are fitted to their content when a sheet opens. Drag the right border of
+a column letter to change a width, or double-click the border to fit it. Drag
+over cells to select a range, click a row number or a column letter to select a
+row or a column, and use **Shift** with a click or the arrow keys to extend a
+selection. A drag goes on when the pointer leaves the grid or the window.
+Select a cell with long text to see it in full in a card next to it. The
+scrollbars lie over the grid without taking space from it.
+
+**Ctrl+C** (**Cmd+C** on macOS) copies the selection as tab-separated text, in a
+form that pastes into a spreadsheet. **Ctrl++**, **Ctrl+-**, **Ctrl+0** and
+**Ctrl** with the wheel change the size of rows, text and columns between 50%
+and 300%. Copying needs a Loog build that takes copied text from previews.
+
 With the preview focused, press **Ctrl+F** (**Cmd+F** on macOS) to find values
 in the current sheet. **Enter** and **Shift+Enter** move through highlights,
 and **Esc** closes Find. The preview tracks up to 10,000 matches.

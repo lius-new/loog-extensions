@@ -74,12 +74,17 @@ async function render(view, redraw, ui) {
   // `wake` field, so it is only sent to hosts that do. Views must work without timers.
   // Remove the check once every supported Loog announces ticks; no removal is scheduled.
   const wake = ui.ticks ? view.wake?.() : undefined;
-  const message = Buffer.from(JSON.stringify({...size, status, wake}));
+  // COMPAT(preview-copy): The same for `copy`, which only a host announcing it takes. The text
+  // is taken from the view either way, so it is not kept for a later reply.
+  const taken = view.takeCopy?.();
+  const copy = ui.copy && taken ? Buffer.from(taken) : null;
+  const message = Buffer.from(JSON.stringify({...size, status, wake, copy: copy?.length}));
   const header = Buffer.alloc(4);
   header.writeUInt32LE(message.length);
   await reply(header);
   await reply(message);
   if (frame) await reply(frame);
+  if (copy) await reply(copy);
 }
 
 export async function runPreview(createView) {
@@ -91,7 +96,9 @@ export async function runPreview(createView) {
     const size = viewport(open.viewport);
     const view = await createView(await read(open.length), size);
     try {
-      const ui = {signature: undefined, handlers: new Map(), ticks: open.ticks === true};
+      const ui = {signature: undefined, handlers: new Map(), ticks: open.ticks === true, copy: open.copy === true};
+      // What the host supports, for a view that changes how it works without it.
+      view.host = {ticks: ui.ticks, copy: ui.copy};
       await render(view, true, ui);
       for (let event; (event = await receive());) {
         if (event.kind === 'resize') {

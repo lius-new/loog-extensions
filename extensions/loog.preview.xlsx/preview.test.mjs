@@ -101,6 +101,7 @@ test('Find follows the active worksheet and leaves its grid in place', () => {
   assert.equal(result.status, 0, result.stderr.toString());
   const [, , , second, closed] = frames(result.stdout);
   const sample = (row, column) => (row * viewport.width + column) * 4;
-  assert.deepEqual([...second.data.subarray(sample(93, 300), sample(93, 300) + 4)], [40, 86, 119, 255]);
+  // The match is the second column of the second row: x 106..170 and y 80..106 under a 28 px bar and the heading.
+  assert.deepEqual([...second.data.subarray(sample(93, 140), sample(93, 140) + 4)], [40, 86, 119, 255]);
   assert.notDeepEqual(second.data, closed.data);
 });
