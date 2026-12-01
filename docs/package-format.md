@@ -98,8 +98,10 @@ or a set of named platforms, never both.
 
 A `loog.preview.*` package registers lowercase suffixes in
 `contributes.previews`. Each entry declares a `protocol` of `1` or `2`, a package
-or declared runtime `program`, and optional fixed `args`. The package requests
-`process.execute-tool`. The renderer receives file bytes and view events from
+or declared runtime `program`, optional fixed `args` and an optional `label` of 1 to 32
+characters. Loog uses the label in its "Open as ..." menu item, which shows the file as text or
+as this preview; without one it says "Preview". A manifest with a label needs Loog 0.2.305 or
+later. The package requests `process.execute-tool`. The renderer receives file bytes and view events from
 Loog and supplies its framebuffer. Protocol 2 also lets the renderer contribute
 native status bar nodes and handle events from its own buttons. The PDF recipe
 provides a reference implementation in `extensions/loog.preview.pdf`.

@@ -20,7 +20,7 @@ and 300%. Copying needs a Loog build that takes copied text from previews.
 
 With the preview focused, press **Ctrl+F** (**Cmd+F** on macOS) to find values
 in the current sheet. **Enter** and **Shift+Enter** move through highlights,
-and **Esc** closes Find. The preview tracks up to 10,000 matches.
+and **Esc** closes Find. The preview tracks up to 10,000 matches. The Find box edits like a text field: click or drag to select, double-click to select it all, and **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste.
 The native status bar shows the current worksheet's dimensions and read-only
 status.
 

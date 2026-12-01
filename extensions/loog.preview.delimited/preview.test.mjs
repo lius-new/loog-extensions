@@ -361,6 +361,121 @@ test('the packaged worker sends copied text after the pixels, only to a host tha
   assert.equal(nothing.wake, undefined);
 });
 
+test('the Find box selects with the keys and the mouse, and copies, cuts and pastes', () => {
+  const view = openView({width: 600, height: 300});
+  view.host = {ticks: true, copy: true, paste: true};
+  key(view, 'f', {ctrl: true});
+  for (const character of ['a', 'b', ' ', 'c', 'd']) key(view, character);
+  assert.equal(view.find.query, 'ab cd', 'a space is typed like any other character');
+  // Keys: Shift extends from the caret, Ctrl+C and Ctrl+X take the selection.
+  key(view, 'ArrowLeft', {shift: true});
+  key(view, 'ArrowLeft', {shift: true});
+  assert.deepEqual(view.findRange(), [3, 5]);
+  key(view, 'c', {ctrl: true});
+  assert.equal(view.takeCopy(), 'cd');
+  key(view, 'x', {ctrl: true});
+  assert.equal(view.find.query, 'ab ');
+  assert.equal(view.takeCopy(), 'cd');
+  assert.equal(key(view, 'c', {ctrl: true}), true, 'nothing selected: nothing to copy, and the table is left alone');
+  assert.equal(view.takeCopy(), undefined);
+  // Ctrl+V asks the host for the clipboard's text, once; the text comes back as a paste event.
+  // A host that does not offer it is not asked.
+  assert.equal(key(view, 'v', {ctrl: true}), true);
+  assert.equal(view.takePaste(), 128);
+  assert.equal(view.takePaste(), undefined);
+  view.host = {ticks: true, copy: true};
+  key(view, 'v', {meta: true});
+  assert.equal(view.takePaste(), undefined);
+  view.host = {ticks: true, copy: true, paste: true};
+  // A paste goes in at the caret, a line break becomes a space, and it replaces a selection.
+  view.handle({kind: 'paste', text: 'x\ny'});
+  assert.equal(view.find.query, 'ab x y');
+  key(view, 'a', {ctrl: true});
+  view.handle({kind: 'paste', text: 'new'});
+  assert.equal(view.find.query, 'new');
+  key(view, 'Backspace');
+  assert.equal(view.find.query, 'ne');
+  key(view, 'Home');
+  key(view, 'Delete');
+  assert.equal(view.find.query, 'e');
+  // The mouse: a press puts the caret between characters, a drag selects, Shift extends, and a
+  // second press close after the first selects everything.
+  view.find.query = 'hello world';
+  view.findSelectAll();
+  view.findMove(11, false);
+  const bounds = view.findBounds(view.layout());
+  const y = bounds.top + 13;
+  const caretX = index => {
+    view.findCaretAt(bounds, 0); // sets the font the query is measured in
+    return bounds.left + 10 + view.measure.measureText(Array.from(view.find.query).slice(0, index).join('')).width;
+  };
+  press(view, 'down', caretX(2), y);
+  press(view, 'move', caretX(7), y);
+  press(view, 'up', caretX(7), y);
+  assert.deepEqual(view.findRange(), [2, 7]);
+  // Presses a few milliseconds apart are a double click, so each separate click starts afresh.
+  const alone = () => { view.lastFindPress = null; };
+  alone();
+  tap(view, caretX(3), y);
+  assert.deepEqual(view.findRange(), [3, 3]);
+  alone();
+  tap(view, caretX(9), y, {shift: true});
+  assert.deepEqual(view.findRange(), [3, 9]);
+  alone();
+  press(view, 'down', caretX(4), y);
+  press(view, 'move', bounds.left - 300, y); // a drag that leaves the box goes on, to its start
+  press(view, 'up', bounds.left - 300, y);
+  assert.deepEqual(view.findRange(), [0, 4]);
+  alone();
+  press(view, 'down', caretX(5), y);
+  press(view, 'move', bounds.right + 300, y);
+  press(view, 'up', bounds.right + 300, y);
+  assert.deepEqual(view.findRange(), [5, 11], 'and to its end');
+  alone();
+  tap(view, caretX(6), y);
+  tap(view, caretX(6), y);
+  assert.deepEqual(view.findRange(), [0, 11], 'the second press selects the whole query');
+  // A copy asked for from a host that cannot take it leaves the text where it is.
+  view.host = null;
+  key(view, 'x', {ctrl: true});
+  assert.equal(view.find.query, '', 'a cut still removes the text');
+  assert.equal(view.takeCopy(), undefined);
+});
+
+test('the packaged worker takes the Space key as a space in the Find box', () => {
+  const input = Buffer.from('Name,Amount\nab,1\na b,2\n');
+  const result = launch('csv', input, [
+    {kind: 'key', key: 'f', ctrl: true},
+    {kind: 'key', key: 'a'},
+    {kind: 'key', key: 'Space'},
+    {kind: 'key', key: 'b'},
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [, , , , typed] = frames(result.stdout);
+  const color = (frame, x, y) => [...frame.data.subarray((y * frame.width + x) * 4, (y * frame.width + x) * 4 + 4)];
+  // "a b" is the second record; "ab" would have matched the first one instead.
+  assert.deepEqual(color(typed, 100, 64), [40, 86, 119, 255]);
+  assert.notDeepEqual(color(typed, 100, 41), [40, 86, 119, 255]);
+});
+
+test('the packaged worker asks for the clipboard only a host that announced it, and takes a long paste', () => {
+  const input = Buffer.from('Name,Amount\nab,1\n');
+  const events = [
+    {kind: 'key', key: 'f', ctrl: true},
+    {kind: 'key', key: 'v', ctrl: true},
+    {kind: 'paste', text: 'ab'.repeat(2000)}, // far more than a Find box holds, and than an old event could be
+    {kind: 'key', key: 'Escape'},
+  ];
+  const asked = launch('csv', input, events, viewport, {ticks: true, copy: true, paste: true});
+  assert.equal(asked.status, 0, asked.stderr.toString());
+  const [, , request, pasted] = frames(asked.stdout);
+  assert.equal(request.paste, 128);
+  assert.equal(pasted.paste, undefined, 'one request, one answer');
+  const older = launch('csv', input, events, viewport, {ticks: true, copy: true});
+  assert.equal(older.status, 0, older.stderr.toString());
+  assert.equal(frames(older.stdout)[2].paste, undefined, 'a host that did not announce paste is not asked');
+});
+
 test('packaged TSV supports empty input and returns an error for an unclosed quoted cell', () => {
   const empty = launch('tsv', Buffer.alloc(0));
   assert.equal(empty.status, 0, empty.stderr.toString());

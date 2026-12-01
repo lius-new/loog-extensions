@@ -27,7 +27,8 @@ async function receive() {
   const header = await read(4, true);
   if (!header) return null;
   const length = header.readUInt32LE();
-  if (length < 2 || length > 4096) throw new Error('Invalid preview event length.');
+  // Large enough for a paste of 8192 characters; the other events are a few hundred bytes.
+  if (length < 2 || length > 65536) throw new Error('Invalid preview event length.');
   return JSON.parse((await read(length)).toString('utf8'));
 }
 
@@ -78,7 +79,10 @@ async function render(view, redraw, ui) {
   // is taken from the view either way, so it is not kept for a later reply.
   const taken = view.takeCopy?.();
   const copy = ui.copy && taken ? Buffer.from(taken) : null;
-  const message = Buffer.from(JSON.stringify({...size, status, wake, copy: copy?.length}));
+  // COMPAT(preview-paste): The same for `paste`, the request for the clipboard's text. A host
+  // that does not announce it never gets one. No removal is scheduled.
+  const paste = view.takePaste?.();
+  const message = Buffer.from(JSON.stringify({...size, status, wake, copy: copy?.length, paste: ui.paste ? paste : undefined}));
   const header = Buffer.alloc(4);
   header.writeUInt32LE(message.length);
   await reply(header);
@@ -96,9 +100,9 @@ export async function runPreview(createView) {
     const size = viewport(open.viewport);
     const view = await createView(await read(open.length), size);
     try {
-      const ui = {signature: undefined, handlers: new Map(), ticks: open.ticks === true, copy: open.copy === true};
+      const ui = {signature: undefined, handlers: new Map(), ticks: open.ticks === true, copy: open.copy === true, paste: open.paste === true};
       // What the host supports, for a view that changes how it works without it.
-      view.host = {ticks: ui.ticks, copy: ui.copy};
+      view.host = {ticks: ui.ticks, copy: ui.copy, paste: ui.paste};
       await render(view, true, ui);
       for (let event; (event = await receive());) {
         if (event.kind === 'resize') {
@@ -107,6 +111,9 @@ export async function runPreview(createView) {
         } else if (event.kind === 'ui') {
           const handler = event.event === 'click' ? ui.handlers.get(event.id) : undefined;
           await render(view, Boolean(handler?.()), ui);
+        } else if (event.kind === 'key' && event.key === 'Space') {
+          // The host names the space bar like the other named keys; a view takes it as text.
+          await render(view, view.handle({...event, key: ' '}), ui);
         } else if (event.kind === 'tick') {
           await render(view, Boolean(view.tick?.()), ui);
         } else await render(view, view.handle(event), ui);

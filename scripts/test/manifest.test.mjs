@@ -32,6 +32,20 @@ test('file previews register a versioned renderer without startup activation', t
   preview.protocol = 2;
   write(dir, 'manifest.json', manifest);
   assert.deepEqual(problems(dir, {publishing: false}), []);
+  // A preview may name itself for Loog's "Open as ..." item.
+  preview.label = 'Table';
+  write(dir, 'manifest.json', manifest);
+  assert.deepEqual(problems(dir, {publishing: false}), []);
+  for (const bad of ['', '   ', 'x'.repeat(33), 'two\nlines', 7]) {
+    preview.label = bad;
+    write(dir, 'manifest.json', manifest);
+    assert.match(problems(dir, {publishing: false}).join('\n'), /preview label must be 1 to 32 characters/, JSON.stringify(bad));
+  }
+  delete preview.label;
+  preview.unknown = true;
+  write(dir, 'manifest.json', manifest);
+  assert.match(problems(dir, {publishing: false}).join('\n'), /unknown field in file preview contribution/);
+  delete preview.unknown;
   preview.protocol = 3;
   preview.extensions = ['Sample', 'demo', 'demo'];
   manifest.requires = [];

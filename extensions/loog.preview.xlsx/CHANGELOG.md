@@ -14,3 +14,4 @@
   zooming with Ctrl++, Ctrl+- and Ctrl with the wheel, and dragging that goes on
   outside the grid and the window.
 - Added **Open as Text** and **Open as Spreadsheet** for the file, named by the preview's label in the manifest.
+- Changed the Find box to edit like a text field: a selection by dragging or with Shift, double-click to select it all, and copy, cut and paste; a space can be typed in it.

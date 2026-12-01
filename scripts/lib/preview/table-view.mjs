@@ -20,6 +20,7 @@ const notch = 36; // what the host reports for one wheel notch
 const clamp = (value, max) => Math.max(0, Math.min(value, max));
 const between = (value, low, high) => Math.max(low, Math.min(high, value));
 const matchLimit = 10_000;
+const findLimit = 128; // characters of a query
 const matchKey = (row, column) => `${row}:${column}`;
 /** A notch scrolls three times what the host reports; smooth scrolling is taken as sent. */
 const wheelDistance = value => (value !== 0 && Math.abs(value) % notch === 0 ? value * 3 : value);
@@ -75,9 +76,10 @@ export class TableView {
     this.host = null; // what the host supports, set by the worker: {ticks, copy}
     this.notice = null; // a short message for the status bar, until the next tick
     this.copyText = null; // text waiting to be sent to the clipboard
+    this.pasteWanted = null; // characters of the clipboard's text to ask the host for
     this.peek = {dismissed: false, scroll: 0, generation: 0, key: '', lines: null};
     this.measure = createCanvas(1, 1).getContext('2d');
-    this.find = {open: false, focused: false, query: '', caret: 0, selected: false,
+    this.find = {open: false, focused: false, query: '', caret: 0, anchor: 0,
       items: [], keys: new Set(), current: -1, more: false};
     this.setTable(table);
   }
@@ -157,6 +159,13 @@ export class TableView {
     if (!this.notice) return false;
     this.notice = null;
     return true;
+  }
+
+  /** How many characters of the clipboard's text the view asks the host for, once. */
+  takePaste() {
+    const wanted = this.pasteWanted;
+    this.pasteWanted = null;
+    return wanted ?? undefined;
   }
 
   /** The text to put on the clipboard, once. */
@@ -373,21 +382,68 @@ export class TableView {
     return true;
   }
 
+  /** The selected part of the query as [start, end) in characters; empty when the caret is alone. */
+  findRange() {
+    const {caret, anchor} = this.find;
+    return [Math.min(caret, anchor), Math.max(caret, anchor)];
+  }
+
+  findSelectAll() {
+    this.find.anchor = 0;
+    this.find.caret = Array.from(this.find.query).length;
+  }
+
+  /** Moves the caret, and the other end of the selection with it unless `extend` is set. */
+  findMove(to, extend) {
+    this.find.caret = between(to, 0, Array.from(this.find.query).length);
+    if (!extend) this.find.anchor = this.find.caret;
+  }
+
+  /** Types `text` over the selection, as far as the 128 characters of a query allow. */
+  findReplace(text) {
+    const find = this.find;
+    const chars = Array.from(find.query);
+    const [start, end] = this.findRange();
+    const room = Math.max(0, findLimit - (chars.length - (end - start)));
+    const added = Array.from(text.replace(/[\r\n\t]+/g, ' ')).slice(0, room);
+    chars.splice(start, end - start, ...added);
+    find.caret = find.anchor = start + added.length;
+    find.query = chars.join('');
+    this.updateFind();
+  }
+
+  /** The selected part of the query goes on the clipboard, when the host takes copied text. */
+  findCopy(cut) {
+    const [start, end] = this.findRange();
+    if (start === end) return;
+    if (this.host?.copy) this.copyText = Array.from(this.find.query).slice(start, end).join('');
+    if (cut) this.findReplace('');
+  }
+
   findKey({key, ctrl, shift, alt, meta}) {
     const find = this.find;
     if (typeof key !== 'string') return false;
-    if ((ctrl || meta) && !alt && key.toLowerCase() === 'f') {
+    const command = ctrl || meta;
+    if (command && !alt && key.toLowerCase() === 'f') {
       find.open = true;
       find.focused = true;
-      find.selected = Boolean(find.query);
+      this.findSelectAll();
       this.updateFind();
       return true;
     }
     if (!find.open || alt) return false;
-    if (ctrl || meta) {
-      if (!find.focused || key.toLowerCase() !== 'a') return false;
-      find.selected = Boolean(find.query);
-      return true;
+    if (command) {
+      if (!find.focused) return false;
+      switch (key.toLowerCase()) {
+        case 'a': this.findSelectAll(); return true;
+        case 'c': this.findCopy(false); return true;
+        case 'x': this.findCopy(true); return true;
+        case 'v':
+          // The host answers with a paste event holding the clipboard's text.
+          if (this.host?.paste) this.pasteWanted = findLimit;
+          return true;
+        default: return false;
+      }
     }
     if (key === 'Escape') return this.closeFind();
     if (key === 'Enter' || (find.focused && ['ArrowUp', 'ArrowDown'].includes(key))) {
@@ -395,29 +451,30 @@ export class TableView {
       return true;
     }
     if (!find.focused) return false;
-    const chars = Array.from(find.query);
-    const caret = find.caret;
-    const position = {Home: 0, End: chars.length, ArrowLeft: caret - 1, ArrowRight: caret + 1};
-    if (Object.hasOwn(position, key)) {
-      find.caret = Math.max(0, Math.min(position[key], chars.length));
-      find.selected = false;
+    const length = Array.from(find.query).length;
+    const [start, end] = this.findRange();
+    switch (key) {
+      case 'Home': this.findMove(0, shift); return true;
+      case 'End': this.findMove(length, shift); return true;
+      // With a selection, an arrow ends it at the side it points to.
+      case 'ArrowLeft': this.findMove(start < end && !shift ? start : find.caret - 1, shift); return true;
+      case 'ArrowRight': this.findMove(start < end && !shift ? end : find.caret + 1, shift); return true;
+      case 'Backspace':
+      case 'Delete':
+        if (start === end) {
+          if (key === 'Backspace' ? start === 0 : end === length) return true;
+          find.anchor = key === 'Backspace' ? start - 1 : end;
+          find.caret = key === 'Backspace' ? start : end + 1;
+        }
+        this.findReplace('');
+        return true;
+    }
+    if (Array.from(key).length === 1 && !/[\x00-\x1f\x7f]/.test(key)) {
+      this.findReplace(key);
       return true;
     }
-    const insert = Array.from(key).length === 1 && !/[\x00-\x1f\x7f]/.test(key);
-    if (!insert && key !== 'Backspace' && key !== 'Delete') return false;
-    if (find.selected) {
-      chars.length = 0;
-      find.caret = 0;
-    }
-    if (insert && chars.length < 128) chars.splice(find.caret++, 0, key);
-    else if (key === 'Backspace' && find.caret > 0) chars.splice(--find.caret, 1);
-    else if (key === 'Delete') chars.splice(find.caret, 1);
-    find.query = chars.join('');
-    find.selected = false;
-    this.updateFind();
-    return true;
+    return false;
   }
-
   // ---- keys ----
 
   handle(event) {
@@ -430,6 +487,12 @@ export class TableView {
         return true;
       }
       return this.scroll(this.x - wheelDistance(event.x), this.y - wheelDistance(event.y));
+    }
+    if (event.kind === 'paste' && typeof event.text === 'string') {
+      // Text from the clipboard goes into the Find box when that has the keyboard.
+      if (!this.find.open || !this.find.focused) return false;
+      this.findReplace(event.text);
+      return true;
     }
     if (event.kind === 'key') {
       if (this.findKey(event)) return true;
@@ -516,17 +579,39 @@ export class TableView {
     return {left, right, top, width: right - left, height: 27};
   }
 
-  findPointer(x, {right}) {
-    const previous = right - 57;
-    if (x >= right - 19) return this.closeFind();
-    if (x >= right - 38) return this.nextMatch(1);
-    if (x >= previous) return this.nextMatch(-1);
-    this.find.focused = true;
-    this.find.selected = false;
-    this.find.caret = Array.from(this.find.query).length;
-    return true;
+  /** Where between the characters of the query a click at x puts the caret. */
+  findCaretAt({left}, x) {
+    const chars = Array.from(this.find.query);
+    type(this.measure, 11);
+    const origin = left + 10;
+    let best = 0;
+    let distance = Math.abs(x - origin);
+    for (let index = 1; index <= chars.length; index++) {
+      const at = Math.abs(x - origin - this.measure.measureText(chars.slice(0, index).join('')).width);
+      if (at < distance) [best, distance] = [index, at];
+    }
+    return best;
   }
 
+  findPointer(x, bounds, shift) {
+    const {right} = bounds;
+    if (x >= right - 19) return this.closeFind();
+    if (x >= right - 38) return this.nextMatch(1);
+    if (x >= right - 57) return this.nextMatch(-1);
+    // A second press close after the first selects the whole query; otherwise the caret goes
+    // where the press is, and dragging selects.
+    const now = Date.now();
+    const double = this.lastFindPress && now - this.lastFindPress < doubleClick;
+    this.lastFindPress = double ? null : now;
+    this.find.focused = true;
+    if (double) {
+      this.findSelectAll();
+      return true;
+    }
+    this.findMove(this.findCaretAt(bounds, x), shift);
+    this.drag = {type: 'find'};
+    return true;
+  }
   /** The column whose border is within reach of x (a position on screen), or null. */
   edgeAt(grid, x) {
     const at = x - grid.left + this.x;
@@ -596,7 +681,7 @@ export class TableView {
     if (this.find.open) {
       const bounds = this.findBounds(grid);
       if (x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.top + bounds.height) {
-        return this.findPointer(x, bounds);
+        return this.findPointer(x, bounds, shift);
       }
     }
     const blurFind = this.find.focused;
@@ -667,6 +752,11 @@ export class TableView {
   dragMove(grid, x, y) {
     const drag = this.drag;
     if (drag.type === 'bar') return this.dragScroll(grid, x, y);
+    if (drag.type === 'find') {
+      const before = this.find.caret;
+      this.find.caret = this.findCaretAt(this.findBounds(grid), x);
+      return this.find.caret !== before;
+    }
     if (drag.type === 'resize') {
       const changed = this.columns.set(drag.column, drag.width + x - drag.x);
       this.scroll(this.x, this.y);
@@ -918,7 +1008,9 @@ export class TableView {
   paintFind(context, grid) {
     const {left, right, top, width, height} = this.findBounds(grid);
     if (width <= 0) return;
-    const {query, caret, current, items, more, focused, selected} = this.find;
+    const {query, caret, current, items, more, focused} = this.find;
+    const [start, end] = this.findRange();
+    const chars = Array.from(query);
     const y = top + height / 2;
     fill(context, colors.header, left, top, width, height);
     context.strokeStyle = focused ? '#353846' : colors.line;
@@ -928,11 +1020,16 @@ export class TableView {
     const count = query ? `${current + 1} / ${items.length}${more ? '+' : ''}` : '';
     const countWidth = count ? context.measureText(count).width + 8 : 0;
     const inputWidth = Math.max(0, width - 69 - countWidth);
-    if (focused && selected) fill(context, colors.selected, left + 9, top + 5,
-      Math.min(inputWidth + 1, context.measureText(query).width + 2), 17);
+    const reach = text => context.measureText(text).width;
+    if (focused && start < end) {
+      // The selected part of the query, as far as the field shows.
+      const from = Math.min(inputWidth, reach(chars.slice(0, start).join('')));
+      const to = Math.min(inputWidth, reach(chars.slice(0, end).join('')));
+      fill(context, colors.selected, left + 10 + from, top + 5, to - from + 1, 17);
+    }
     text(context, query ? colors.text : colors.dim, query || 'Find', left + 10, y, inputWidth);
-    if (focused && !selected && inputWidth > 0) {
-      const cursor = Math.min(inputWidth, context.measureText(Array.from(query).slice(0, caret).join('')).width);
+    if (focused && start === end && inputWidth > 0) {
+      const cursor = Math.min(inputWidth, reach(chars.slice(0, caret).join('')));
       fill(context, colors.accent, left + 10 + cursor, top + 6, 1, 15);
     }
     context.textAlign = 'right';

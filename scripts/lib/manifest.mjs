@@ -206,8 +206,13 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
         // alongside v2 UI-capable packages. Remove v1 when support for those
         // packages ends; no removal version is scheduled.
         if (![1, 2].includes(preview?.protocol)) add('unsupported preview transport version');
-        if (Object.keys(preview ?? {}).some(key => !['protocol', 'extensions', 'program', 'args'].includes(key))) {
+        if (Object.keys(preview ?? {}).some(key => !['protocol', 'extensions', 'program', 'args', 'label'].includes(key))) {
           add('unknown field in file preview contribution');
+        }
+        // What the preview is called in Loog's "Open as ..." item, for example "Table".
+        if (preview?.label !== undefined && (typeof preview.label !== 'string' || !preview.label.trim()
+            || [...preview.label].length > 32 || /[\x00-\x1f\x7f]/.test(preview.label))) {
+          add('preview label must be 1 to 32 characters without control characters');
         }
         if (!(manifest.capabilities ?? []).includes('process.execute-tool')) add('preview renderers require process.execute-tool');
         if (!Array.isArray(preview?.extensions) || !preview.extensions.length) {
