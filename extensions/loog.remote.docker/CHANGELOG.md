@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Corrected the minimum Loog version to 0.2.301, the first release with
+  retained command palette entries. The manifest has no upper version limit.
+
 ## 0.1.1
 
 - Requires Loog 0.2.310 or newer for the retained command palette entries and
