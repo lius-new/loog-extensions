@@ -207,3 +207,28 @@ test('reports an invalid PDF without publishing a frame', () => {
   assert.equal(result.stdout.length, 0);
   assert.match(result.stderr.toString(), /readable PDF/);
 });
+
+// A 360 x 200 view: the rail is 93 px wide and holds 2 x 118 + 20 = 256 px of thumbnails, so it scrolls by 56 px
+// and its thumb is 156 px long. The thumb is an overlay along the rail's right edge, at x=82 to 90.
+test('the thumbnail rail has an overlay scrollbar that is lighter while held and moves with the pointer', () => {
+  const small = {width: 360, height: 200};
+  const pointer = (phase, x, y) => ({kind: 'pointer', phase, button: 'primary', x, y});
+  const result = start([
+    pointer('down', 86, 78), // on the thumb
+    pointer('move', 250, 98), // twenty pixels down, past the rail's edge
+    pointer('up', 250, 98),
+  ], samplePdf(), {size: small});
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, held, dragged, released] = frames(result.stdout);
+  const level = (frame, x, y) => pixel(frame, x, y)[0];
+  const surface = level(first, 86, 190); // the rail below the thumb
+  assert.ok(level(first, 86, 78) > surface + 20, 'an idle thumb is drawn, eight pixels wide');
+  assert.ok(level(first, 82, 78) > surface + 20 && level(first, 89, 78) > surface + 20 && level(first, 91, 78) <= surface + 2);
+  assert.ok(level(held, 86, 78) > level(first, 86, 78) + 20, 'and lighter while it is held');
+  // The thumb followed the pointer by twenty pixels: it no longer covers the top and now covers y=170.
+  assert.ok(level(dragged, 86, 5) <= surface + 2);
+  assert.ok(level(dragged, 86, 170) > surface + 20);
+  assert.equal(level(dragged, 86, 170), level(held, 86, 78), 'still the held look');
+  assert.equal(level(released, 86, 170), level(first, 86, 78), 'and the idle look again once released');
+});

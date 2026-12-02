@@ -5,6 +5,7 @@ import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {colors, fill, text, type} from './chrome.mjs';
 import {Column, MARGIN, PAD, pageAt} from './column.mjs';
 import {Dock} from './dock.mjs';
+import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
 import {runPreview} from './worker.mjs';
 
 const assets = dirname(fileURLToPath(import.meta.resolve('pdfjs-dist/package.json'))).split(sep).join('/');
@@ -245,6 +246,31 @@ class PdfView {
     return Math.max(0, railPadding * 2 + this.document.numPages * thumbHeight - this.size.height);
   }
 
+  /** The rail's scrollbar, as the shared helper describes it. */
+  get railBar() {
+    return scrollbar(0, this.size.height, this.size.height, this.railRange + this.size.height, this.railOffset);
+  }
+
+  /** Whether a point is on the strip along the rail's right edge that takes the scrollbar's presses. */
+  onRailBar(x) {
+    const edge = this.railWidth - 1;
+    return this.railWidth > 0 && this.railBar.range > 0 && x >= edge - barSize && x < edge;
+  }
+
+  /** A press on the strip: the thumb is grabbed where it was pressed, and a press on the track puts its middle there. */
+  pressRailBar(y) {
+    const bar = this.railBar;
+    const relative = y - bar.start - bar.offset;
+    this.drag = {type: 'bar', grab: relative >= 0 && relative <= bar.thumb ? relative : bar.thumb / 2};
+    return this.dragRailBar(y) || true;
+  }
+
+  dragRailBar(y) {
+    const bar = this.railBar;
+    if (!bar.travel) return false;
+    return this.setRailOffset((y - bar.start - this.drag.grab) / bar.travel * bar.range);
+  }
+
   setRailOffset(offset) {
     const next = clamp(offset, 0, this.railRange);
     if (next === this.railOffset) return false;
@@ -300,9 +326,11 @@ class PdfView {
   pointerOnPage(event) {
     this.pointerX = event.x;
     if (event.phase === 'up') {
+      const held = this.drag?.type === 'bar';
       this.drag = null;
-      return false;
+      return held; // the bar goes back to its idle look
     }
+    if (event.phase === 'move' && this.drag?.type === 'bar') return this.dragRailBar(event.y);
     if (event.phase === 'move' && this.drag) {
       const previous = this.drag;
       this.drag = event;
@@ -310,6 +338,7 @@ class PdfView {
     }
     if (event.phase !== 'down' || event.button !== 'primary') return false;
     this.drag = null;
+    if (this.onRailBar(event.x)) return this.pressRailBar(event.y);
     if (event.x < this.railWidth) {
       const relativeY = event.y + this.railOffset - railPadding;
       const index = Math.floor(relativeY / thumbHeight);
@@ -406,10 +435,8 @@ class PdfView {
       const caption = title && title !== String(number) && title !== ordinal ? ordinal + ' ' + title : ordinal;
       text(context, selected ? colors.accent : colors.muted, caption, width / 2, top + 96, width - 12);
     }
-    if (this.railRange) {
-      const thumb = Math.min(height, Math.max(18, height * height / (this.railRange + height)));
-      fill(context, colors.scrollbar, width - 4, (height - thumb) * this.railOffset / this.railRange, 2, thumb);
-    }
+    // An overlay bar like the tables': no track and no space of its own, lighter while it is held.
+    paintThumb(context, this.railBar, true, width - 1, this.drag?.type === 'bar');
     context.restore();
   }
 
@@ -480,7 +507,7 @@ class PdfView {
   /** What the pages and rail picture depends on; the dock is not part of it. */
   get baseState() {
     const {width, height} = this.size;
-    return [width, height, this.scrollY, this.x, this.zoom, this.rotation, this.sidebar, this.railOffset, this.column.version].join('|');
+    return [width, height, this.scrollY, this.x, this.zoom, this.rotation, this.sidebar, this.railOffset, this.column.version, this.drag?.type === 'bar'].join('|');
   }
 
   async paintBase() {
