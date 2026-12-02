@@ -59,12 +59,12 @@ function launch(bytes, events = []) {
   return result;
 }
 
-test('packaged worker switches worksheets using bottom tabs, restores scroll position, and handles resize', () => {
+test('bottom arrows switch worksheets with all tabs visible and restore the previous scroll position', () => {
   const pointer = x => ({kind: 'pointer', phase: 'down', button: 'primary', x, y: viewport.height - 12});
   const result = launch(sampleWorkbook(), [
     {kind: 'wheel', x: -168, y: -56},
-    pointer(170),
-    pointer(70),
+    pointer(34),
+    pointer(14),
     {kind: 'resize', viewport: {width: 350, height: 180}},
     {kind: 'key', key: 'unknown'},
   ]);
@@ -82,6 +82,25 @@ test('packaged worker switches worksheets using bottom tabs, restores scroll pos
   assert.deepEqual(restored.data, scroll.data);
   assert.deepEqual([resized.width, resized.height], [350, 180]);
   assert.deepEqual([noop.width, noop.height, noop.data.length], [0, 0, 0]);
+});
+
+test('bottom arrows keep the selected tab visible in a narrow preview and stop at the ends', () => {
+  const narrow = {width: 120, height: 160};
+  const pointer = x => ({kind: 'pointer', phase: 'down', button: 'primary', x, y: narrow.height - 12});
+  const result = launch(sampleWorkbook(), [
+    {kind: 'resize', viewport: narrow},
+    pointer(14), pointer(34), pointer(34), pointer(34), pointer(14),
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [, first, beforeFirst, second, last, afterLast, back] = frames(result.stdout);
+  const details = frame => frame.status.items.find(item => item.id === 'details').text;
+  assert.equal(details(second), '2 行 × 2 列');
+  assert.equal(details(last), '0 行 × 0 列');
+  assert.equal(details(back), '2 行 × 2 列');
+  assert.equal(beforeFirst.data.length, 0);
+  assert.equal(afterLast.data.length, 0);
+  const underline = (narrow.width * (narrow.height - 1) + 54) * 4;
+  assert.deepEqual(second.data.subarray(underline, underline + 4), first.data.subarray(underline, underline + 4));
 });
 
 test('packaged worker rejects files without a valid workbook archive', () => {

@@ -39,15 +39,24 @@ export class WorkbookView extends TableView {
       tabs.push({index, name, left: x, width});
       x += width;
     }
-    const more = tabs.length > 0 && tabs.at(-1).index + 1 < this.workbook.sheets.length;
-    return {tabs, more};
+    return tabs;
+  }
+
+  revealSheetTab() {
+    if (!this.sheetTabs().some(tab => tab.index === this.sheet)) this.firstTab = this.sheet;
+  }
+
+  resize(size) {
+    super.resize(size);
+    this.revealSheetTab();
   }
 
   select(index) {
-    if (index === this.sheet) return false;
+    if (index === this.sheet || !this.workbook.sheets[index]) return false;
     const table = this.workbook.worksheet(index);
     this.positions.set(this.sheet, {x: this.x, y: this.y, selected: this.selected, columns: this.columns});
     this.sheet = index;
+    this.revealSheetTab();
     // A sheet comes back with the column widths it was left with.
     const saved = this.positions.get(index);
     this.setTable(table, saved?.columns);
@@ -58,16 +67,8 @@ export class WorkbookView extends TableView {
   }
 
   tabsPointer(x) {
-    const {tabs, more} = this.sheetTabs();
-    if (x < tabsLeft / 2 && this.firstTab > 0) {
-      this.firstTab--;
-      return true;
-    }
-    if (x >= tabsLeft / 2 && x < tabsLeft && more) {
-      this.firstTab++;
-      return true;
-    }
-    const tab = tabs.find(item => x >= item.left && x < item.left + item.width);
+    if (x < tabsLeft) return this.select(this.sheet + (x < tabsLeft / 2 ? -1 : 1));
+    const tab = this.sheetTabs().find(item => x >= item.left && x < item.left + item.width);
     return tab ? this.select(tab.index) : false;
   }
 
@@ -99,11 +100,10 @@ export class WorkbookView extends TableView {
     fill(context, colors.line, 0, top, width, 1);
     if (height < 16) return;
 
-    const {tabs, more} = this.sheetTabs();
     const y = top + height / 2;
-    drawIcon(context, 'left', 14, y, this.firstTab > 0 ? colors.text : colors.dim);
-    drawIcon(context, 'right', 34, y, more ? colors.text : colors.dim);
-    for (const {index, name, left, width: tabWidth} of tabs) {
+    drawIcon(context, 'left', 14, y, this.sheet > 0 ? colors.text : colors.dim);
+    drawIcon(context, 'right', 34, y, this.sheet + 1 < this.workbook.sheets.length ? colors.text : colors.dim);
+    for (const {index, name, left, width: tabWidth} of this.sheetTabs()) {
       const selected = index === this.sheet;
       if (selected) {
         fill(context, colors.surface, left, top + 1, tabWidth, height - 1);
