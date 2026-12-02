@@ -6,6 +6,7 @@ import {Column, MARGIN, PAD, pageAt} from './column.mjs';
 import {Dock} from './dock.mjs';
 import {FindField} from './find.mjs';
 import {drawIcon} from './icons.mjs';
+import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
 import {layoutDocument} from './layout.mjs';
 
 const railPadding = 10;
@@ -404,6 +405,33 @@ export class DocxView {
     return Math.max(0, railPadding * 2 + this.outlineRows.length * rowHeight - this.size.height);
   }
 
+  /** The sidebar's scrollbar, as the shared helper describes it: the pages or the outline, whichever is shown. */
+  get railBar() {
+    const outline = this.mode === 'outline';
+    const content = (outline ? this.outlineRange : this.railRange) + this.size.height;
+    return scrollbar(0, this.size.height, this.size.height, content, outline ? this.outlineOffset : this.railOffset);
+  }
+
+  /** Whether a point is on the strip along the sidebar's right edge that takes the scrollbar's presses. */
+  onRailBar(x) {
+    const edge = this.railWidth - 1;
+    return this.railBar.range > 0 && x >= edge - barSize && x < edge;
+  }
+
+  /** A press on the strip: the thumb is grabbed where it was pressed, and a press on the track puts its middle there. */
+  pressRailBar(y) {
+    const bar = this.railBar;
+    const relative = y - bar.start - bar.offset;
+    this.drag = {type: 'bar', grab: relative >= 0 && relative <= bar.thumb ? relative : bar.thumb / 2};
+    return this.dragRailBar(y) || true;
+  }
+
+  dragRailBar(y) {
+    const bar = this.railBar;
+    if (!bar.travel) return false;
+    return this.setOffset((y - bar.start - this.drag.grab) / bar.travel * bar.range);
+  }
+
   setOffset(offset) {
     if (this.mode === 'outline') {
       const next = clamp(offset, 0, this.outlineRange);
@@ -586,6 +614,7 @@ export class DocxView {
         this.drag = {type: 'pan', x: event.x, y: event.y};
         return this.pan(event.x - previous.x, event.y - previous.y);
       }
+      if (this.drag?.type === 'bar') return this.dragRailBar(event.y);
       if (this.drag?.type === 'select') {
         this.dragPointer = {x: event.x, y: event.y};
         return this.extendSelection(event.x, event.y);
@@ -600,6 +629,7 @@ export class DocxView {
     }
     if (event.phase !== 'down' || event.button !== 'primary') return false;
     this.drag = null;
+    if (inSidebar && this.onRailBar(event.x)) return this.pressRailBar(event.y);
     if (inSidebar) return this.pressSidebar(event);
     return this.pressPage(event);
   }
@@ -1239,6 +1269,8 @@ export class DocxView {
     clip(context, 0, 0, width - 1, height);
     if (this.mode === 'outline') this.paintOutline(context, width, height);
     else await this.paintThumbnails(context, width, height);
+    // An overlay bar like the tables': no track and no space of its own, lighter while it is held.
+    paintThumb(context, this.railBar, true, width - 1, this.drag?.type === 'bar');
     context.restore();
   }
 
@@ -1264,10 +1296,6 @@ export class DocxView {
       }
       type(context, 11, selected ? 600 : 400);
       text(context, selected ? colors.accent : colors.muted, String(number).padStart(2, '0'), width / 2, top + 96, width - 12);
-    }
-    if (this.railRange) {
-      const thumb = Math.min(height, Math.max(18, height * height / (this.railRange + height)));
-      fill(context, colors.scrollbar, width - 4, (height - thumb) * this.railOffset / this.railRange, 2, thumb);
     }
   }
 
@@ -1308,10 +1336,6 @@ export class DocxView {
       type(context, 12, 400);
       context.textAlign = 'left';
       text(context, color, label, 30 + indent, top + rowHeight / 2, width - 30 - indent - numberWidth - 34);
-    }
-    if (this.outlineRange) {
-      const thumb = Math.min(height, Math.max(18, height * height / (this.outlineRange + height)));
-      fill(context, colors.scrollbar, width - 4, (height - thumb) * this.outlineOffset / this.outlineRange, 2, thumb);
     }
   }
 

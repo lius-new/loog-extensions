@@ -194,6 +194,55 @@ test('Find counts matches, moves through them with Enter, and Escape clears them
   assert.equal(view.matches.length, 0);
 });
 
+test('the sidebar scrollbar is a rounded overlay that is dragged by its thumb and looks different while it is held', async () => {
+  const small = {width: 900, height: 300};
+  const view = new DocxView(await openDocx(longDocument(8)), small);
+  const bar = view.railBar;
+  assert.ok(bar.range > 0, 'the outline is taller than the view');
+  assert.ok(bar.thumb >= 28 && bar.thumb < small.height, 'a thumb a person can grab');
+  const x = view.railWidth - 6;
+  assert.equal(view.onRailBar(x), true);
+  assert.equal(view.onRailBar(view.railWidth + 20), false, 'the strip is along the sidebar\'s own edge');
+  assert.equal(view.onRailBar(20), false);
+  const y = bar.start + bar.offset + bar.thumb / 2;
+  const red = (data, at) => data[(Math.round(at.y) * small.width + at.x) * 4];
+  const idle = await view.paint();
+  // A press on the thumb holds it; a press does not move the thumb or open the heading under it.
+  pointer(view, 'down', {x, y});
+  assert.equal(view.drag.type, 'bar');
+  assert.equal(view.scrollY, 0);
+  const held = await view.paint();
+  assert.ok(red(held, {x, y}) > red(idle, {x, y}) + 10, 'the thumb is lighter while it is held');
+  // Dragging moves the content by the distance of the thumb's travel, also past the sidebar's edge.
+  pointer(view, 'move', {x: x + 300, y: y + 20});
+  assert.ok(Math.abs(view.outlineOffset - 20 / bar.travel * bar.range) < 1);
+  pointer(view, 'up', {x: x + 300, y: y + 20});
+  assert.equal(view.drag, null);
+  const released = await view.paint();
+  const after = view.railBar;
+  const at = {x, y: after.start + after.offset + after.thumb / 2};
+  assert.ok(red(released, at) < red(held, at) - 10, 'and back to the idle look once it is released');
+  // A press on the track puts the middle of the thumb there.
+  pointer(view, 'down', {x, y: small.height - 4});
+  assert.equal(view.outlineOffset, bar.range);
+  pointer(view, 'up', {x, y: small.height - 4});
+  // The pages have the same bar.
+  view.act('view');
+  assert.equal(view.mode, 'pages');
+  const pages = view.railBar;
+  assert.ok(pages.range > 0);
+  const px = view.railWidth - 6; // the pages are narrower than the outline
+  const py = pages.start + pages.offset + pages.thumb / 2;
+  pointer(view, 'down', {x: px, y: py});
+  pointer(view, 'move', {x: px, y: py + 40});
+  assert.ok(view.railOffset > 0);
+  pointer(view, 'up', {x: px, y: py + 40});
+  // A short list has no bar, and its edge is a plain press on a row.
+  const short = new DocxView(await openDocx(docx(p('One') + p('Two'))), small);
+  assert.equal(short.railBar.range, 0);
+  assert.equal(short.onRailBar(short.railWidth - 6), false);
+});
+
 test('the Find box looks the same whether the dock is showing or not', async () => {
   const view = new DocxView(await openDocx(longDocument(2)), size);
   view.handle(key('f', {ctrl: true}));
