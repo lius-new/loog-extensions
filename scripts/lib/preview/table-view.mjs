@@ -1,6 +1,6 @@
 import {createCanvas} from '@napi-rs/canvas';
 import {LINE, PADDING, paintPeek, wrapLines} from './cell-peek.mjs';
-import {colors, fill, text, type} from './chrome.mjs';
+import {colors, fill, roundRect, text, type} from './chrome.mjs';
 import {fitColumn, fitColumns} from './columns.mjs';
 import {drawIcon} from './icons.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
@@ -984,8 +984,14 @@ export class TableView {
       if (sortable) {
         // The icon is the button for sorting: faint at rest, brighter under the pointer, accent while sorted.
         const over = hovered && this.hover.sort;
-        if (over) fill(context, '#2a2f3b', x + width - zone, toolbar + 3, zone - 3, height - 6);
-        drawIcon(context, sorted && this.sortDirection === -1 ? 'sort-down' : 'sort-up', x + width - zone / 2 - 1, middle,
+        const iconX = x + width - zone / 2 - 1;
+        if (over) {
+          const size = Math.max(0, Math.min(zone - 3, height - 6));
+          context.fillStyle = '#2a2f3b';
+          roundRect(context, iconX - size / 2, middle - size / 2, size, size, 4);
+          context.fill();
+        }
+        drawIcon(context, sorted && this.sortDirection === -1 ? 'sort-down' : 'sort-up', iconX, middle,
           sorted ? colors.accent : over ? colors.text : '#5b5f6b', 1.4, this.zoom / 100);
       }
     }
