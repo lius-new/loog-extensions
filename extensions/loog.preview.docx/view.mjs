@@ -603,9 +603,10 @@ export class DocxView {
 
   pointerOnPage(event) {
     if (event.phase === 'up') {
+      const held = this.drag?.type === 'bar';
       this.drag = null;
       this.dragPointer = null;
-      return false;
+      return held; // the bar goes back to its idle look
     }
     const inSidebar = this.sidebar && event.x < this.railWidth;
     if (event.phase === 'move') {
@@ -1322,7 +1323,8 @@ export class DocxView {
         context.fill();
       }
       const indent = (heading.level - 1) * 18;
-      if (children && (index === hovered || this.folded.has(index))) {
+      // The fold arrow is always there for a heading that has subheadings, not only under the pointer.
+      if (children) {
         drawIcon(context, this.folded.has(index) ? 'right' : 'down', 22 + indent - 6, top + rowHeight / 2, colors.dim, 1.2, .9);
       }
       type(context, 12, 400);

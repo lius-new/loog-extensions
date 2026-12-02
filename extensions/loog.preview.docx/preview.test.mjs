@@ -216,7 +216,7 @@ test('the sidebar scrollbar is a rounded overlay that is dragged by its thumb an
   // Dragging moves the content by the distance of the thumb's travel, also past the sidebar's edge.
   pointer(view, 'move', {x: x + 300, y: y + 20});
   assert.ok(Math.abs(view.outlineOffset - 20 / bar.travel * bar.range) < 1);
-  pointer(view, 'up', {x: x + 300, y: y + 20});
+  assert.equal(pointer(view, 'up', {x: x + 300, y: y + 20}), true, 'releasing the bar redraws it in its idle look');
   assert.equal(view.drag, null);
   const released = await view.paint();
   const after = view.railBar;

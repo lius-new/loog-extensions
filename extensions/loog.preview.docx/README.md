@@ -10,7 +10,7 @@ at the same scale.
 The sidebar lists either the **pages** or the **outline**. The outline is the
 document's headings (levels 1 to 3, from its heading styles), each with its page
 number; the heading you are reading is highlighted as you scroll, and a click
-scrolls to a heading. Hover a heading that has subheadings to fold or unfold it.
+scrolls to a heading. A heading that has subheadings has an arrow beside it that folds or unfolds them.
 A document without heading styles has no outline, and its button is dimmed.
 In a narrow tab the sidebar opens over the pages and closes after a click.
 
