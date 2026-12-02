@@ -79,7 +79,7 @@ export class TableView {
     this.pasteWanted = null; // characters of the clipboard's text to ask the host for
     this.peek = {dismissed: false, scroll: 0, generation: 0, key: '', lines: null};
     this.measure = createCanvas(1, 1).getContext('2d');
-    this.find = {open: false, focused: false, query: '', caret: 0, anchor: 0,
+    this.find = {open: false, focused: false, query: '', caret: 0, anchor: 0, preedit: null,
       items: [], keys: new Set(), current: -1, more: false};
     this.setTable(table);
   }
@@ -378,6 +378,7 @@ export class TableView {
   closeFind() {
     this.find.open = false;
     this.find.focused = false;
+    this.find.preedit = null;
     this.updateFind();
     return true;
   }
@@ -402,6 +403,7 @@ export class TableView {
   /** Types `text` over the selection, as far as the 128 characters of a query allow. */
   findReplace(text) {
     const find = this.find;
+    find.preedit = null;
     const chars = Array.from(find.query);
     const [start, end] = this.findRange();
     const room = Math.max(0, findLimit - (chars.length - (end - start)));
@@ -423,6 +425,7 @@ export class TableView {
   findKey({key, ctrl, shift, alt, meta}) {
     const find = this.find;
     if (typeof key !== 'string') return false;
+    if (find.focused && find.preedit) return true;
     const command = ctrl || meta;
     if (command && !alt && key.toLowerCase() === 'f') {
       find.open = true;
@@ -579,6 +582,41 @@ export class TableView {
     return {left, right, top, width: right - left, height: 27};
   }
 
+  /** Only the focused editable part of the canvas registers for window text input. */
+  textInput() {
+    if (!this.find.open || !this.find.focused || this.size.width <= 28) return null;
+    const {left, top, caret} = this.findTextLayout(this.layout());
+    const y = top + 6;
+    if (y >= this.size.height) return null;
+    return {
+      id: 'find', label: 'Find',
+      caret: {x: Math.min(this.size.width, left + 10 + caret), y,
+        height: Math.min(15, this.size.height - y)},
+      onEdit: event => this.editFind(event),
+    };
+  }
+
+  editFind({event, text, cursor}) {
+    const find = this.find;
+    if (!find.open || !find.focused) return false;
+    if (event === 'preedit' && typeof text === 'string' && text) {
+      const beforeCursor = Array.isArray(cursor) && Number.isInteger(cursor[1])
+        ? Buffer.from(text).subarray(0, cursor[1]).toString('utf8')
+        : text;
+      find.preedit = {text, beforeCursor};
+      return true;
+    }
+    if (event === 'commit' && typeof text === 'string' && text) {
+      this.findReplace(text);
+      return true;
+    }
+    if ((event === 'cancel' || (event === 'preedit' && text === '')) && find.preedit) {
+      find.preedit = null;
+      return true;
+    }
+    return false;
+  }
+
   /** Where between the characters of the query a click at x puts the caret. */
   findCaretAt({left}, x) {
     const chars = Array.from(this.find.query);
@@ -598,6 +636,7 @@ export class TableView {
     if (x >= right - 19) return this.closeFind();
     if (x >= right - 38) return this.nextMatch(1);
     if (x >= right - 57) return this.nextMatch(-1);
+    if (this.find.preedit) return false;
     // A second press close after the first selects the whole query; otherwise the caret goes
     // where the press is, and dragging selects.
     const now = Date.now();
@@ -686,6 +725,7 @@ export class TableView {
     }
     const blurFind = this.find.focused;
     this.find.focused = false;
+    this.find.preedit = null;
     const card = this.peekBox(grid);
     if (card && this.inside(card, x, y)) return blurFind;
     if (y >= grid.tabs) return (y < this.size.height && this.tabsPointer(x, grid)) || blurFind;
@@ -1005,32 +1045,50 @@ export class TableView {
     context.restore();
   }
 
-  paintFind(context, grid) {
-    const {left, right, top, width, height} = this.findBounds(grid);
-    if (width <= 0) return;
-    const {query, caret, current, items, more, focused} = this.find;
-    const [start, end] = this.findRange();
+  findTextLayout(grid) {
+    const bounds = this.findBounds(grid);
+    const {query, caret, current, items, more, preedit} = this.find;
+    const count = query ? `${current + 1} / ${items.length}${more ? '+' : ''}` : '';
+    type(this.measure, 11);
+    const measure = value => this.measure.measureText(value).width;
+    const countWidth = count ? measure(count) + 8 : 0;
+    const inputWidth = Math.max(0, bounds.width - 69 - countWidth);
     const chars = Array.from(query);
+    const [start, end] = this.findRange();
+    const prefix = index => chars.slice(0, index).join('');
+    const position = value => Math.min(inputWidth, measure(value));
+    const from = prefix(start);
+    return {
+      ...bounds, count, countWidth, inputWidth,
+      displayed: preedit ? from + preedit.text + chars.slice(end).join('') : query,
+      selection: !preedit && start < end ? [position(from), position(prefix(end))] : null,
+      underline: preedit ? [position(from), position(from + preedit.text)] : null,
+      caret: position(preedit ? from + preedit.beforeCursor : prefix(caret)),
+    };
+  }
+
+  paintFind(context, grid) {
+    const {left, right, top, width, height, count, countWidth, inputWidth,
+      displayed, selection, underline, caret} = this.findTextLayout(grid);
+    if (width <= 0) return;
+    const {focused} = this.find;
     const y = top + height / 2;
     fill(context, colors.header, left, top, width, height);
     context.strokeStyle = focused ? '#353846' : colors.line;
     context.lineWidth = 1;
     context.strokeRect(left + .5, top + .5, width - 1, height - 1);
     type(context, 11);
-    const count = query ? `${current + 1} / ${items.length}${more ? '+' : ''}` : '';
-    const countWidth = count ? context.measureText(count).width + 8 : 0;
-    const inputWidth = Math.max(0, width - 69 - countWidth);
-    const reach = text => context.measureText(text).width;
-    if (focused && start < end) {
-      // The selected part of the query, as far as the field shows.
-      const from = Math.min(inputWidth, reach(chars.slice(0, start).join('')));
-      const to = Math.min(inputWidth, reach(chars.slice(0, end).join('')));
+    if (focused && selection) {
+      const [from, to] = selection;
       fill(context, colors.selected, left + 10 + from, top + 5, to - from + 1, 17);
     }
-    text(context, query ? colors.text : colors.dim, query || 'Find', left + 10, y, inputWidth);
-    if (focused && start === end && inputWidth > 0) {
-      const cursor = Math.min(inputWidth, reach(chars.slice(0, caret).join('')));
-      fill(context, colors.accent, left + 10 + cursor, top + 6, 1, 15);
+    text(context, displayed ? colors.text : colors.dim, displayed || 'Find', left + 10, y, inputWidth);
+    if (underline) {
+      const [from, to] = underline;
+      fill(context, colors.accent, left + 10 + from, top + 21, to - from, 1);
+    }
+    if (focused && !selection && inputWidth > 0) {
+      fill(context, colors.accent, left + 10 + caret, top + 6, 1, 15);
     }
     context.textAlign = 'right';
     text(context, colors.muted, count, right - 59, y, countWidth);

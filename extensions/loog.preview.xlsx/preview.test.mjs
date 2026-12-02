@@ -94,14 +94,14 @@ test('packaged worker rejects files without a valid workbook archive', () => {
 test('Find follows the active worksheet and leaves its grid in place', () => {
   const result = launch(sampleWorkbook(), [
     {kind: 'key', key: 'f', ctrl: true},
-    {kind: 'key', key: '2'},
+    {kind: 'text', id: 'find', event: 'commit', text: '晴'},
     {kind: 'pointer', phase: 'down', button: 'primary', x: 170, y: viewport.height - 12},
     {kind: 'key', key: 'Escape'},
   ]);
   assert.equal(result.status, 0, result.stderr.toString());
   const [, , , second, closed] = frames(result.stdout);
   const sample = (row, column) => (row * viewport.width + column) * 4;
-  // The match is the second column of the second row: x 106..170 and y 80..106 under a 28 px bar and the heading.
-  assert.deepEqual([...second.data.subarray(sample(93, 140), sample(93, 140) + 4)], [40, 86, 119, 255]);
+  // The match is the first column of the second row, below the toolbar and the heading.
+  assert.deepEqual([...second.data.subarray(sample(93, 88), sample(93, 88) + 4)], [40, 86, 119, 255]);
   assert.notDeepEqual(second.data, closed.data);
 });

@@ -113,6 +113,35 @@ test('Find highlights matches in place and Escape restores the unfiltered table'
   assert.deepEqual(closed.data, initial.data);
 });
 
+test('the plugin-drawn Find box searches Chinese only after composition commits', () => {
+  const input = Buffer.from('Name,Amount\n中文,2\nEnglish,4\n');
+  const edit = (event, text, cursor) => ({kind: 'text', id: 'find', event, text, cursor});
+  const result = launch('csv', input, [
+    {kind: 'key', key: 'f', ctrl: true},
+    edit('preedit', '中文', [3, 3]),
+    {kind: 'key', key: 'Enter'},
+    edit('cancel'),
+    edit('preedit', 'zhongwen', [8, 8]),
+    edit('commit', '中文'),
+    {kind: 'key', key: 'Escape'},
+    edit('commit', 'late input'),
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [initial, opened, composing, held, cancelled, , found, closed, late] = frames(result.stdout);
+  assert.equal(initial.text_input, undefined);
+  assert.equal(opened.text_input.id, 'find');
+  assert.equal(opened.text_input.state, 'active');
+  assert.ok(composing.text_input.caret.x > opened.text_input.caret.x);
+  assert.notDeepEqual(composing.data, opened.data);
+  const pixel = frame => [...frame.data.subarray((41 * frame.width + 100) * 4, (41 * frame.width + 101) * 4)];
+  assert.deepEqual(pixel(composing), pixel(initial), 'uncommitted text does not highlight matches');
+  assert.deepEqual(pixel(found), [40, 86, 119, 255]);
+  assert.deepEqual(cancelled.data, opened.data, 'cancellation restores the unchanged query');
+  assert.deepEqual(held.data, composing.data, 'an Enter during composition does not advance matches');
+  assert.deepEqual(closed.text_input, {state: 'inactive'});
+  assert.equal(late.data.length, 0);
+});
+
 // The tests below drive the packaged view directly and read its state, so they do not depend on pixels.
 const longText = 'The quick brown fox jumps over the lazy dog. '.repeat(60); // 2,700 characters
 const sample = 'id,name,notes,multi\n' + Array.from({length: 40}, (_, row) =>

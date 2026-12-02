@@ -56,6 +56,8 @@ With the preview focused, press **Ctrl+F** (**Cmd+F** on macOS) to open Find.
 Matches are highlighted in place. Press **Enter** or **Shift+Enter** to move
 between them, or **Esc** to close Find. The preview tracks up to 10,000 matches.
 The Find box edits like a text field: click to place the caret, drag or use **Shift** with an arrow, **Home** or **End** to select, double-click to select it all, and **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste (pasting needs a Loog build that offers the clipboard to previews).
+The Find box supports system input methods, including Chinese Pinyin. Searches
+update when you confirm the composition.
 
 ## Scrollbars
 
