@@ -242,6 +242,29 @@ test('a cell that does not fit opens in full next to it and scrolls on its own',
   assert.ok(view.selected, 'Escape closed the card and kept the selection');
 });
 
+test('expanded cells fit the text and wrap when the view gets narrower', () => {
+  const value = '含逗号,和"引号"';
+  const table = new Packaged('名称\n"含逗号,和""引号"""\n', 'csv');
+  const view = new DelimitedView(table, viewport, {format: 'csv', encoding: 'utf-8'});
+  view.columns.set(0, 48);
+  tap(view, ...cellPoint(view, 1, 0));
+
+  const card = view.peekBox(view.layout());
+  assert.deepEqual(card.lines, [value]);
+  assert.equal(card.width, Math.ceil(view.measure.measureText(value).width) + card.padding * 2);
+
+  view.resize({width: 100, height: viewport.height});
+  const grid = view.layout();
+  const narrow = view.peekBox(grid);
+  assert.ok(narrow.lines.length > 1);
+  assert.equal(narrow.lines.join(''), value);
+  assert.ok(narrow.x + narrow.width <= grid.right - 4);
+
+  view.resize(viewport);
+  view.columns.set(0, card.width + 1);
+  assert.equal(view.peekBox(view.layout()), null);
+});
+
 test('scrollbars lie over the content, are rounded, and look different while pressed', () => {
   const size = {width: 300, height: 300};
   const view = openView(size);

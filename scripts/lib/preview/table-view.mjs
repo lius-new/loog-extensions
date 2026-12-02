@@ -1,5 +1,5 @@
 import {createCanvas} from '@napi-rs/canvas';
-import {LINE, PADDING, paintPeek, wrapLines} from './cell-peek.mjs';
+import {LINE, PADDING, SCROLL_GUTTER, paintPeek, wrapLines} from './cell-peek.mjs';
 import {colors, fill, roundRect, text, type} from './chrome.mjs';
 import {fitColumn, fitColumns} from './columns.mjs';
 import {drawIcon} from './icons.mjs';
@@ -866,22 +866,22 @@ export class TableView {
     const cellWidth = this.columns.width(column);
     const cellTop = grid.top + (row - grid.headerRows) * this.rowHeight - this.y;
     if (cellTop + this.rowHeight <= grid.top || cellTop >= grid.bottom || cellLeft + cellWidth <= grid.left || cellLeft >= grid.right) return null;
-    // The card grows and shrinks with the table.
     const size = this.fontSize;
     const lineHeight = Math.round(LINE * this.zoom / 100);
     const padding = Math.round(PADDING * this.zoom / 100);
-    const width = between(Math.max(cellWidth, Math.round(320 * this.zoom / 100)), 200, Math.min(560, grid.visibleWidth - 8));
-    const inner = width - padding * 2 - 6;
-    const key = `${this.peek.generation}:${inner}:${size}`;
+    const maxWidth = Math.min(Math.max(cellWidth, Math.round(320 * this.zoom / 100)), 560, grid.visibleWidth - 8);
+    const wrapWidth = maxWidth - padding * 2 - SCROLL_GUTTER;
+    if (wrapWidth < 1) return null;
+    const key = `${this.peek.generation}:${wrapWidth}:${size}`;
     if (this.peek.key !== key) {
       const value = this.fullText(row, column);
-      this.peek.lines = value ? wrapLines(this.measure, value, inner, size) : [];
+      const lines = value ? wrapLines(this.measure, value, wrapWidth, size) : [];
+      this.peek.lines = lines;
+      this.peek.textWidth = lines.reduce((width, line) => Math.max(width, this.measure.measureText(line).width), 0);
       this.peek.key = key;
-      type(this.measure, size);
-      this.peek.fits = this.peek.lines.length === 1 && this.measure.measureText(this.peek.lines[0]).width <= cellWidth - this.pad * 2;
     }
-    const lines = this.peek.lines;
-    if (!lines.length || this.peek.fits) return null;
+    const {lines, textWidth} = this.peek;
+    if (!lines.length || (lines.length === 1 && textWidth <= cellWidth - this.pad * 2)) return null;
     const below = grid.bottom - (cellTop + this.rowHeight) - 6;
     const above = cellTop - grid.top - 6;
     const wantsHeight = lines.length * lineHeight + padding * 2;
@@ -889,9 +889,10 @@ export class TableView {
     const room = Math.max(lineHeight * 3 + padding * 2, placeBelow ? below : above);
     const shown = between(Math.floor((room - padding * 2) / lineHeight), 1, Math.min(14, lines.length));
     const height = shown * lineHeight + padding * 2;
+    const scrollMax = lines.length - shown;
+    const width = Math.min(maxWidth, Math.ceil(textWidth) + padding * 2 + (scrollMax ? SCROLL_GUTTER : 0));
     const x = between(cellLeft, grid.left + 4, Math.max(grid.left + 4, grid.right - width - 4));
     const y = placeBelow ? cellTop + this.rowHeight + 3 : cellTop - 3 - height;
-    const scrollMax = lines.length - shown;
     this.peek.scroll = between(this.peek.scroll, 0, scrollMax);
     return {x, y: between(y, grid.top, Math.max(grid.top, grid.bottom - height)), width, height, lines, shown,
       scrollMax, size, lineHeight, padding};

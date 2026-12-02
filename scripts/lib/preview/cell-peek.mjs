@@ -4,6 +4,7 @@ import {colors, roundRect, text, type} from './chrome.mjs';
 
 export const LINE = 17; // at 100% zoom
 export const PADDING = 9;
+export const SCROLL_GUTTER = 6;
 const longest = 400; // characters measured at once while looking for the end of a line
 
 /** The largest `end` so that `value.slice(start, end)` fits `width`, at least one character on. */
@@ -63,7 +64,7 @@ export function paintPeek(context, box, scroll) {
   context.stroke();
   type(context, size);
   context.textAlign = 'left';
-  const room = width - padding * 2 - (scrollMax ? 6 : 0);
+  const room = width - padding * 2 - (scrollMax ? SCROLL_GUTTER : 0);
   for (let index = 0; index < shown; index++) {
     text(context, colors.text, lines[scroll + index] ?? '', x + padding, y + padding + index * lineHeight + lineHeight / 2, room);
   }
