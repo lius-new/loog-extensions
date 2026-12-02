@@ -93,6 +93,24 @@ test('packaged table keeps row one as headers while scrolling and sorting', () =
   assert.deepEqual([...initial.data.subarray(0, 4)], [22, 18, 17, 255]);
 });
 
+test('packaged table sets the resize cursor on the header border through release', () => {
+  const sample = 'Name,Amount\nZebra,2\nZinc,4\nPine,5\n';
+  const view = new DelimitedView(new Packaged(sample, 'csv'), viewport, {format: 'csv', encoding: 'utf-8'});
+  const edge = view.layout().left + view.columns.width(0);
+  const pointer = (phase, x, y) => ({kind: 'pointer', phase, button: 'primary', x, y});
+  const result = launch('csv', Buffer.from(sample), [
+    pointer('move', edge, 13),
+    pointer('move', edge - 10, 13), // Sort button.
+    pointer('move', edge, 13),
+    pointer('down', edge, 13),
+    pointer('move', edge + 30, 55),
+    pointer('up', edge + 30, 55),
+  ]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  assert.deepEqual(frames(result.stdout).map(frame => frame.cursor),
+    [undefined, 'resize-horizontal', 'default', 'resize-horizontal', undefined, undefined, 'default']);
+});
+
 test('Find highlights matches in place and Escape restores the unfiltered table', () => {
   const input = Buffer.from('Name,Amount\nZebra,2\nZinc,4\nPine,5\n');
   const result = launch('csv', input, [

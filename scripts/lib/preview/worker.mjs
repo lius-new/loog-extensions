@@ -96,7 +96,10 @@ async function render(view, redraw, ui) {
   // COMPAT(preview-paste): The same for `paste`, the request for the clipboard's text. A host
   // that does not announce it never gets one. No removal is scheduled.
   const paste = view.takePaste?.();
-  const message = Buffer.from(JSON.stringify({...size, status, text_input: textInput, wake,
+  const style = view.cursorStyle?.() ?? 'default';
+  const cursor = style === ui.cursor ? undefined : style;
+  ui.cursor = style;
+  const message = Buffer.from(JSON.stringify({...size, status, text_input: textInput, cursor, wake,
     copy: copy?.length, paste: ui.paste ? paste : undefined}));
   const header = Buffer.alloc(4);
   header.writeUInt32LE(message.length);
@@ -115,7 +118,8 @@ export async function runPreview(createView) {
     const size = viewport(open.viewport);
     const view = await createView(await read(open.length), size);
     try {
-      const ui = {signature: undefined, handlers: new Map(), ticks: open.ticks === true, copy: open.copy === true, paste: open.paste === true};
+      const ui = {signature: undefined, handlers: new Map(), cursor: 'default',
+        ticks: open.ticks === true, copy: open.copy === true, paste: open.paste === true};
       // What the host supports, for a view that changes how it works without it.
       view.host = {ticks: ui.ticks, copy: ui.copy, paste: ui.paste};
       await render(view, true, ui);

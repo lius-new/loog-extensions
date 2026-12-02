@@ -662,10 +662,24 @@ export class TableView {
 
   hoverAt(grid, x, y) {
     if (y < grid.toolbar || y >= grid.top || x < grid.left || x >= grid.right || !this.table.columnCount) return null;
+    if (this.findAt(grid, x, y)) return null;
     const edge = this.edgeAt(grid, x);
     if (edge !== null) return {column: edge, edge: true, sort: false};
     const column = this.columns.indexAt(x - grid.left + this.x);
     return {column, edge: false, sort: this.onSortIcon(grid, column, x)};
+  }
+
+  findAt(grid, x, y) {
+    if (!this.find.open) return null;
+    const bounds = this.findBounds(grid);
+    return x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.top + bounds.height
+      ? bounds : null;
+  }
+
+  cursorStyle() {
+    if (this.drag) return this.drag.type === 'resize' ? 'resize-horizontal' : 'default';
+    const point = this.pointerAt;
+    return point && this.hoverAt(this.layout(), point.x, point.y)?.edge ? 'resize-horizontal' : 'default';
   }
 
   /** Width of the sort icon's button at the end of a heading. */
@@ -717,12 +731,8 @@ export class TableView {
     }
     if (phase !== 'down' || button !== 'primary') return false;
     this.drag = null;
-    if (this.find.open) {
-      const bounds = this.findBounds(grid);
-      if (x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.top + bounds.height) {
-        return this.findPointer(x, bounds, shift);
-      }
-    }
+    const find = this.findAt(grid, x, y);
+    if (find) return this.findPointer(x, find, shift);
     const blurFind = this.find.focused;
     this.find.focused = false;
     this.find.preedit = null;
