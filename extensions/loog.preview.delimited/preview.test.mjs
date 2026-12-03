@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {after, test} from 'node:test';
@@ -8,7 +7,7 @@ import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
 import {decode, DelimitedTable} from './table.mjs';
-import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -53,9 +52,8 @@ test('TSV handles UTF-16 byte order marks, tabs in quoted cells, and sparse row 
 
 const viewport = {width: 420, height: 208};
 function launch(format, input, events = [], size = viewport, announce = {}) {
-  const open = packet({kind: 'open', protocol: 2, length: input.length, viewport: size, ...announce});
-  const result = spawnSync(process.execPath, ['render.mjs', format], {
-    cwd: extension, input: Buffer.concat([open, input, ...events.map(packet)]),
+  const result = runWorker(extension, {
+    args: [format], bytes: input, open: {viewport: size, ...announce}, events,
     maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
   });
   assert.ifError(result.error);
@@ -544,6 +542,23 @@ test('the packaged worker asks for the clipboard only a host that announced it, 
   const older = launch('csv', input, events, viewport, {ticks: true, copy: true});
   assert.equal(older.status, 0, older.stderr.toString());
   assert.equal(frames(older.stdout)[2].paste, undefined, 'a host that did not announce paste is not asked');
+});
+
+test('the worker opens the file by path and refuses one that is not the file the host saw', () => {
+  const bytes = Buffer.from('a,b\n1,2\n');
+  const run = source => runWorker(extension, {args: ['csv'], bytes, open: {viewport}, source, timeout: 20_000});
+  const fine = run({});
+  assert.equal(fine.status, 0, fine.stderr.toString());
+  // Another length or time than the host saw means the file changed after it was opened.
+  for (const source of [{length: bytes.length + 1}, {modified: '1000000000000000000'}]) {
+    const changed = run(source);
+    assert.equal(changed.status, 1);
+    assert.equal(changed.stdout.length, 0);
+    assert.match(changed.stderr.toString(), /changed while it was shown/);
+  }
+  const missing = run({path: path.join(temporary, 'no-such-file')});
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr.toString(), /ENOENT/);
 });
 
 test('packaged TSV supports empty input and returns an error for an unclosed quoted cell', () => {

@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 export function packet(value) {
   const bytes = Buffer.from(JSON.stringify(value));
@@ -24,4 +28,34 @@ export function frames(output) {
     offset = copyEnd;
   }
   return result;
+}
+
+/** A preview source over bytes in memory, for tests that open a document without a worker. */
+export function memorySource(bytes) {
+  return {
+    length: bytes.length,
+    read: (offset, size) => bytes.subarray(offset, Math.min(offset + size, bytes.length)),
+    all: () => bytes,
+    close() {},
+  };
+}
+
+/**
+ * Runs a preview worker the way the host does: the file is named by path, never sent. The
+ * bytes are written to a temporary file for the run. `open` adds fields to the opening message.
+ */
+export function runWorker(extension, {args = [], bytes, open = {}, source: changes = {}, events = [], timeout, maxBuffer}) {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'loog-preview-test-'));
+  try {
+    const file = path.join(folder, 'input');
+    fs.writeFileSync(file, bytes);
+    const stat = fs.statSync(file, {bigint: true});
+    const source = {path: file, length: bytes.length, modified: String(stat.mtimeNs), ...changes};
+    return spawnSync(process.execPath, ['render.mjs', ...args], {
+      cwd: extension, input: Buffer.concat([packet({kind: 'open', protocol: 2, ...open, source}), ...events.map(packet)]),
+      timeout, maxBuffer,
+    });
+  } finally {
+    fs.rmSync(folder, {recursive: true, force: true});
+  }
 }

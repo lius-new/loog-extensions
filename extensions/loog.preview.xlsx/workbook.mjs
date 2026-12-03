@@ -1,16 +1,18 @@
 import {parse_zip, utils as xlsx} from 'xlsx';
 import yauzl from 'yauzl';
+import {openZip} from './zip.mjs';
 
 const maxXmlBytes = 128 * 1024 * 1024;
 const maxParts = 4096;
 const contentTypesPath = '[content_types].xml';
 const xlsxContentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml';
 
-async function readParts(bytes) {
-  if (bytes.length < 4 || bytes.readUInt32LE(0) !== 0x04034b50) {
+async function readParts(source) {
+  const head = source.read(0, 4);
+  if (head.length < 4 || head.readUInt32LE(0) !== 0x04034b50) {
     throw new Error('Open an unencrypted .xlsx workbook to preview it.');
   }
-  const archive = await yauzl.fromBufferPromise(bytes, {strictFileNames: true, validateEntrySizes: true});
+  const archive = await openZip(yauzl, source);
   try {
     if (archive.entryCount > maxParts) throw new Error('The workbook contains too many parts to preview.');
     const files = Object.create(null);
@@ -91,8 +93,9 @@ class Worksheet {
 }
 
 export class Workbook {
-  static async open(bytes) {
-    const archive = await readParts(bytes);
+  /** Reads the parts that hold the data from a preview source; the rest of the file stays on disk. */
+  static async open(source) {
+    const archive = await readParts(source);
     const metadata = parse_zip(archive, {sheets: [], cellHTML: false});
     const sheets = metadata.SheetNames.map((name, index) => ({name, index}))
       .filter(({index}) => !metadata.Workbook?.Sheets?.[index]?.Hidden);

@@ -19,7 +19,10 @@ export function decode(bytes, encoding = encodingOf(bytes)) {
     const text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
     if (text.includes('\0')) throw new Error('Unexpected NUL character');
     return text;
-  } catch {
+  } catch (error) {
+    // The table is still read into one string, which V8 caps at about half a gigabyte.
+    // Say so rather than blaming the encoding.
+    if (error.code === 'ERR_STRING_TOO_LONG' || error instanceof RangeError) throw new Error('The table preview cannot read a file this large yet.');
     throw new Error('Save the table as UTF-8 or UTF-16 with a byte-order mark to preview it.');
   }
 }

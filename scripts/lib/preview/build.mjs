@@ -17,7 +17,7 @@ const bindings = {
   'win32-arm64-msvc': 'da1a37d54674b81202d1d8c009cd172e79b2aa8871b9f341ad3954d945b5431c',
 };
 const metadata = ['manifest.json', 'README.md', 'CHANGELOG.md', 'icon.svg'];
-const shared = ['worker.mjs', 'table-view.mjs', 'chrome.mjs', 'cell-peek.mjs', 'columns.mjs', 'icons.mjs', 'scrollbar.mjs'];
+const shared = ['worker.mjs', 'table-view.mjs', 'chrome.mjs', 'cell-peek.mjs', 'columns.mjs', 'icons.mjs', 'scrollbar.mjs', 'zip.mjs'];
 
 async function installPackage({name, url, hash, files}, work, modules) {
   const archive = path.join(work, 'downloads', `${hash}.tgz`);

@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {after, test} from 'node:test';
 import * as tar from 'tar';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
-import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
 const temporary = fs.mkdtempSync(path.join(import.meta.dirname, '.work', 'test-'));
@@ -14,7 +13,9 @@ const file = path.join(import.meta.dirname, 'dist', artifactName(manifest.id, ma
 await tar.x({file, cwd: temporary});
 const extension = path.join(temporary, manifest.id);
 
-function samplePdf() {
+// `padding` puts that many bytes of comment before the first object, so a page lies far beyond
+// the start of the file, where a reader that took only its beginning would not find it.
+function samplePdf(padding = 0) {
   const stream = color => {
     const drawing = `${color} rg 0 0 72 36 re f\n`;
     return `<< /Length ${drawing.length} >>\nstream\n${drawing}endstream`;
@@ -27,7 +28,7 @@ function samplePdf() {
     stream('1 0 0'),
     stream('0 0 1'),
   ];
-  let pdf = '%PDF-1.4\n';
+  let pdf = '%PDF-1.4\n' + (padding ? '%' + 'x'.repeat(padding - 2) + '\n' : '');
   const offsets = objects.map((object, index) => {
     const offset = pdf.length;
     pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
@@ -44,10 +45,8 @@ const viewport = {width: 360, height: 260};
 // The dock needs about 310 px of height; the small viewport above is too short to show it.
 const tall = {width: 520, height: 420};
 const start = (events, input = samplePdf(), {ticks = true, size = viewport} = {}) => {
-  const open = packet({kind: 'open', protocol: 2, ticks, length: input.length, viewport: size});
-  return spawnSync(process.execPath, ['render.mjs'], {
-    cwd: extension, input: Buffer.concat([open, input, ...events.map(packet)]),
-    timeout: 20_000, maxBuffer: 32 * 1024 * 1024,
+  return runWorker(extension, {
+    bytes: input, open: {ticks, viewport: size}, events, timeout: 20_000, maxBuffer: 32 * 1024 * 1024,
   });
 };
 
@@ -85,6 +84,16 @@ test('renders PDF thumbnails, names the file type in the status bar and preserve
   assert.deepEqual([resized.width, resized.height], [266, 218]);
   assert.deepEqual(pixel(resized, 167, 150), blue);
   assert.equal(noop.data.length, 0);
+});
+
+test('opens a file far larger than its first chunk by reading the ranges it needs', () => {
+  const input = samplePdf(8 * 1024 * 1024);
+  assert.ok(input.length > 8 * 1024 * 1024);
+  const result = start([], input);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first] = frames(result.stdout);
+  assert.deepEqual(pixel(first, 226, 130), [0, 0, 255, 255]);
 });
 
 // The two sample pages form one column. At 360 x 260 the area is 267 px wide, a page is 243 x 121.5

@@ -3,4 +3,4 @@ import {DocxView} from './view.mjs';
 import {runPreview} from './worker.mjs';
 
 console.log = (...args) => console.error(...args);
-await runPreview(async (bytes, size) => new DocxView(await openDocx(bytes), size));
+await runPreview(async (source, size) => new DocxView(await openDocx(source), size));

@@ -2,6 +2,7 @@
 // whose runs already carry their resolved formatting. Tracked changes are read as their final text.
 // Everything the preview does not draw (comments, footnotes, fields' codes) is left out here.
 import yauzl from 'yauzl';
+import {openZip} from './zip.mjs';
 import {child, children, parseXml} from './xml.mjs';
 
 const maxXmlBytes = 128 * 1024 * 1024;
@@ -14,14 +15,15 @@ const imageTypes = /\.(png|jpe?g|gif|bmp|webp)$/;
 // ---- the package ----
 
 /** The XML and relationship parts, and the images, of the .docx archive, by lower-case part name. */
-export async function readPackage(bytes) {
-  if (bytes.length >= 8 && bytes.readUInt32LE(0) === 0xe011cfd0) {
+export async function readPackage(source) {
+  const head = source.read(0, 8);
+  if (head.length >= 8 && head.readUInt32LE(0) === 0xe011cfd0) {
     throw new Error('Password-protected and legacy Word files cannot be previewed.');
   }
-  if (bytes.length < 4 || bytes.readUInt32LE(0) !== 0x04034b50) {
+  if (head.length < 4 || head.readUInt32LE(0) !== 0x04034b50) {
     throw new Error('Open an unencrypted .docx document to preview it.');
   }
-  const archive = await yauzl.fromBufferPromise(bytes, {strictFileNames: true, validateEntrySizes: true});
+  const archive = await openZip(yauzl, source);
   try {
     if (archive.entryCount > maxParts) throw new Error('The document contains too many parts to preview.');
     const parts = new Map();
@@ -745,6 +747,6 @@ export function readDocument(pkg) {
 }
 
 /** Opens the bytes of a .docx file as a model. */
-export async function openDocx(bytes) {
-  return readDocument(await readPackage(bytes));
+export async function openDocx(source) {
+  return readDocument(await readPackage(source));
 }

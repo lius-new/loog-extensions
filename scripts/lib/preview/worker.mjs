@@ -1,4 +1,5 @@
 import {once} from 'node:events';
+import {closeSync, fstatSync, openSync, readSync} from 'node:fs';
 import {stdin, stdout} from 'node:process';
 
 const reader = stdin[Symbol.asyncIterator]();
@@ -30,6 +31,60 @@ async function receive() {
   // Includes text from the clipboard or a registered input control.
   if (length < 2 || length > 65536) throw new Error('Invalid preview event length.');
   return JSON.parse((await read(length)).toString('utf8'));
+}
+
+/**
+ * The file the host named. The host never reads it or sends its bytes: a view reads what it
+ * needs with `read`, so a file of any size can be previewed. The file is checked against the
+ * length and time the host saw, at open and before every read, so a file that changes while
+ * it is shown is an error and never a mix of two versions.
+ */
+export function openSource({path, length, modified} = {}) {
+  if (typeof path !== 'string' || !Number.isSafeInteger(length) || length < 0 ||
+      (modified !== undefined && !/^\d+$/.test(modified)))
+    throw new Error('Invalid preview source.');
+  const fd = openSync(path, 'r');
+  try {
+    const changed = 'The file changed while it was shown. Open it again to preview it.';
+    const check = () => {
+      const stat = fstatSync(fd, {bigint: true});
+      // Milliseconds: both sides read the same file time, but not every file system keeps more.
+      if (stat.size !== BigInt(length) ||
+          (modified !== undefined && stat.mtimeNs / 1000000n !== BigInt(modified) / 1000000n))
+        throw new Error(changed);
+    };
+    check();
+    let closed = false;
+    return {
+      length,
+      /** Bytes from `offset`, fewer only at the end of the file. */
+      read(offset, size) {
+        if (closed) throw new Error('The preview source is closed.');
+        if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(size) || offset < 0 || size < 0)
+          throw new RangeError('Invalid preview source range.');
+        check();
+        const bytes = Buffer.allocUnsafe(Math.max(0, Math.min(size, length - offset)));
+        let done = 0;
+        while (done < bytes.length) {
+          const count = readSync(fd, bytes, done, bytes.length - done, offset + done);
+          if (!count) throw new Error(changed);
+          done += count;
+        }
+        return bytes;
+      },
+      /** The whole file in memory, for a format that cannot be read in parts. */
+      all() {
+        return this.read(0, length);
+      },
+      close() {
+        if (!closed) closeSync(fd);
+        closed = true;
+      },
+    };
+  } catch (error) {
+    closeSync(fd);
+    throw error;
+  }
 }
 
 async function reply(chunk) {
@@ -112,11 +167,16 @@ async function render(view, redraw, ui) {
 export async function runPreview(createView) {
   try {
     const open = await receive();
-    if (open?.kind !== 'open' || open.protocol !== 2 ||
-        !Number.isInteger(open.length) || open.length < 0 || open.length > 64 * 1024 * 1024)
-      throw new Error('Invalid preview request or file exceeds 64 MiB.');
+    if (open?.kind !== 'open' || open.protocol !== 2) throw new Error('Invalid preview request.');
     const size = viewport(open.viewport);
-    const view = await createView(await read(open.length), size);
+    const source = openSource(open.source);
+    let view;
+    try {
+      view = await createView(source, size);
+    } catch (error) {
+      source.close();
+      throw error;
+    }
     try {
       const ui = {signature: undefined, handlers: new Map(), cursor: 'default',
         ticks: open.ticks === true, copy: open.copy === true, paste: open.paste === true};
@@ -142,6 +202,7 @@ export async function runPreview(createView) {
       }
     } finally {
       await view.dispose?.();
+      source.close();
     }
   } catch (error) {
     console.error(error.message);

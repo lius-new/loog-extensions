@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {after, test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import * as tar from 'tar';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
-import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, memorySource, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 import {docx, p, pixel, zip} from './docx-fixture.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
@@ -21,6 +20,7 @@ await tar.x({file, cwd: temporary});
 const extension = path.join(temporary, manifest.id);
 const load = name => import(pathToFileURL(path.join(extension, name)).href);
 const {openDocx} = await load('docx.mjs');
+const openBuffer = bytes => openDocx(memorySource(bytes));
 const {parseXml} = await load('xml.mjs');
 const {layoutDocument} = await load('layout.mjs');
 const {DocxView, TextEnv} = await load('view.mjs');
@@ -61,7 +61,7 @@ test('reads headings, lists, tracked changes, tables and fields into the model',
     '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="8" w:color="FF0000"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>' +
     '<w:tr><w:tc><w:p><w:r><w:t>A1</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:shd w:fill="DDEEFF"/><w:gridSpan w:val="1"/></w:tcPr><w:p><w:r><w:t>B1</w:t></w:r></w:p></w:tc></w:tr></w:tbl>';
   const footer = '<w:p><w:r><w:t xml:space="preserve">Page </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p>';
-  const model = await openDocx(docx(body, {footer}));
+  const model = await openBuffer(docx(body, {footer}));
   const [section] = model.sections;
   assert.deepEqual([section.props.width, section.props.height, section.props.left, section.props.header], [612, 792, 72, 36]);
   const [h1, h2, one, two, sub, dot, changes, table] = section.blocks;
@@ -76,16 +76,16 @@ test('reads headings, lists, tracked changes, tables and fields into the model',
 });
 
 test('reports files it cannot open in plain words', async () => {
-  await assert.rejects(openDocx(Buffer.from('not a zip file at all')), /unencrypted \.docx/);
-  await assert.rejects(openDocx(Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(64)])), /Password-protected/);
-  await assert.rejects(openDocx(zip({'hello.txt': 'hi'})), /not a \.docx/);
-  await assert.rejects(openDocx(zip({'[Content_Types].xml': '<Types><Override ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'})), /not a \.docx/);
+  await assert.rejects(openBuffer(Buffer.from('not a zip file at all')), /unencrypted \.docx/);
+  await assert.rejects(openBuffer(Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(64)])), /Password-protected/);
+  await assert.rejects(openBuffer(zip({'hello.txt': 'hi'})), /not a \.docx/);
+  await assert.rejects(openBuffer(zip({'[Content_Types].xml': '<Types><Override ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'})), /not a \.docx/);
 });
 
 // ---- layout ----
 
 test('lays text out in pages with the page number in the footer', async () => {
-  const long = await openDocx(longDocument());
+  const long = await openBuffer(longDocument());
   const result = layoutDocument(long, new TextEnv());
   assert.ok(result.pages.length >= 3, `${result.pages.length} pages`);
   assert.equal(result.headings.length, 16);
@@ -94,7 +94,7 @@ test('lays text out in pages with the page number in the footer', async () => {
   for (const page of result.pages) {
     for (const item of page.items) if (item.k === 't') assert.ok(item.y <= page.height - 36 + 1 && item.x >= 72 - 1, `${item.text} at ${item.x},${item.y}`);
   }
-  const numbered = await openDocx(docx(p('Body'), {footer: '<w:p><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple><w:r><w:t xml:space="preserve"> of </w:t></w:r><w:fldSimple w:instr=" NUMPAGES "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p>'}));
+  const numbered = await openBuffer(docx(p('Body'), {footer: '<w:p><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple><w:r><w:t xml:space="preserve"> of </w:t></w:r><w:fldSimple w:instr=" NUMPAGES "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p>'}));
   const single = layoutDocument(numbered, new TextEnv());
   assert.equal(single.pages[0].items.filter(item => item.k === 't' && item.para === -1).map(item => item.text).join(''), '1 of 1');
 });
@@ -105,7 +105,7 @@ test('a heading is not left alone at the foot of a page, and a page break starts
   for (let i = 0; i < 52; i++) body += p(`Line ${i}`);
   body += p('Alone at the foot?', {style: 'Heading1'}) + p('Its text follows.');
   body += '<w:p><w:r><w:t>before</w:t><w:br w:type="page"/><w:t>after</w:t></w:r></w:p>' + p('next');
-  const result = layoutDocument(await openDocx(docx(body)), env);
+  const result = layoutDocument(await openBuffer(docx(body)), env);
   const onPage = page => result.pages[page].items.filter(item => item.k === 't').map(item => item.text);
   const heading = result.pages.findIndex(page => page.items.some(item => item.text === 'Alone at the foot?'));
   assert.ok(onPage(heading).some(text => text.startsWith('Its text')), 'a heading comes with the start of what it introduces');
@@ -119,7 +119,7 @@ test('a table is placed row by row and a heading row is repeated on the next pag
   const env = {measure: (rp, size, text) => text.length * size * .5, metrics: (rp, size) => ({ascent: size * .9, descent: size * .25})};
   const row = (text, header = false) => `<w:tr>${header ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc></w:tr>`;
   const table = `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>${row('HEAD', true)}${Array.from({length: 90}, (_, i) => row(`row ${i}`)).join('')}</w:tbl>`;
-  const result = layoutDocument(await openDocx(docx(table)), env);
+  const result = layoutDocument(await openBuffer(docx(table)), env);
   assert.ok(result.pages.length >= 2);
   assert.ok(result.pages[1].items.some(item => item.text === 'HEAD'), 'the heading row is repeated');
   assert.equal(result.pages[0].items.filter(item => item.text === 'HEAD').length, 1);
@@ -128,7 +128,7 @@ test('a table is placed row by row and a heading row is repeated on the next pag
 // ---- the view ----
 
 test('opens on the outline, switches with the list button and its key, and fills in the pages by their headings', async () => {
-  const view = new DocxView(await openDocx(longDocument()), size);
+  const view = new DocxView(await openBuffer(longDocument()), size);
   assert.equal(view.hasOutline, true);
   assert.deepEqual([view.sidebar, view.mode, view.page], [true, 'outline', 1]);
   assert.equal(view.outlineRows.length, 16);
@@ -145,7 +145,7 @@ test('opens on the outline, switches with the list button and its key, and fills
 });
 
 test('a click on a heading scrolls to it, the current heading follows the scroll, and a folded heading hides its subheadings', async () => {
-  const view = new DocxView(await openDocx(longDocument()), size);
+  const view = new DocxView(await openBuffer(longDocument()), size);
   // Row 5 of the outline is "Section 3" (rows: Section 1, Scope 1, Section 2, Scope 2, Section 3).
   const row = 4;
   const y = 10 + row * 26 + 13;
@@ -163,7 +163,7 @@ test('a click on a heading scrolls to it, the current heading follows the scroll
 });
 
 test('a document without headings opens on the pages and the list button does nothing', async () => {
-  const view = new DocxView(await openDocx(docx(p('Just text') + p('More text'))), size);
+  const view = new DocxView(await openBuffer(docx(p('Just text') + p('More text'))), size);
   assert.deepEqual([view.hasOutline, view.mode], [false, 'pages']);
   assert.equal(view.handle(key('o')), false);
   assert.equal(view.act('view'), false);
@@ -173,7 +173,7 @@ test('a document without headings opens on the pages and the list button does no
 });
 
 test('Find counts matches, moves through them with Enter, and Escape clears them', async () => {
-  const view = new DocxView(await openDocx(longDocument(3)), size);
+  const view = new DocxView(await openBuffer(longDocument(3)), size);
   assert.equal(view.handle(key('f', {ctrl: true})), true);
   assert.equal(view.field.open, true);
   for (const character of 'SCOPE') view.handle(key(character));
@@ -196,7 +196,7 @@ test('Find counts matches, moves through them with Enter, and Escape clears them
 
 test('the sidebar scrollbar is a rounded overlay that is dragged by its thumb and looks different while it is held', async () => {
   const small = {width: 900, height: 300};
-  const view = new DocxView(await openDocx(longDocument(8)), small);
+  const view = new DocxView(await openBuffer(longDocument(8)), small);
   const bar = view.railBar;
   assert.ok(bar.range > 0, 'the outline is taller than the view');
   assert.ok(bar.thumb >= 28 && bar.thumb < small.height, 'a thumb a person can grab');
@@ -238,13 +238,13 @@ test('the sidebar scrollbar is a rounded overlay that is dragged by its thumb an
   assert.ok(view.railOffset > 0);
   pointer(view, 'up', {x: px, y: py + 40});
   // A short list has no bar, and its edge is a plain press on a row.
-  const short = new DocxView(await openDocx(docx(p('One') + p('Two'))), small);
+  const short = new DocxView(await openBuffer(docx(p('One') + p('Two'))), small);
   assert.equal(short.railBar.range, 0);
   assert.equal(short.onRailBar(short.railWidth - 6), false);
 });
 
 test('the Find box looks the same whether the dock is showing or not', async () => {
-  const view = new DocxView(await openDocx(longDocument(2)), size);
+  const view = new DocxView(await openBuffer(longDocument(2)), size);
   view.handle(key('f', {ctrl: true}));
   assert.equal(view.dock.visible, true, 'the dock shows once when the file opens');
   const shown = await view.paint();
@@ -260,7 +260,7 @@ test('the Find box looks the same whether the dock is showing or not', async () 
 });
 
 test('the Find box takes text from an input method and the clipboard, and copies its selection', async () => {
-  const view = new DocxView(await openDocx(docx(p('中文预览 and 你好') + p('hello'))), size);
+  const view = new DocxView(await openBuffer(docx(p('中文预览 and 你好') + p('hello'))), size);
   view.host = {ticks: true, copy: true, paste: true};
   view.handle(key('f', {ctrl: true}));
   const input = view.textInput();
@@ -282,7 +282,7 @@ test('the Find box takes text from an input method and the clipboard, and copies
 });
 
 test('zooms in steps, fits the width, and keeps the page when resized', async () => {
-  const view = new DocxView(await openDocx(longDocument()), size);
+  const view = new DocxView(await openBuffer(longDocument()), size);
   assert.equal(view.zoom, 100);
   assert.equal(view.handle(key('+')), true);
   assert.equal(view.zoom, 115);
@@ -305,7 +305,7 @@ test('zooms in steps, fits the width, and keeps the page when resized', async ()
 });
 
 test('the dock buttons answer to pointer presses and the sidebar icon closes the sidebar', async () => {
-  const view = new DocxView(await openDocx(longDocument()), {width: 700, height: 460});
+  const view = new DocxView(await openBuffer(longDocument()), {width: 700, height: 460});
   const box = new Dock().layout(view.size, view.dockState());
   const press = id => {
     const item = box.items.find(entry => entry.id === id);
@@ -342,7 +342,7 @@ function inText(view, paragraph, offset, lift = 2) {
 const pointer = (view, phase, at, extra = {}) => view.handle({kind: 'pointer', phase, button: 'primary', x: at.x, y: at.y, ...extra});
 
 async function selectable(body) {
-  const view = new DocxView(await openDocx(docx(body)), size);
+  const view = new DocxView(await openBuffer(docx(body)), size);
   view.host = {ticks: true, copy: true, paste: true};
   return view;
 }
@@ -429,7 +429,7 @@ test('Select All copies the whole text with a tab between the cells of a row and
 });
 
 test('selecting across pages keeps the order, and the view scrolls while the pointer is held past its edge', async () => {
-  const view = new DocxView(await openDocx(longDocument(4)), size);
+  const view = new DocxView(await openBuffer(longDocument(4)), size);
   view.host = {ticks: true, copy: true};
   assert.ok(view.pages.length >= 3);
   const first = view.layout.paragraphs.findIndex(paragraph => paragraph.text.startsWith('The Supplier'));
@@ -521,7 +521,7 @@ test('Shift with Up and Down moves by line, keeping the column, and stays inside
 });
 
 test('Ctrl+Shift+End and Ctrl+Shift+Home go to the ends of the document and scroll to show them', async () => {
-  const view = new DocxView(await openDocx(longDocument(5)), size);
+  const view = new DocxView(await openBuffer(longDocument(5)), size);
   view.host = {copy: true};
   const first = view.layout.paragraphs.findIndex(paragraph => paragraph.text.startsWith('The Supplier'));
   place(view, first, 3);
@@ -551,7 +551,7 @@ test('Shift with an arrow starts a selection at the top of the view when nothing
 test('draws pages with their text, a picture and a stand-in for what is not drawn', async () => {
   const drawing = (alt, graphic) => `<w:r><w:drawing><wp:inline><wp:extent cx="1270000" cy="635000"/><wp:docPr id="1" name="${alt}" descr="${alt}"/><a:graphic><a:graphicData>${graphic}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
   const body = '<w:p>' + drawing('Logo', '<pic:pic><pic:blipFill><a:blip r:embed="rIdI"/></pic:blipFill></pic:pic>') + '</w:p><w:p>' + drawing('Sales chart', '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId9"/>') + '</w:p>' + p('Text under it');
-  const view = new DocxView(await openDocx(docx(body, {parts: {'word/media/image1.png': pixel}})), size);
+  const view = new DocxView(await openBuffer(docx(body, {parts: {'word/media/image1.png': pixel}})), size);
   const items = view.pages[0].items;
   assert.deepEqual(items.filter(item => item.k === 'i').map(item => [item.w, item.h]), [[100, 50]]);
   assert.deepEqual(items.filter(item => item.k === 'o').map(item => item.label), ['Sales chart · Chart']);
@@ -566,9 +566,8 @@ test('draws pages with their text, a picture and a stand-in for what is not draw
 // ---- the worker ----
 
 const start = (events, input, {viewport = size} = {}) => {
-  const open = packet({kind: 'open', protocol: 2, ticks: true, copy: true, paste: true, length: input.length, viewport});
-  return spawnSync(process.execPath, ['render.mjs'], {
-    cwd: extension, input: Buffer.concat([open, input, ...events.map(packet)]),
+  return runWorker(extension, {
+    bytes: input, open: {ticks: true, copy: true, paste: true, viewport}, events,
     timeout: 30_000, maxBuffer: 64 * 1024 * 1024,
   });
 };

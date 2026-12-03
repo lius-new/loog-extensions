@@ -1,7 +1,7 @@
 import {dirname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createCanvas} from '@napi-rs/canvas';
-import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {getDocument, PDFDataRangeTransport} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {colors, fill, text, type} from './chrome.mjs';
 import {Column, MARGIN, PAD, pageAt} from './column.mjs';
 import {Dock} from './dock.mjs';
@@ -540,9 +540,29 @@ class PdfView {
 }
 
 console.log = (...args) => console.error(...args);
-await runPreview(async (bytes, size) => {
+/**
+ * Gives pdf.js the file in the ranges it asks for, so a large PDF is never held whole: it
+ * reads the cross-reference data at the end and then the objects of the pages that are shown.
+ */
+class SourceRanges extends PDFDataRangeTransport {
+  constructor(source) {
+    // The first chunk saves the first requests, which are almost always for the header.
+    super(source.length, new Uint8Array(source.read(0, 65536)));
+    this.source = source;
+  }
+
+  requestDataRange(begin, end) {
+    // A copy: a buffer can share one memory block with others, and pdf.js transfers what it is given.
+    const chunk = new Uint8Array(this.source.read(begin, end - begin));
+    queueMicrotask(() => this.onDataRange(begin, chunk));
+  }
+}
+
+await runPreview(async (source, size) => {
   const task = getDocument({
-    data: Uint8Array.from(bytes),
+    range: new SourceRanges(source),
+    disableAutoFetch: true,
+    disableStream: true,
     cMapUrl: assets + '/cmaps/',
     cMapPacked: true,
     standardFontDataUrl: assets + '/standard_fonts/',

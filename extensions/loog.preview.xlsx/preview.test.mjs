@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {after, test} from 'node:test';
@@ -7,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
-import {frames, packet} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, memorySource, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -17,6 +16,7 @@ after(() => removeUnder(work, temporary));
 const archive = path.join(here, 'dist', artifactName(manifest.id, manifest.version, hostPlatform()));
 const extension = await extractPackage(archive, temporary, manifest.id);
 const {Workbook} = await import(pathToFileURL(path.join(extension, 'workbook.mjs')));
+const openBuffer = bytes => Workbook.open(memorySource(bytes));
 const {utils, write} = await import(pathToFileURL(path.join(extension, 'node_modules/xlsx/xlsx.mjs')));
 
 function sampleWorkbook() {
@@ -36,7 +36,7 @@ function sampleWorkbook() {
 }
 
 test('keeps worksheet coordinates and displays number formats and formula cache values', async () => {
-  const workbook = await Workbook.open(sampleWorkbook());
+  const workbook = await openBuffer(sampleWorkbook());
   assert.deepEqual(workbook.sheets.map(sheet => sheet.name), ['Overview', '温度', 'Empty']);
   const overview = workbook.worksheet(0);
   assert.deepEqual([overview.rowCount, overview.columnCount], [40, 10]);
@@ -50,10 +50,8 @@ test('keeps worksheet coordinates and displays number formats and formula cache 
 
 const viewport = {width: 450, height: 226};
 function launch(bytes, events = []) {
-  const open = packet({kind: 'open', protocol: 2, length: bytes.length, viewport});
-  const result = spawnSync(process.execPath, ['render.mjs'], {
-    cwd: extension, input: Buffer.concat([open, bytes, ...events.map(packet)]),
-    maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
+  const result = runWorker(extension, {
+    bytes, open: {viewport}, events, maxBuffer: 5 * 1024 * 1024, timeout: 20_000,
   });
   assert.ifError(result.error);
   return result;
