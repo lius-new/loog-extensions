@@ -7,8 +7,7 @@ repository = "lius-new/loog-extensions"
 # The extensions Loog ships inside its installer. `lock` pins exactly these.
 bundled = ["loog.theme.aura", "loog.lang.json", "loog.lang.markdown"]
 
-# The production Loog SDK must include the file preview contribution before publication.
-deferred = ["loog.preview.pdf", "loog.preview.delimited", "loog.preview.xlsx", "loog.preview.docx", "loog.preview.sqlite"]
+deferred = []
 
 [index]
 # Names the public key the application uses to check the index signature.
