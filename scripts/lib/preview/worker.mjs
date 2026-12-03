@@ -1,6 +1,7 @@
 import {once} from 'node:events';
 import {closeSync, fstatSync, openSync, readSync} from 'node:fs';
 import {stdin, stdout} from 'node:process';
+import {formatLocation, parseTarget} from './link.mjs';
 
 const reader = stdin[Symbol.asyncIterator]();
 let buffered = Buffer.alloc(0);
@@ -152,8 +153,21 @@ async function render(view, redraw, ui) {
   const style = view.cursorStyle?.() ?? 'default';
   const cursor = style === ui.cursor ? undefined : style;
   ui.cursor = style;
+  // The place the view is at, told to the host only when it changes. An empty text clears it.
+  let location;
+  let copyLink;
+  if (ui.links) {
+    if (redraw) {
+      const place = formatLocation(view.location?.()) ?? '';
+      if (place !== ui.location) {
+        ui.location = place;
+        location = place;
+      }
+    }
+    copyLink = view.takeCopyLink?.() ? true : undefined;
+  }
   const message = Buffer.from(JSON.stringify({...size, status, text_input: textInput, cursor, wake,
-    copy: copy?.length, paste: ui.paste ? paste : undefined}));
+    copy: copy?.length, paste: ui.paste ? paste : undefined, location, copy_link: copyLink}));
   const header = Buffer.alloc(4);
   header.writeUInt32LE(message.length);
   await reply(header);
@@ -177,9 +191,12 @@ export async function runPreview(createView) {
     }
     try {
       const ui = {signature: undefined, handlers: new Map(), cursor: 'default',
-        ticks: open.ticks === true, copy: open.copy === true, paste: open.paste === true};
+        ticks: open.ticks === true, copy: open.copy === true, paste: open.paste === true,
+        links: open.deeplinks === true, location: ''};
       // What the host supports, for a view that changes how it works without it.
-      view.host = {ticks: ui.ticks, copy: ui.copy, paste: ui.paste};
+      view.host = {ticks: ui.ticks, copy: ui.copy, paste: ui.paste, links: ui.links};
+      // The place a link named when it opened the file. A view that cannot go to places has no `goto`.
+      if (ui.links && typeof open.target === 'string') view.goto?.(parseTarget(open.target));
       await render(view, true, ui);
       for (let event; (event = await receive());) {
         if (event.kind === 'resize') {
@@ -196,6 +213,11 @@ export async function runPreview(createView) {
           await render(view, view.handle({...event, key: ' '}), ui);
         } else if (event.kind === 'tick') {
           await render(view, Boolean(view.tick?.()), ui);
+        } else if (event.kind === 'navigate') {
+          // A link names a place in the file that is already shown. Whatever the view could not
+          // find, it says itself: nothing reports back to the link.
+          if (ui.links && typeof event.target === 'string') view.goto?.(parseTarget(event.target));
+          await render(view, true, ui);
         } else await render(view, view.handle(event), ui);
       }
     } finally {

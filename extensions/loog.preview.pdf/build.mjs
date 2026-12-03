@@ -50,7 +50,7 @@ for (const target of targets) {
       return pdfFiles.has(name) || assets.test(name);
     });
     for (const file of files) fs.copyFileSync(path.join(here, file), path.join(root, file));
-    for (const file of ['worker.mjs', 'chrome.mjs', 'scrollbar.mjs']) {
+    for (const file of ['worker.mjs', 'link.mjs', 'chrome.mjs', 'scrollbar.mjs']) {
       fs.copyFileSync(path.join(here, '../../scripts/lib/preview', file), path.join(root, file));
     }
     const names = fs.readdirSync(root, {recursive: true, withFileTypes: true})
