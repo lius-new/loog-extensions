@@ -21,3 +21,4 @@
 - Changed the sort, Find and line break marks from characters to drawn icons.
 - Added **Open as Text** and **Open as Table** for the file, named by the preview's label in the manifest.
 - Changed the Find box to edit like a text field: a selection by dragging or with Shift, double-click to select it all, and copy, cut and paste; a space can be typed in it.
+- Changed CSV and TSV previews to index files in chunks and read cells from the file as needed.

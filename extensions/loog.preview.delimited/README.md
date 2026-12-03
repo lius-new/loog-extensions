@@ -68,6 +68,8 @@ rounded and looks stronger while it is pressed.
 
 The preview accepts UTF-8 and files with a UTF-16 byte-order mark. It supports
 quoted separators, escaped quotes, and line breaks inside quoted cells.
+Opening a table scans the file in chunks to index its rows. Scrolling reads the
+rows in view from the file. Find scans the file for matches.
 The native status bar shows data dimensions, encoding, separator and read-only
 status.
 

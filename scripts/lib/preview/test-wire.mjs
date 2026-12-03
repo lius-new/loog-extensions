@@ -35,7 +35,6 @@ export function memorySource(bytes) {
   return {
     length: bytes.length,
     read: (offset, size) => bytes.subarray(offset, Math.min(offset + size, bytes.length)),
-    all: () => bytes,
     close() {},
   };
 }

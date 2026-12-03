@@ -72,10 +72,6 @@ export function openSource({path, length, modified} = {}) {
         }
         return bytes;
       },
-      /** The whole file in memory, for a format that cannot be read in parts. */
-      all() {
-        return this.read(0, length);
-      },
       close() {
         if (!closed) closeSync(fd);
         closed = true;

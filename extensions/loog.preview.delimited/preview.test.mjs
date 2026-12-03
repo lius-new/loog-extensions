@@ -6,8 +6,8 @@ import {pathToFileURL} from 'node:url';
 import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
-import {decode, DelimitedTable} from './table.mjs';
-import {frames, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
+import {DelimitedTable} from './table.mjs';
+import {frames, memorySource, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -32,7 +32,7 @@ const Packaged = (await import(pathToFileURL(path.join(extension, 'table.mjs')))
 
 test('CSV handles BOM, escaped quotes, quoted commas and line breaks, and missing cells', () => {
   const input = Buffer.from('\ufeff名,Notes,Price\r\n"张,三","said ""yes""\r\nagain",12\r\n李四,\r\n王五\r\n');
-  const table = new DelimitedTable(decode(input), 'csv');
+  const table = new DelimitedTable(memorySource(input), 'csv');
   assert.equal(table.rowCount, 4);
   assert.equal(table.columnCount, 3);
   assert.deepEqual(table.rows(1, 3, 0, 3), [['张,三', 'said "yes"\r\nagain', '12'], ['李四', ''], ['王五']]);
@@ -42,12 +42,51 @@ test('CSV handles BOM, escaped quotes, quoted commas and line breaks, and missin
 test('TSV handles UTF-16 byte order marks, tabs in quoted cells, and sparse row checkpoints', () => {
   const input = '\ufeffName\tValue\r' + '普通\t0\r'.repeat(130) + '页面\t"原始\t值"\t';
   for (const bytes of [Buffer.from(input, 'utf16le'), Buffer.from(input, 'utf16le').swap16()]) {
-    const table = new DelimitedTable(decode(bytes), 'tsv');
+    const table = new DelimitedTable(memorySource(bytes), 'tsv');
     assert.equal(table.rowCount, 132);
     assert.equal(table.columnCount, 3);
     assert.deepEqual(table.rows(129, 3, 0, 3), [['普通', '0'], ['普通', '0'], ['页面', '原始\t值', '']]);
   }
-  assert.throws(() => decode(Buffer.from([0xff, 0x81, 0x00])), /UTF-8/);
+  assert.throws(() => new DelimitedTable(memorySource(Buffer.from([0xff, 0x81, 0x00])), 'tsv'), /UTF-8/);
+});
+
+test('indexes file chunks and finds escaped quotes and UTF-8 text across chunk boundaries', () => {
+  const chunkSize = 256 * 1024;
+  const header = '\ufeffName,Text\r\nA,"';
+  const first = header + 'x'.repeat(chunkSize - Buffer.byteLength(header) - 1);
+  const second = '""' + 'y'.repeat(chunkSize - 2);
+  const input = Buffer.from(first + second + '跨界",tail\r\nB,end\r\n');
+  const source = memorySource(input);
+  let reads = 0;
+  const table = new DelimitedTable({
+    length: input.length,
+    read(offset, size) {
+      assert.ok(size <= chunkSize);
+      reads++;
+      return source.read(offset, size);
+    },
+  }, 'csv');
+  assert.ok(reads >= 3);
+  assert.equal(table.rowCount, 3);
+  assert.equal(table.columnCount, 3);
+  assert.deepEqual(table.rows(0, 1, 0, 2), [['Name', 'Text']]);
+  assert.deepEqual(table.rows(1, 1, 0, 3, 5), [['A', 'xxxxx…', 'tail']]);
+  assert.deepEqual([...table.find('x"y')], [{row: 1, column: 1}]);
+  assert.deepEqual([...table.find('y跨界')], [{row: 1, column: 1}]);
+  assert.deepEqual(table.rows(2, 1, 0, 2), [['B', 'end']]);
+});
+
+test('decodes UTF-16 cells with a split surrogate pair and recognizes a split CRLF', () => {
+  const units = 128 * 1024;
+  const header = '\ufeffId\tName\r\nA\t';
+  const row = header + 'x'.repeat(units - header.length - 1) + '😀';
+  const input = row + 'y'.repeat(2 * units - row.length - 1) + '\r\nB\t末尾\r\n';
+  for (const bytes of [Buffer.from(input, 'utf16le'), Buffer.from(input, 'utf16le').swap16()]) {
+    const table = new DelimitedTable(memorySource(bytes), 'tsv');
+    assert.equal(table.rowCount, 3);
+    assert.deepEqual([...table.find('x😀y')], [{row: 1, column: 1}]);
+    assert.deepEqual(table.rows(2, 1, 0, 2), [['B', '末尾']]);
+  }
 });
 
 const viewport = {width: 420, height: 208};
@@ -93,7 +132,7 @@ test('packaged table keeps row one as headers while scrolling and sorting', () =
 
 test('packaged table sets the resize cursor on the header border through release', () => {
   const sample = 'Name,Amount\nZebra,2\nZinc,4\nPine,5\n';
-  const view = new DelimitedView(new Packaged(sample, 'csv'), viewport, {format: 'csv', encoding: 'utf-8'});
+  const view = new DelimitedView(new Packaged(memorySource(Buffer.from(sample)), 'csv'), viewport, {format: 'csv', encoding: 'utf-8'});
   const edge = view.layout().left + view.columns.width(0);
   const pointer = (phase, x, y) => ({kind: 'pointer', phase, button: 'primary', x, y});
   const result = launch('csv', Buffer.from(sample), [
@@ -162,7 +201,7 @@ test('the plugin-drawn Find box searches Chinese only after composition commits'
 const longText = 'The quick brown fox jumps over the lazy dog. '.repeat(60); // 2,700 characters
 const sample = 'id,name,notes,multi\n' + Array.from({length: 40}, (_, row) =>
   `${row},name ${row},${row % 2 ? longText : 'short'},"line one\nline two"`).join('\n') + '\n';
-const openView = (size = {width: 420, height: 260}) => new DelimitedView(new Packaged(sample, 'csv'), size, {format: 'csv', encoding: 'utf-8'});
+const openView = (size = {width: 420, height: 260}) => new DelimitedView(new Packaged(memorySource(Buffer.from(sample)), 'csv'), size, {format: 'csv', encoding: 'utf-8'});
 const press = (view, phase, x, y, extra = {}) => view.handle({kind: 'pointer', phase, button: 'primary', x, y, ...extra});
 const tap = (view, x, y, extra = {}) => { press(view, 'down', x, y, extra); press(view, 'up', x, y, extra); };
 // The middle of a heading's name and of its sort icon.
@@ -242,7 +281,7 @@ test('a cell that does not fit opens in full next to it and scrolls on its own',
 
 test('expanded cells fit the text and wrap when the view gets narrower', () => {
   const value = '含逗号,和"引号"';
-  const table = new Packaged('名称\n"含逗号,和""引号"""\n', 'csv');
+  const table = new Packaged(memorySource(Buffer.from('名称\n"含逗号,和""引号"""\n')), 'csv');
   const view = new DelimitedView(table, viewport, {format: 'csv', encoding: 'utf-8'});
   view.columns.set(0, 48);
   tap(view, ...cellPoint(view, 1, 0));
@@ -338,7 +377,7 @@ test('a drag goes on when the pointer is outside the table and the press ends ou
 test('Ctrl+C copies the selection as tab-separated text, with the heading for a column', () => {
   const text = 'id,name,note\n1,"a\tb",plain\n2,"say ""hi""","two\nlines"\n3,c,d\n';
   const make = host => {
-    const view = new DelimitedView(new Packaged(text, 'csv'), {width: 420, height: 260}, {format: 'csv', encoding: 'utf-8'});
+    const view = new DelimitedView(new Packaged(memorySource(Buffer.from(text)), 'csv'), {width: 420, height: 260}, {format: 'csv', encoding: 'utf-8'});
     view.host = host;
     return view;
   };

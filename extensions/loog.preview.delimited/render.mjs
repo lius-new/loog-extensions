@@ -1,11 +1,10 @@
-import {decode, DelimitedTable, encodingOf} from './table.mjs';
+import {DelimitedTable} from './table.mjs';
 import {DelimitedView} from './view.mjs';
 import {runPreview} from './worker.mjs';
 
 await runPreview((source, size) => {
-  const bytes = source.all();
   const format = process.argv[2];
   if (format !== 'csv' && format !== 'tsv') throw new Error('Unknown table format.');
-  const encoding = encodingOf(bytes);
-  return new DelimitedView(new DelimitedTable(decode(bytes, encoding), format), size, {format, encoding});
+  const table = new DelimitedTable(source, format);
+  return new DelimitedView(table, size, {format, encoding: table.encoding});
 });
