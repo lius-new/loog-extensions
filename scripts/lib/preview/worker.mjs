@@ -57,6 +57,8 @@ export function openSource({path, length, modified} = {}) {
     let closed = false;
     return {
       length,
+      /** For a reader that opens files itself, as SQLite does; it must not assume the file stays as it was. */
+      path,
       /** Bytes from `offset`, fewer only at the end of the file. */
       read(offset, size) {
         if (closed) throw new Error('The preview source is closed.');

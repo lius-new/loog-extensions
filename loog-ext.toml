@@ -8,7 +8,7 @@ repository = "lius-new/loog-extensions"
 bundled = ["loog.theme.aura", "loog.lang.json", "loog.lang.markdown"]
 
 # The production Loog SDK must include the file preview contribution before publication.
-deferred = ["loog.preview.pdf", "loog.preview.delimited", "loog.preview.xlsx", "loog.preview.docx"]
+deferred = ["loog.preview.pdf", "loog.preview.delimited", "loog.preview.xlsx", "loog.preview.docx", "loog.preview.sqlite"]
 
 [index]
 # Names the public key the application uses to check the index signature.

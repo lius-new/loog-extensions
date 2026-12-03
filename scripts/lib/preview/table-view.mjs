@@ -217,6 +217,11 @@ export class TableView {
     this.resetPeek();
   }
 
+  /** The height of the row of headings. A view whose headings say more than a name makes it taller. */
+  get headerHeight() {
+    return this.rowHeight;
+  }
+
   get firstRow() {
     return this.hasHeader && this.table.rowCount ? 1 : 0;
   }
@@ -300,7 +305,7 @@ export class TableView {
     const {width, height} = this.size;
     const tabs = Math.max(0, height - this.tabsHeight);
     const toolbar = Math.min(this.toolbarHeight, tabs);
-    const top = Math.min(toolbar + this.rowHeight, tabs);
+    const top = Math.min(toolbar + this.headerHeight, tabs);
     const right = width;
     const bottom = Math.max(top, tabs);
     const left = Math.min(this.gutterWidth, right);
@@ -955,6 +960,12 @@ export class TableView {
     context.textAlign = 'left';
   }
 
+  /** A heading's text in its cell; `middle` is the vertical centre of the row of headings. */
+  paintHeading(context, {x, middle, room, chosen, heading}) {
+    context.textAlign = 'left';
+    text(context, chosen ? colors.accent : colors.text, heading, x + this.pad, middle, room);
+  }
+
   paintHeader(context, grid) {
     const {toolbar, left, right, top, visibleWidth, headerRows} = grid;
     const [first, last] = this.visibleColumns(grid);
@@ -985,8 +996,7 @@ export class TableView {
       const sorted = this.sortColumn === column;
       const room = width - pad - (sortable ? zone : pad);
       if (headerRows) {
-        context.textAlign = 'left';
-        text(context, chosen ? colors.accent : colors.text, headings[column - first] || columnLabel(column), x + pad, middle, room);
+        this.paintHeading(context, {column, x, width, middle, room, chosen, heading: headings[column - first] || columnLabel(column)});
       } else {
         context.textAlign = 'center';
         text(context, chosen ? colors.accent : colors.muted, columnLabel(column), x + width / 2, middle, width - pad * 1.3);

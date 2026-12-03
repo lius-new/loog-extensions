@@ -30,6 +30,25 @@ export function type(context, size = 12, weight = 400) {
   context.textBaseline = 'middle';
 }
 
+/**
+ * Text that runs on past `width` and is cut off there, with no ellipsis: for a name whose full text is
+ * shown some other way, such as in a tooltip. Left aligned. Returns the width the whole text takes.
+ */
+export function clipText(context, color, value, x, y, width) {
+  const label = String(value);
+  const natural = context.measureText(label).width;
+  if (width <= 0) return natural;
+  context.save();
+  context.beginPath();
+  context.rect(x, y - 20, width, 40);
+  context.clip();
+  context.textAlign = 'left';
+  context.fillStyle = color;
+  context.fillText(label, x, y);
+  context.restore();
+  return natural;
+}
+
 export function text(context, color, value, x, y, width) {
   if (width <= 0) return;
   const label = String(value).replace(/\r\n|\r|\n/g, ' ↵ ').replace(/\t/g, ' ⇥ ');

@@ -41,16 +41,19 @@ export function memorySource(bytes) {
 
 /**
  * Runs a preview worker the way the host does: the file is named by path, never sent. The
- * bytes are written to a temporary file for the run. `open` adds fields to the opening message.
+ * bytes are written to a temporary file for the run, unless `file` names one that exists.
+ * `open` adds fields to the opening message, `program` replaces the Node that runs it, and
+ * `flags` go before the script.
  */
-export function runWorker(extension, {args = [], bytes, open = {}, source: changes = {}, events = [], timeout, maxBuffer}) {
+export function runWorker(extension, {args = [], bytes, file: existing, open = {}, source: changes = {}, events = [],
+  timeout, maxBuffer, program = process.execPath, flags = []}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'loog-preview-test-'));
   try {
-    const file = path.join(folder, 'input');
-    fs.writeFileSync(file, bytes);
+    const file = existing ?? path.join(folder, 'input');
+    if (!existing) fs.writeFileSync(file, bytes);
     const stat = fs.statSync(file, {bigint: true});
-    const source = {path: file, length: bytes.length, modified: String(stat.mtimeNs), ...changes};
-    return spawnSync(process.execPath, ['render.mjs', ...args], {
+    const source = {path: file, length: Number(stat.size), modified: String(stat.mtimeNs), ...changes};
+    return spawnSync(program, [...flags, 'render.mjs', ...args], {
       cwd: extension, input: Buffer.concat([packet({kind: 'open', protocol: 2, ...open, source}), ...events.map(packet)]),
       timeout, maxBuffer,
     });
