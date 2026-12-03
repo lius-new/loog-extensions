@@ -88,6 +88,10 @@ jobs:
         if: matrix.extension == 'loog.lsp.gopls'
         with:
           go-version: stable
+      # Build scripts may import the shared tools under scripts/, which need the root dependencies.
+      - name: Install the repository tool dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm ci
       - run: node build.mjs
       - name: Test the Linux agent
