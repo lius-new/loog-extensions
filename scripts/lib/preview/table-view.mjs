@@ -3,6 +3,7 @@ import {LINE, PADDING, SCROLL_GUTTER, paintPeek, wrapLines} from './cell-peek.mj
 import {colors, fill, roundRect, text, type} from './chrome.mjs';
 import {fitColumn, fitColumns} from './columns.mjs';
 import {drawIcon} from './icons.mjs';
+import {positive} from './link.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
 
 const baseRowHeight = 26; // at 100% zoom
@@ -35,6 +36,24 @@ function columnLabel(index) {
 
 export function cellAddress({row, column}) {
   return columnLabel(column) + (row + 1);
+}
+
+/** A column named by its letters (`C`, `AB`) or its number from 1, as an index from 0; or null. */
+export function parseColumn(text) {
+  if (typeof text !== 'string') return null;
+  if (/^[A-Za-z]{1,3}$/.test(text)) {
+    let index = 0;
+    for (const letter of text.toUpperCase()) index = index * 26 + letter.charCodeAt(0) - 64;
+    return index - 1;
+  }
+  const number = positive(text);
+  return number === null ? null : number - 1;
+}
+
+/** `B7` as `{row: 6, column: 1}`, or null. */
+export function parseCell(text) {
+  const match = typeof text === 'string' ? /^([A-Za-z]{1,3})([1-9]\d{0,6})$/.exec(text) : null;
+  return match ? {row: Number(match[2]) - 1, column: parseColumn(match[1])} : null;
 }
 
 export function readOnlyStatus(fileType, details) {
@@ -148,6 +167,51 @@ export class TableView {
   /** Shows a message in the status bar for a few seconds. */
   say(message) {
     this.notice = message;
+  }
+
+  // ---- links ----
+
+  /** The row on screen that shows record `record` (from 0) of the file; -1 when none does. */
+  displayRow(record) {
+    return record;
+  }
+
+  /** The record of the file that the row on screen shows. */
+  recordOf(row) {
+    return this.table.sourceRow?.(row) ?? row;
+  }
+
+  /**
+   * A link names a cell: `row=N&column=M`, counted from 1 as the row numbers on screen are, and
+   * the column also by its letters. A row alone selects its first cell, a column alone selects the
+   * cell of the row that is selected. A place the table does not have is said, and the view stays.
+   */
+  goto(target) {
+    const record = positive(target.get('row'));
+    const column = target.has('column') ? parseColumn(target.get('column')) : null;
+    if ((target.has('row') && record === null) || (target.has('column') && column === null)) {
+      this.say('链接中的行或列无法识别');
+      return true;
+    }
+    if (record === null && column === null) {
+      this.say('链接没有指向这个表格中的位置');
+      return true;
+    }
+    const row = record === null ? this.selected?.row ?? this.firstRow : this.displayRow(record - 1);
+    const at = column ?? this.selected?.column ?? 0;
+    if (row < 0 || (record !== null && record > this.table.rowCount) || at >= this.table.columnCount) {
+      this.say('这个表格没有链接指向的行或列');
+      return true;
+    }
+    this.selectCells(row, at);
+    this.reveal(row, at);
+    return true;
+  }
+
+  /** Where the selection is, for a link to it. */
+  location() {
+    const cell = this.selected;
+    return cell ? [['row', this.recordOf(cell.row) + 1], ['column', cell.column + 1]] : null;
   }
 
   /** Milliseconds until the message goes, for the host's timer. */

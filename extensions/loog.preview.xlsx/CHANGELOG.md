@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added opening at a worksheet and cell or range a `loog://` link names (`sheet=…&cell=…`), and copying a link to the active cell from the tab menu.
+- Changed the required Loog version to 0.3.306, which sends the place a link names to a preview and takes the place it reports.
+
 ## 0.1.0
 
 - Added read-only `.xlsx` previews with worksheet tabs, formatted cell values,

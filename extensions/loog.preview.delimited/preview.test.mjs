@@ -614,3 +614,55 @@ test('packaged TSV supports empty input and returns an error for an unclosed quo
   assert.equal(malformed.stdout.length, 0);
   assert.match(malformed.stderr.toString(), /Unclosed quoted cell in row 2/);
 });
+
+// ---- links to a place ----
+
+const detailsOf = frame => frame.status?.items.find(item => item.id === 'details')?.text;
+
+test('a link names a cell: the table opens there, says which, and reports it as its place', () => {
+  const lines = Array.from({length: 160}, (_, row) => `Name ${row},${row},Value ${row}`);
+  const input = Buffer.from('Name,Amount,Description\n' + lines.join('\n'));
+  const result = launch('csv', input, [{kind: 'navigate', target: 'row=100&column=C'}], viewport,
+    {deeplinks: true, target: 'row=5&column=2'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, moved] = frames(result.stdout);
+  assert.equal(first.location, 'row=5&column=2');
+  assert.match(detailsOf(first), /B5/);
+  assert.equal(moved.location, 'row=100&column=3');
+  assert.match(detailsOf(moved), /C100/);
+});
+
+test('a place the table does not have is said, and the view stays where it was', () => {
+  // Each in a run of its own: a message that repeats the one on screen changes nothing to send.
+  const cases = [
+    ['row=40', /没有链接指向/], ['column=9', /没有链接指向/], ['row=0', /无法识别/], ['sheet=x', /没有指向/],
+  ];
+  for (const [target, message] of cases) {
+    const result = launch('csv', Buffer.from('a,b\n1,2\n3,4\n'), [], viewport, {deeplinks: true, target});
+    assert.equal(result.status, 0, result.stderr.toString());
+    const [first] = frames(result.stdout);
+    assert.match(detailsOf(first), message, target);
+    assert.equal(first.location, undefined, target);
+  }
+});
+
+test('a host that did not announce links is never sent a place', () => {
+  const result = launch('csv', Buffer.from('a,b\n1,2\n'), [{kind: 'navigate', target: 'row=2'}], viewport,
+    {target: 'row=2'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  for (const frame of frames(result.stdout)) assert.equal(frame.location, undefined);
+});
+
+test('sorting does not change what a link means: the row is the row of the file', () => {
+  const table = new Packaged(memorySource(Buffer.from('n,v\nx,3\ny,1\nz,2\n')), 'csv');
+  const view = new DelimitedView(table, {width: 420, height: 208}, {format: 'csv', encoding: 'utf-8'});
+  assert.equal(view.sortPointer(1), true);
+  assert.equal(table.sourceRow(1), 2, 'the smallest value is first now');
+  // Row 4 of the file is "z,2"; wherever it is shown, the place says row 4.
+  view.goto(new Map([['row', '4'], ['column', '2']]));
+  assert.deepEqual(view.location(), [['row', 4], ['column', 2]]);
+  assert.equal(view.selected.row, 2);
+  view.goto(new Map([['row', '2']]));
+  assert.deepEqual(view.location(), [['row', 2], ['column', 2]]);
+  assert.equal(view.selected.row, 3);
+});

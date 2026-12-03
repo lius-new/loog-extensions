@@ -122,3 +122,47 @@ test('Find follows the active worksheet and leaves its grid in place', () => {
   assert.deepEqual([...second.data.subarray(sample(93, 88), sample(93, 88) + 4)], [40, 86, 119, 255]);
   assert.notDeepEqual(second.data, closed.data);
 });
+
+// ---- links to a place ----
+
+const linkedLaunch = (events, open) => {
+  const result = runWorker(extension, {
+    bytes: sampleWorkbook(), open: {viewport, deeplinks: true, ...open}, events, maxBuffer: 5 * 1024 * 1024,
+    timeout: 20_000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr.toString());
+  return frames(result.stdout);
+};
+const details = frame => frame.status?.items.find(item => item.id === 'details')?.text;
+
+test('a link names a worksheet and a cell: the workbook opens there and reports it as its place', () => {
+  const sheet = encodeURIComponent('温度');
+  const [first, back] = linkedLaunch([{kind: 'navigate', target: 'sheet=Overview&cell=D2'}], {target: `sheet=${sheet}&cell=B2`});
+  assert.equal(first.location, `sheet=${sheet}&cell=B2`);
+  assert.equal(details(first), '2 行 × 2 列');
+  assert.equal(back.location, 'sheet=Overview&cell=D2');
+  assert.equal(details(back), '40 行 × 10 列');
+});
+
+test('a range is selected, and a cell alone stays on the worksheet that is shown', () => {
+  const [ranged, same] = linkedLaunch([{kind: 'navigate', target: 'cell=D2'}], {target: 'cell=A1:C2'});
+  assert.match(details(ranged), /已选 2 行 × 3 列/);
+  assert.equal(ranged.location, 'sheet=Overview&cell=C2');
+  assert.equal(same.location, 'sheet=Overview&cell=D2');
+});
+
+test('what the workbook does not have is said, and the view stays where it was', () => {
+  const [first, missing, outside, unreadable, none] = linkedLaunch([
+    {kind: 'navigate', target: 'sheet=Nowhere&cell=A1'},
+    {kind: 'navigate', target: 'cell=Z999'},
+    {kind: 'navigate', target: 'cell=7B'},
+    {kind: 'navigate', target: 'page=3'},
+  ], {target: 'cell=B2'});
+  assert.equal(first.location, 'sheet=Overview&cell=B2');
+  assert.match(details(missing), /没有名为“Nowhere”/);
+  assert.match(details(outside), /没有链接指向的单元格/);
+  assert.match(details(unreadable), /无法识别/);
+  assert.match(details(none), /没有指向/);
+  for (const frame of [missing, outside, unreadable, none]) assert.equal(frame.location, undefined);
+});

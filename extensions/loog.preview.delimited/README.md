@@ -76,6 +76,19 @@ status.
 The renderer starts when the preview is displayed and exits when the tab is
 closed. This extension requires a Loog build with file preview protocol 2.
 
+## Links
+
+A `loog://open?path=<file>&target=<place>` link opens the file in this preview at a place. The target is `key=value` pairs joined by `&`, each key and value percent-encoded:
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `row` | the row number shown beside the row, from 1 (row 1 is the heading row); the row of the file, whatever the sorting | `row=100` |
+| `column` | the column number from 1, or its letters | `column=3`, `column=C` |
+
+A row alone selects its first cell; a column alone selects that column of the row that is selected. What the table does not have is said in the status bar.
+
+Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
+
 ## Opening as text
 
-The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, where it can be edited, and then **Open as Table** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, where it can be edited, and then **Open as Table** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.3.306 or later.

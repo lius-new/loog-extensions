@@ -21,6 +21,13 @@ export class DelimitedView extends TableView {
     return readOnlyStatus(this.fileType, labels.join(' · '));
   }
 
+  /** Sorting reorders the rows on screen; a link names the row of the file. */
+  displayRow(record) {
+    if (record === 0 || !this.table.order) return record;
+    const at = this.table.order.findIndex(item => item.row === record);
+    return at < 0 ? -1 : at + 1;
+  }
+
   /** Every heading has a sort icon, unless there are too many rows to sort. */
   canSort() {
     return this.table.sortable;

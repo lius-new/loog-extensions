@@ -1,6 +1,6 @@
 import {colors, fill, text, type} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
-import {cellAddress, dimensionsText, readOnlyStatus, TableView} from './table-view.mjs';
+import {cellAddress, dimensionsText, parseCell, readOnlyStatus, TableView} from './table-view.mjs';
 
 const tabsHeight = 29;
 const tabsLeft = 46;
@@ -26,6 +26,47 @@ export class WorkbookView extends TableView {
     if (this.zoomText) labels.push(this.zoomText);
     if (this.notice) labels.push(this.notice);
     return readOnlyStatus('XLSX', labels.join(' · '));
+  }
+
+  /**
+   * A link names a worksheet and a cell or range: `sheet=Sheet1&cell=B7` or `cell=B7:D9`. Without a
+   * sheet the worksheet on screen is meant; the keys `row` and `column` of any table work too.
+   */
+  goto(target) {
+    if (target.has('sheet')) {
+      const name = target.get('sheet');
+      const index = this.workbook.sheets.findIndex(sheet => sheet.name === name);
+      if (index < 0) {
+        this.say('工作簿中没有名为“' + name + '”的工作表');
+        return true;
+      }
+      this.select(index);
+    }
+    if (!target.has('cell')) {
+      if (target.has('sheet') && !target.has('row') && !target.has('column')) return true;
+      return super.goto(target);
+    }
+    const [from, to = from] = target.get('cell').split(':');
+    const first = parseCell(from);
+    const last = parseCell(to);
+    if (!first || !last) {
+      this.say('链接中的单元格无法识别');
+      return true;
+    }
+    if (last.row >= this.table.rowCount || last.column >= this.table.columnCount ||
+        first.row >= this.table.rowCount || first.column >= this.table.columnCount) {
+      this.say('这个工作表没有链接指向的单元格');
+      return true;
+    }
+    this.selectCells(first.row, first.column);
+    if (last.row !== first.row || last.column !== first.column) this.selectCells(last.row, last.column, true);
+    this.reveal(first.row, first.column);
+    return true;
+  }
+
+  /** The worksheet and the active cell, for a link to them. */
+  location() {
+    return this.selected ? [['sheet', this.workbook.sheets[this.sheet].name], ['cell', cellAddress(this.selected)]] : null;
   }
 
   sheetTabs() {

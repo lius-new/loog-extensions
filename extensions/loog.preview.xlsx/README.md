@@ -36,6 +36,19 @@ closed. Worksheets are parsed when selected. This requires a Loog build with
 file preview protocol 2. Encrypted workbooks and archives with more than 128 MiB
 of workbook XML are reported as unavailable.
 
+## Links
+
+A `loog://open?path=<file>&target=<place>` link opens the file in this preview at a place. The target is `key=value` pairs joined by `&`, each key and value percent-encoded:
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `sheet` | the name of a worksheet | `sheet=Sheet1` |
+| `cell` | a cell or a range | `cell=B7`, `cell=A1:C9` |
+
+Without `sheet` the worksheet on screen is meant. `row` and `column` as in the CSV preview are read too. What the workbook does not have is said in the status bar.
+
+Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
+
 ## Opening as text
 
-The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Spreadsheet** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Spreadsheet** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.3.306 or later.
