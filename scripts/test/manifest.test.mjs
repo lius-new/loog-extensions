@@ -42,6 +42,21 @@ test('file previews register a versioned renderer without startup activation', t
     assert.match(problems(dir, {publishing: false}).join('\n'), /preview label must be 1 to 32 characters/, JSON.stringify(bad));
   }
   delete preview.label;
+  // A preview that takes links to a place needs the second transport.
+  preview.deeplinks = true;
+  write(dir, 'manifest.json', manifest);
+  assert.deepEqual(problems(dir, {publishing: false}), []);
+  for (const bad of ['yes', 1]) {
+    preview.deeplinks = bad;
+    write(dir, 'manifest.json', manifest);
+    assert.match(problems(dir, {publishing: false}).join('\n'), /preview deeplinks must be a boolean/, JSON.stringify(bad));
+  }
+  preview.deeplinks = true;
+  preview.protocol = 1;
+  write(dir, 'manifest.json', manifest);
+  assert.match(problems(dir, {publishing: false}).join('\n'), /preview deeplinks must be a boolean and need/);
+  preview.protocol = 2;
+  delete preview.deeplinks;
   preview.unknown = true;
   write(dir, 'manifest.json', manifest);
   assert.match(problems(dir, {publishing: false}).join('\n'), /unknown field in file preview contribution/);

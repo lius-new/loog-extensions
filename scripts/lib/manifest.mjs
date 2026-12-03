@@ -206,8 +206,13 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
         // alongside v2 UI-capable packages. Remove v1 when support for those
         // packages ends; no removal version is scheduled.
         if (![1, 2].includes(preview?.protocol)) add('unsupported preview transport version');
-        if (Object.keys(preview ?? {}).some(key => !['protocol', 'extensions', 'program', 'args', 'label'].includes(key))) {
+        if (Object.keys(preview ?? {}).some(key => !['protocol', 'extensions', 'program', 'args', 'label', 'deeplinks'].includes(key))) {
           add('unknown field in file preview contribution');
+        }
+        // Whether the preview takes the place a loog:// link names and reports its own.
+        if (preview?.deeplinks !== undefined && (typeof preview.deeplinks !== 'boolean'
+            || (preview.deeplinks && preview.protocol !== 2))) {
+          add('preview deeplinks must be a boolean and need preview transport version 2');
         }
         // What the preview is called in Loog's "Open as ..." item, for example "Table".
         if (preview?.label !== undefined && (typeof preview.label !== 'string' || !preview.label.trim()
