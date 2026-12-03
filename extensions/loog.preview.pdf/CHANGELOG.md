@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added opening at a page a `loog://` link names (`page=N`), and copying a link to the page in view, from the tab menu, the **L** key or a button on the toolbar.
+- Changed the required Loog version to 0.3.306, which sends the place a link names to a preview and takes the place it reports.
+
 ## 0.1.0
 
 - Added read-only PDF preview in the editor: the pages scroll continuously as one column, with page navigation and zoom.

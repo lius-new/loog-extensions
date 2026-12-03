@@ -34,8 +34,20 @@ extension. Password-protected PDFs are reported as unavailable.
 The renderer starts when a PDF preview is displayed. Closing the preview tab
 ends its renderer.
 
-Requires a Loog build with file preview protocol 2.
+Requires Loog 0.3.306 or later.
+
+## Links
+
+A `loog://open?path=<file>&target=<place>` link opens the file in this preview at a place. The target is `key=value` pairs joined by `&`, each key and value percent-encoded:
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `page` | the page number from 1 | `page=5` |
+
+A page the file does not have is said in the status bar and the view stays where it was.
+
+Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
 
 ## Opening as text
 
-The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Document** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Document** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.3.306 or later.

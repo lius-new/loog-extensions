@@ -5,6 +5,7 @@ import {getDocument, PDFDataRangeTransport} from 'pdfjs-dist/legacy/build/pdf.mj
 import {colors, fill, text, type} from './chrome.mjs';
 import {Column, MARGIN, PAD, pageAt} from './column.mjs';
 import {Dock} from './dock.mjs';
+import {positive} from './link.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
 import {runPreview} from './worker.mjs';
 
@@ -91,6 +92,8 @@ class PdfView {
     this.bitmaps = new Map();
     this.bitmapPixels = 0;
     this.dock = new Dock();
+    this.notice = null; // a short message beside the file type, until the next tick
+    this.linkWanted = false; // the user asked to copy a link to this page
     // The pages and thumbnails, kept so that the dock can change without rendering them again.
     this.base = null;
     this.baseKey = '';
@@ -170,7 +173,48 @@ class PdfView {
     return {
       page: this.page, pages: this.document.numPages, zoom: this.zoom, sidebar: this.sidebar, fit: this.fit,
       fitDisabled: this.fitWidthZoom === 100, // the page already fills the width
+      links: this.host?.links === true,
     };
+  }
+
+  // ---- links ----
+
+  /** A link names a page: `page=N`, counted from 1. What it cannot find is said, and the view stays. */
+  goto(target) {
+    const page = positive(target.get('page'));
+    if (page === null) {
+      this.notice = 'The link does not name a page of this PDF.';
+      return true;
+    }
+    if (page > this.document.numPages) {
+      this.notice = `This PDF has ${this.document.numPages} pages, and the link names page ${page}.`;
+      return true;
+    }
+    this.scrollToPage(page);
+    return true;
+  }
+
+  /** Where the view is, for a link to it. */
+  location() {
+    return [['page', this.page]];
+  }
+
+  /** Whether the user asked for a link since the last reply. */
+  takeCopyLink() {
+    const wanted = this.linkWanted;
+    this.linkWanted = false;
+    return wanted;
+  }
+
+  /** Milliseconds until the message goes, for the host's timer. */
+  wake() {
+    return this.notice ? 3000 : undefined;
+  }
+
+  tick() {
+    if (!this.notice) return false;
+    this.notice = null;
+    return true;
   }
 
   // ---- actions ----
@@ -219,6 +263,11 @@ class PdfView {
     return changed;
   }
 
+  askForLink() {
+    this.linkWanted = true;
+    return true;
+  }
+
   /** A pressed dock button. */
   act(id) {
     switch (id) {
@@ -230,6 +279,7 @@ class PdfView {
       case 'zoom': return this.setZoom(100);
       case 'fit': return this.toggleFit();
       case 'rotate': return this.rotate();
+      case 'copy-link': return this.askForLink();
       default: return false;
     }
   }
@@ -299,7 +349,9 @@ class PdfView {
 
   // Zoom, pages and the other controls live in the dock; the status bar names the file type only.
   status() {
-    return {gap: 0, items: [{id: 'file-type', kind: 'text', text: 'PDF', width: 26}]};
+    const items = [{id: 'file-type', kind: 'text', text: 'PDF', width: 26}];
+    if (this.notice) items.push({id: 'notice', kind: 'text', text: this.notice});
+    return {gap: this.notice ? 6 : 0, items};
   }
 
   /** Ctrl+wheel: one notch is 36 px; smooth scrolling adds up to a notch. Scrolling up zooms in. */
@@ -377,6 +429,7 @@ class PdfView {
     if (['f', 'F'].includes(event.key)) return this.toggleFit();
     if (['s', 'S'].includes(event.key)) return this.toggleSidebar();
     if (['r', 'R'].includes(event.key)) return this.rotate();
+    if (['l', 'L'].includes(event.key) && this.host?.links) return this.askForLink();
     return false;
   }
 

@@ -52,6 +52,13 @@ const icons = {
     c.moveTo(5, 5); c.lineTo(2, 8); c.lineTo(5, 11);
     c.moveTo(11, 5); c.lineTo(14, 8); c.lineTo(11, 11);
   },
+  // Two links of a chain: the link to this place.
+  link(c) {
+    c.translate(8, 8);
+    c.rotate(-Math.PI / 4);
+    roundPath(c, -6.5, -2.5, 8, 5, 2.5);
+    roundPath(c, -1.5, -2.5, 8, 5, 2.5);
+  },
   rotate(c) {
     c.moveTo(13, 8); c.arc(8, 8, 5, 0, Math.PI * 2 - 0.857, false);
     c.moveTo(13, 2.5); c.lineTo(13, 5.2); c.lineTo(10.3, 5.2);
@@ -98,7 +105,11 @@ export class Dock {
         button('fit', state.fit === 'page' ? 'fitwidth' : 'fitpage',
           (state.fit === 'page' ? 'Fit width' : 'Fit page') + ' · F', {disabled: state.fitDisabled}),
       ],
-      [button('rotate', 'rotate', 'Rotate · R')],
+      [
+        button('rotate', 'rotate', 'Rotate · R'),
+        // Only where Loog can take the link.
+        ...(state.links ? [button('copy-link', 'link', 'Copy link to this page · L')] : []),
+      ],
     ];
   }
 

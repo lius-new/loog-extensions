@@ -15,7 +15,7 @@ const extension = path.join(temporary, manifest.id);
 
 // `padding` puts that many bytes of comment before the first object, so a page lies far beyond
 // the start of the file, where a reader that took only its beginning would not find it.
-function samplePdf(padding = 0) {
+function samplePdf(padding = 0, height = 36) {
   const stream = color => {
     const drawing = `${color} rg 0 0 72 36 re f\n`;
     return `<< /Length ${drawing.length} >>\nstream\n${drawing}endstream`;
@@ -23,8 +23,8 @@ function samplePdf(padding = 0) {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 36] /Resources << >> /Contents 5 0 R >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 36] /Resources << >> /Contents 6 0 R >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 ${height}] /Resources << >> /Contents 5 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 ${height}] /Resources << >> /Contents 6 0 R >>`,
     stream('1 0 0'),
     stream('0 0 1'),
   ];
@@ -240,4 +240,61 @@ test('the thumbnail rail has an overlay scrollbar that is lighter while held and
   assert.ok(level(dragged, 86, 170) > surface + 20);
   assert.equal(level(dragged, 86, 170), level(held, 86, 78), 'still the held look');
   assert.equal(level(released, 86, 170), level(first, 86, 78), 'and the idle look again once released');
+});
+
+// ---- links to a place ----
+
+const keyEvent = key => ({kind: 'key', key, ctrl: false, shift: false, alt: false, meta: false});
+// Tall pages: with pages that both fit in the view nothing scrolls and the first page is always the one at the top.
+const linked = (events, open = {}, input = samplePdf(0, 144)) => runWorker(extension, {
+  bytes: input, open: {ticks: true, deeplinks: true, viewport: tall, ...open}, events, timeout: 20_000,
+  maxBuffer: 32 * 1024 * 1024,
+});
+
+test('a link names a page: the view opens there and reports it as its place', () => {
+  const result = linked([], {target: 'page=2'});
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first] = frames(result.stdout);
+  assert.equal(first.location, 'page=2');
+});
+
+test('a link to a file that is already shown moves it, and a place reported once is not repeated', () => {
+  const result = linked([{kind: 'navigate', target: 'page=2'}, keyEvent('x'), {kind: 'navigate', target: 'page=1'}]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, toSecond, unchanged, toFirst] = frames(result.stdout);
+  assert.equal(first.location, 'page=1');
+  assert.equal(toSecond.location, 'page=2');
+  assert.equal(unchanged.location, undefined);
+  assert.equal(toFirst.location, 'page=1');
+});
+
+test('a page the file does not have is said and the view stays where it was', () => {
+  const result = linked([{kind: 'navigate', target: 'page=9'}, {kind: 'navigate', target: 'row=3'}]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, tooFar, unknown] = frames(result.stdout);
+  assert.equal(first.location, 'page=1');
+  const notice = frame => frame.status?.items.find(item => item.id === 'notice')?.text;
+  assert.match(notice(tooFar), /2 pages.*page 9/);
+  assert.equal(tooFar.location, undefined);
+  assert.match(notice(unknown), /does not name a page/);
+});
+
+test('a host that did not announce links is never sent a place and ignores the target', () => {
+  const result = linked([{kind: 'navigate', target: 'page=2'}, keyEvent('l')], {deeplinks: undefined, target: 'page=2'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  for (const frame of frames(result.stdout)) {
+    assert.equal(frame.location, undefined);
+    assert.equal(frame.copy_link, undefined);
+  }
+});
+
+test('the L key and the dock button ask Loog to copy a link, only when Loog can take it', () => {
+  const result = linked([keyEvent('l')]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, copied] = frames(result.stdout);
+  assert.equal(first.copy_link, undefined);
+  assert.equal(copied.copy_link, true);
+  const without = linked([keyEvent('l')], {deeplinks: undefined});
+  assert.ok(frames(without.stdout).every(frame => frame.copy_link === undefined));
 });
