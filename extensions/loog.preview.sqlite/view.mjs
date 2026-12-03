@@ -283,6 +283,82 @@ export class SqliteView {
     return true;
   }
 
+  // ---- links ----
+
+  /**
+   * A link names a table and, in it, a row and a column: `table=orders&row=12&column=status`. The row is
+   * the rowid, which does not change when the rows are sorted or filtered, so a table without rowids
+   * (and a view) can be linked to only by its name and a column. A table or view the database does not
+   * have, or a row or column the table does not have, is said, and the view shows what it could find.
+   */
+  goto(target) {
+    const name = target.get('table');
+    if (name === undefined) {
+      this.say('链接没有指向这个数据库中的表');
+      return true;
+    }
+    if (!this.objects.some(object => object.name === name)) {
+      this.say('数据库中没有名为“' + name + '”的表');
+      return true;
+    }
+    let rowid = null;
+    if (target.has('row')) {
+      const text = target.get('row');
+      rowid = /^-?\d{1,19}$/.test(text) ? BigInt(text) : null;
+      if (rowid === null || rowid < -(2n ** 63n) || rowid >= 2n ** 63n) {
+        this.say('链接中的行号无法识别');
+        return true;
+      }
+    }
+    this.open(name, {filter: '', sort: null});
+    const columns = this.grid.table.columns;
+    let column = -1;
+    if (target.has('column')) {
+      column = columns.findIndex(item => item.name === target.get('column'));
+      if (column < 0) this.say('表 ' + name + ' 没有列“' + target.get('column') + '”');
+    }
+    if (rowid === null) {
+      if (column >= 0) {
+        this.grid.selectColumns(column, column);
+        this.grid.reveal(0, column);
+      }
+      return true;
+    }
+    if (!this.database.describe(name).rowid) {
+      this.say('这个表没有行号，链接只能指向表或列');
+    } else if (!this.database.hasRow(name, rowid)) {
+      this.say('表 ' + name + ' 中没有行号为 ' + rowid + ' 的行');
+    } else {
+      const row = this.database.position(name, {rowid}) + 1;
+      this.grid.selectRow(row, true);
+      if (column >= 0) this.grid.selectCells(row, column);
+      this.openRecord(row);
+    }
+    return true;
+  }
+
+  /** The table, and the row and column the selection is on, for a link to them. */
+  location() {
+    const {t, sub} = this.page;
+    if (t === null) return null;
+    const pairs = [['table', t]];
+    if (sub !== 'data') return pairs;
+    const sel = this.grid.sel;
+    const row = this.grid.selectedRow();
+    if (row !== null) {
+      const key = [t, this.grid.applied, JSON.stringify(this.grid.sort), row].join('|');
+      if (this.placeKey !== key) {
+        this.placeKey = key;
+        this.placeRow = this.grid.table.rowidOf(row);
+      }
+      if (this.placeRow !== null) pairs.push(['row', String(this.placeRow)]);
+    }
+    const single = sel && sel.anchor.column === sel.cursor.column && (sel.kind === 'columns' || (sel.kind === 'cells' && sel.anchor.row === sel.cursor.row));
+    const name = single ? this.grid.table.columns[sel.cursor.column]?.name : undefined;
+    if (name !== undefined) pairs.push(['column', name]);
+    return pairs;
+  }
+
   /** What the panel asked the view to do. */
   act(result) {
     const {action} = result;

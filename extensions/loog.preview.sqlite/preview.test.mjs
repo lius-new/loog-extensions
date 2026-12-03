@@ -675,3 +675,70 @@ test('every page paints, with and without the panel', () => {
   note();
   assert.ok(sizes.every(size => size === 900 * 500 * 4));
 });
+
+// ---- links to a place ----
+
+const linked = (events, open) => runWorker(extension, {
+  file: shop.file, open: {viewport, ticks: true, copy: true, paste: true, deeplinks: true, ...open}, events,
+  flags: ['--no-warnings'], timeout: 30_000, maxBuffer: 32 * 1024 * 1024,
+});
+
+test('a link names a table, a row by its rowid and a column: the table opens there and says so', () => {
+  const result = linked([{kind: 'navigate', target: 'table=orders&row=250'}], {target: 'table=customers&row=7&column=city'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, moved] = frames(result.stdout);
+  assert.equal(first.location, 'table=customers&row=7&column=city');
+  assert.match(details(frames(result.stdout).slice(0, 1)), /^customers/);
+  assert.equal(moved.location, 'table=orders&row=250');
+});
+
+test('the place names the rowid, not the position: sorted, the first row shown is another record', () => {
+  const view = make();
+  view.goto(new Map([['table', 'customers'], ['row', '7']]));
+  assert.deepEqual(view.location(), [['table', 'customers'], ['row', '7']]);
+  // By name, ascending then descending: "Customer 1" is first, then "Customer 9".
+  view.grid.sortPointer(1);
+  view.grid.selectRow(1);
+  assert.deepEqual(view.location(), [['table', 'customers'], ['row', '1']]);
+  view.grid.sortPointer(1);
+  view.grid.selectRow(1);
+  assert.deepEqual(view.location(), [['table', 'customers'], ['row', '9']]);
+  // A link shows the table as it is, in its own order, with the row selected.
+  view.goto(new Map([['table', 'customers'], ['row', '30']]));
+  assert.deepEqual(view.location(), [['table', 'customers'], ['row', '30']]);
+  assert.equal(view.grid.sort, null);
+});
+
+test('a place the database does not have is said, and the table that can be shown is shown', () => {
+  const view = make();
+  const said = target => {
+    view.notice = null;
+    view.goto(new Map(Object.entries(target)));
+    return view.notice;
+  };
+  assert.match(said({}), /没有指向/);
+  assert.match(said({table: 'nowhere'}), /没有名为“nowhere”/);
+  assert.match(said({table: 'customers', row: 'x'}), /无法识别/);
+  assert.match(said({table: 'customers', row: '99999999999999999999'}), /无法识别/);
+  assert.match(said({table: 'customers', row: '9999'}), /没有行号为 9999/);
+  assert.match(said({table: 'customers', row: '3', column: 'missing'}), /没有列“missing”/);
+  assert.equal(view.page.t, 'customers');
+  assert.match(said({table: 'keyed', row: '1'}), /没有行号/);
+  assert.match(said({table: 'paid', row: '1'}), /没有行号/);
+});
+
+test('a column alone selects the column, and a table that cannot name a row is linked by its name', () => {
+  const view = make();
+  view.goto(new Map([['table', 'customers'], ['column', 'city']]));
+  assert.deepEqual(view.location(), [['table', 'customers'], ['column', 'city']]);
+  view.goto(new Map([['table', 'keyed']]));
+  assert.deepEqual(view.location(), [['table', 'keyed']]);
+  view.open(null);
+  assert.equal(view.location(), null);
+});
+
+test('a host that did not announce links is never sent a place', () => {
+  const result = linked([], {deeplinks: undefined, target: 'table=customers'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  for (const frame of frames(result.stdout)) assert.equal(frame.location, undefined);
+});

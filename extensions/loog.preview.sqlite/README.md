@@ -90,8 +90,22 @@ unavailable. SQLite cannot be interrupted while it works, so there is no progres
 it counts a very large table, sorts it by a column with no index or looks something up in it, the preview
 waits for it and cannot be used. That is why the counts of large tables are not made until you open them.
 
+## Links
+
+A `loog://open?path=<file>&target=<place>` link opens the file in this preview at a place. The target is `key=value` pairs joined by `&`, each key and value percent-encoded:
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `table` | a table or view of the database | `table=orders` |
+| `row` | the rowid of a row; a table without rowids and a view are linked by name and column only | `table=orders&row=250` |
+| `column` | the name of a column | `table=orders&row=250&column=status` |
+
+The row is the rowid, which stays the same when the rows are sorted or filtered. A link shows the table in its own order, without a filter, with the row selected and the record panel open. What the database does not have is said in the status bar.
+
+Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
+
 ## Opening as text
 
 The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, and
 then **Open as Database** to come back. The option is there while this extension is installed and enabled.
-Needs Loog 0.2.305 or later.
+Needs Loog 0.3.306 or later.

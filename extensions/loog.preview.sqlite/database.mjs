@@ -280,6 +280,11 @@ export class Database {
     return Number(this.db.prepare(`SELECT count(*) AS n FROM ${quote(name)} WHERE (${columns}) < (${marks})`).get(...values).n);
   }
 
+  /** Whether a table has a row with this rowid. */
+  hasRow(name, rowid) {
+    return Boolean(this.db.prepare(`SELECT 1 FROM ${quote(name)} WHERE rowid = ? LIMIT 1`).get(rowid));
+  }
+
   /** A row's own name, from a column called name, title or the like; else its key, as #3. */
   title(name, record) {
     const {columns, key} = this.describe(name);
@@ -437,6 +442,13 @@ export class SqliteTable {
   cellText(row, column) {
     if (row < 1 || row >= this.rowCount || column < 0 || column >= this.columnCount) return '';
     return this.fetch(row - 1, 1, expandedLimit).values[0]?.[column] ?? '';
+  }
+
+  /** The rowid of a row of the grid, or null where the table has no rowids or the row is not there. */
+  rowidOf(row) {
+    if (row < 1 || row >= this.rowCount || !this.database.describe(this.name).rowid) return null;
+    const found = this.run(`SELECT rowid AS rid FROM ${quote(this.name)} ${this.where} ${this.order} LIMIT 1 OFFSET ${row - 1}`)[0];
+    return found ? found.rid : null;
   }
 
   /** A row of the grid as the record panel shows it: every column in full, as far as the panel keeps it. */

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added opening at a table, row and column a `loog://` link names (`table=…&row=…&column=…`), and copying a link to the selected row or column from the tab menu.
+- Changed the required Loog version to 0.3.306, which sends the place a link names to a preview and takes the place it reports.
+
 ## 0.1.0
 
 - Added read-only previews of SQLite files (`.sqlite`, `.sqlite3`, `.db`, `.db3`): a navigator with the
