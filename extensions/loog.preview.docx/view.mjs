@@ -8,6 +8,7 @@ import {FindField} from './find.mjs';
 import {drawIcon} from './icons.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
 import {layoutDocument} from './layout.mjs';
+import {positive} from './link.mjs';
 
 const railPadding = 10;
 const thumbHeight = 118;
@@ -125,6 +126,8 @@ export class DocxView {
     this.bitmapPixels = 0;
     this.images = new Map();
     this.dock = new Dock();
+    this.notice = null; // a short message beside the file type, until the next tick
+    this.linkWanted = false; // the user asked to copy a link to this place
     this.matches = [];
     this.more = false;
     this.current = -1;
@@ -232,7 +235,66 @@ export class DocxView {
     return {
       page: this.page, pages: this.pages.length, zoom: this.zoom, sidebar: this.sidebar, fit: this.fit,
       fitDisabled: this.fitWidthZoom === 100, mode: this.mode, hasOutline: this.hasOutline,
+      links: this.host?.links === true,
     };
+  }
+
+  // ---- links ----
+
+  /**
+   * A link names a heading, `heading=Introduction` (with `n=2` for the second one of that name), or
+   * a page, `page=3`. A heading wins when the document has it. What the document does not have is
+   * said, and the view stays where it was.
+   */
+  goto(target) {
+    if (target.has('heading')) {
+      const wanted = target.get('heading');
+      const occurrence = target.has('n') ? positive(target.get('n')) : 1;
+      if (occurrence === null) {
+        this.notice = 'The link does not name a heading of this document.';
+        return true;
+      }
+      const all = this.headings.map((heading, index) => ({heading, index}));
+      // The text as it is shown, which starts with its number; a link may leave the number out.
+      const exact = all.filter(({heading}) => heading.text === wanted);
+      const found = (exact.length ? exact : all.filter(({heading}) => heading.text.endsWith(' ' + wanted)))[occurrence - 1];
+      if (found) return this.scrollToHeading(found.index);
+      if (!target.has('page')) {
+        this.notice = 'This document has no heading "' + wanted.slice(0, 60) + '".';
+        return true;
+      }
+    }
+    const page = positive(target.get('page'));
+    if (page === null) {
+      this.notice = 'The link does not name a place in this document.';
+      return true;
+    }
+    if (page > this.pages.length) {
+      this.notice = 'This document has ' + this.pages.length + ' pages, and the link names page ' + page + '.';
+      return true;
+    }
+    this.scrollToPage(page);
+    return true;
+  }
+
+  /** The heading the reading position is in, when the outline is shown; else the page. */
+  location() {
+    const index = this.mode === 'outline' ? this.currentHeading : -1;
+    const heading = index >= 0 ? this.headings[index] : null;
+    if (heading && heading.text.length <= 200) {
+      const same = this.headings.filter(other => other.text === heading.text);
+      const pairs = [['heading', heading.text]];
+      if (same.length > 1) pairs.push(['n', same.indexOf(heading) + 1]);
+      return pairs;
+    }
+    return [['page', this.page]];
+  }
+
+  /** Whether the user asked for a link since the last reply. */
+  takeCopyLink() {
+    const wanted = this.linkWanted;
+    this.linkWanted = false;
+    return wanted;
   }
 
   // ---- actions ----
@@ -327,6 +389,7 @@ export class DocxView {
       case 'zoom': return this.setZoom(100);
       case 'fit': return this.toggleFit();
       case 'find': this.field.show(); return true;
+      case 'copy-link': this.linkWanted = true; return true;
       default: return false;
     }
   }
@@ -338,12 +401,15 @@ export class DocxView {
 
   wake() {
     const dock = this.dock.wake();
-    return this.scrolling ? Math.min(dock ?? 40, 40) : dock;
+    const wanted = this.scrolling ? Math.min(dock ?? 40, 40) : dock;
+    return this.notice ? Math.min(wanted ?? 3000, 3000) : wanted;
   }
 
   tick() {
     const scrolled = this.autoScroll();
-    return this.dock.expire(Date.now()) || scrolled;
+    const cleared = this.notice !== null;
+    this.notice = null;
+    return this.dock.expire(Date.now()) || scrolled || cleared;
   }
 
   takeCopy() {
@@ -369,7 +435,9 @@ export class DocxView {
 
   // Zoom, pages and the other controls live in the dock; the status bar names the file type only.
   status() {
-    return {gap: 0, items: [{id: 'file-type', kind: 'text', text: 'Word document', width: 96}]};
+    const items = [{id: 'file-type', kind: 'text', text: 'Word document', width: 96}];
+    if (this.notice) items.push({id: 'notice', kind: 'text', text: this.notice});
+    return {gap: this.notice ? 6 : 0, items};
   }
 
   zoomByWheel(y) {
@@ -1039,6 +1107,10 @@ export class DocxView {
     if (['f', 'F'].includes(event.key)) return this.toggleFit();
     if (['s', 'S'].includes(event.key)) return this.toggleSidebar();
     if (['o', 'O'].includes(event.key)) return this.switchView();
+    if (['l', 'L'].includes(event.key) && this.host?.links) {
+      this.linkWanted = true;
+      return true;
+    }
     return false;
   }
 

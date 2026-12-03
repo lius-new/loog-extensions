@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added opening at a heading or a page a `loog://` link names (`heading=…`, `n=…`, `page=N`), and copying a link to the place in view, from the tab menu, the **L** key or a button on the toolbar.
+- Changed the required Loog version to 0.3.306, which sends the place a link names to a preview and takes the place it reports.
+
 ## 0.1.0
 
 - Added read-only `.docx` previews: the pages of a document in one scrolling column, with the document's own page sizes, fonts, paragraphs, lists, tables, pictures, headers and footers.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.docx",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Word Preview",
   "publisher": "Loog",
   "description": "Read Word documents as pages in the editor, with an outline and Find.",
@@ -12,12 +12,12 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": {"loog": ">=0.2.305"},
+  "engines": {"loog": ">=0.3.306"},
   "requires": ["loog.runtime.node@^0.1.2"],
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 2, "extensions": ["docx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"], "label": "Document"}
+      {"protocol": 2, "deeplinks": true, "extensions": ["docx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"], "label": "Document"}
     ]
   }
 }

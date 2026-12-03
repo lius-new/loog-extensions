@@ -102,6 +102,19 @@ files, legacy `.doc` files and archives with more than 128 MiB of document XML
 are reported as unavailable. A document is read in full when it opens, and very
 long ones are laid out up to 3,000 pages.
 
+## Links
+
+A `loog://open?path=<file>&target=<place>` link opens the file in this preview at a place. The target is `key=value` pairs joined by `&`, each key and value percent-encoded:
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `heading` | the heading as the outline shows it; `n` picks the nth heading of that name | `heading=Scope`, `heading=Notes&n=2` |
+| `page` | the page number from 1 | `page=3` |
+
+A heading wins over a page when both are given and the document has the heading. What the document does not have is said in the status bar and the view stays where it was.
+
+Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
+
 ## Opening as text
 
-The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Document** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.2.305 or later.
+The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, which shows the file as text, and then **Open as Document** to come back. The option is there while this extension is installed and enabled; when it is disabled or removed, the file opens as text. Needs Loog 0.3.306 or later.

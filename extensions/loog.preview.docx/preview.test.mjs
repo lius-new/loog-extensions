@@ -599,3 +599,87 @@ test('exits with a message for a file that is not a document', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr.toString(), /unencrypted \.docx/);
 });
+
+// ---- links to a place ----
+
+const said = (view, target) => {
+  view.notice = null;
+  view.goto(new Map(Object.entries(target)));
+  return view.notice;
+};
+
+test('a link names a heading or a page, and the place the view reports names it again', async () => {
+  const view = new DocxView(await openBuffer(longDocument()), size);
+  assert.equal(said(view, {heading: 'Section 3'}), null);
+  assert.ok(view.scrollY > 0);
+  assert.deepEqual(view.location(), [['heading', 'Section 3']]);
+  const section = view.scrollY;
+  assert.equal(said(view, {page: '1'}), null);
+  assert.equal(view.scrollY, 0);
+  assert.equal(said(view, {heading: 'Section 3'}), null);
+  assert.equal(view.scrollY, section, 'the same link goes to the same place');
+  // In the page view the place is a page.
+  assert.equal(view.handle(key('o')), true);
+  assert.deepEqual(view.location(), [['page', view.page]]);
+  assert.equal(said(view, {page: '2'}), null);
+  assert.ok(view.scrollY > 0);
+});
+
+test('headings that share a name are told apart by their number, and a heading wins over a page', async () => {
+  const filler = 'The Supplier shall provide the Services with reasonable skill and care. '.repeat(14);
+  const body = [1, 2, 3].map(index => p('Notes', {style: 'Heading1'}) + p(filler + index) + p(filler) + p(filler)).join('');
+  const view = new DocxView(await openBuffer(docx(body)), size);
+  assert.equal(said(view, {heading: 'Notes', n: '2'}), null);
+  assert.deepEqual(view.location(), [['heading', 'Notes'], ['n', 2]]);
+  const second = view.scrollY;
+  assert.equal(said(view, {heading: 'Notes', n: '3', page: '1'}), null);
+  assert.ok(view.scrollY > second, 'the heading, not the page');
+  assert.equal(said(view, {heading: 'Missing', page: '1'}), null);
+  assert.equal(view.scrollY, 0, 'a heading the document lacks falls back to the page');
+});
+
+test('what the document does not have is said, and the view stays where it was', async () => {
+  const view = new DocxView(await openBuffer(longDocument()), size);
+  assert.match(said(view, {heading: 'Nowhere'}), /no heading "Nowhere"/);
+  assert.match(said(view, {heading: 'Section 1', n: '9'}), /no heading/);
+  assert.match(said(view, {heading: 'Section 1', n: '0'}), /does not name a heading/);
+  assert.match(said(view, {page: '999'}), /has \d+ pages.*page 999/);
+  assert.match(said(view, {page: 'x'}), /does not name a place/);
+  assert.match(said(view, {row: '3'}), /does not name a place/);
+  assert.equal(view.scrollY, 0);
+  assert.equal(view.tick(), true, 'the message goes on the next tick');
+  assert.deepEqual(view.status().items.map(item => item.id), ['file-type']);
+  view.notice = 'x';
+  assert.deepEqual(view.status().items.map(item => item.id), ['file-type', 'notice']);
+  assert.equal(view.wake() <= 3000, true);
+  assert.equal(view.tick(), true);
+  assert.equal(view.notice, null);
+});
+
+test('the L key and the dock button ask for a link only where Loog can take it', async () => {
+  const view = new DocxView(await openBuffer(longDocument()), size);
+  assert.equal(view.handle(key('l')), false);
+  assert.equal(view.takeCopyLink(), false);
+  assert.equal(new Dock().layout(size, view.dockState()).items.some(item => item.id === 'copy-link'), false);
+  view.host = {links: true};
+  assert.equal(new Dock().layout(size, view.dockState()).items.some(item => item.id === 'copy-link'), true);
+  assert.equal(view.handle(key('l')), true);
+  assert.equal(view.takeCopyLink(), true);
+  assert.equal(view.takeCopyLink(), false);
+  assert.equal(view.act('copy-link'), true);
+  assert.equal(view.takeCopyLink(), true);
+});
+
+test('the worker opens at the place a link names and reports its place, only to a host that announced links', async () => {
+  const run = (events, open) => runWorker(extension, {
+    bytes: longDocument(), open: {viewport: size, deeplinks: true, ...open}, events, timeout: 30_000, maxBuffer: 32 * 1024 * 1024,
+  });
+  const result = run([{kind: 'navigate', target: 'page=1'}], {target: 'heading=Section%203'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, back] = frames(result.stdout);
+  assert.equal(first.location, 'heading=Section%203');
+  assert.equal(back.location, 'heading=Section%201');
+  const plain = run([{kind: 'navigate', target: 'page=2'}], {deeplinks: undefined, target: 'heading=Section%203'});
+  assert.equal(plain.status, 0, plain.stderr.toString());
+  for (const frame of frames(plain.stdout)) assert.equal(frame.location, undefined);
+});
