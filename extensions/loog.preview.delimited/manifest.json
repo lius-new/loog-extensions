@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.delimited",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "CSV and TSV Preview",
   "publisher": "Loog",
   "description": "Read comma-separated and tab-separated files as tables in the editor.",

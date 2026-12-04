@@ -6,6 +6,7 @@ const quote = '"'.charCodeAt(0);
 const lineFeed = '\n'.charCodeAt(0);
 const carriageReturn = '\r'.charCodeAt(0);
 const sortLimit = 250_000;
+const blockScanLimit = 1 << 20; // code units of a block Find reads whole to rule it out
 const cellLimit = 1024; // characters of a cell the table draws
 const expandedLimit = 20_000; // characters of a cell the expanded view wraps
 const encodingError = 'Save the table as UTF-8 or UTF-16 with a byte-order mark to preview it.';
@@ -81,6 +82,18 @@ class FileText {
       offset = chunk.end;
     }
     return this.length;
+  }
+
+  /** The code units from `first` to `last` as they lie in the file: bytes as Latin-1 for UTF-8. */
+  raw(first, last) {
+    let text = '';
+    while (first < last) {
+      const chunk = this.chunkAt(first);
+      const end = Math.min(last, chunk.end);
+      text += chunk.text.slice(first - chunk.start, end - chunk.start);
+      first = end;
+    }
+    return text;
   }
 
   *strings(first, last) {
@@ -309,10 +322,35 @@ export class DelimitedTable {
     return true;
   }
 
+  /**
+   * Whether a block of rows can hold a cell that matches `query`, judged from the text as it
+   * lies in the file. Only an ASCII query without a quote is judged: its match is then one run
+   * of the raw text, since a quoted cell shows its text unchanged apart from doubled quotes.
+   * The two characters that lowercase to ASCII, U+212A (k) and U+0130 (i), are not ASCII in
+   * the raw text, so a block with any non-ASCII text is kept for a query that has k or i.
+   */
+  blockMayMatch(block, query) {
+    const first = this.checkpoints[block];
+    const last = this.checkpoints[block + 1] ?? this.text.length;
+    if (last - first > blockScanLimit) return true;
+    const raw = this.text.raw(first, last);
+    if (raw.toLowerCase().includes(query)) return true;
+    return /[ki]/.test(query) && /[^\x00-\x7f]/.test(raw);
+  }
+
   *find(query, limit = Infinity) {
     let offset = this.text.start;
     let matches = 0;
+    const byBlock = !this.order && /^[\x00-\x7f]+$/.test(query) && !query.includes('"');
     for (let row = 0; row < this.rowCount && matches < limit; row++) {
+      if (byBlock && row % checkpointInterval === 0) {
+        const block = row / checkpointInterval;
+        if (!this.blockMayMatch(block, query)) {
+          row += checkpointInterval - 1;
+          offset = this.checkpoints[block + 1] ?? this.text.length;
+          continue;
+        }
+      }
       const sourceRow = this.sourceRow(row);
       const start = this.order?.[row - 1]?.offset ?? offset;
       const columns = [];

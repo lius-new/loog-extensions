@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Changed Find to skip blocks of rows that cannot hold the text, judging from the file as it lies. A search that finds nothing through 5 million rows takes about half a second instead of about eleven.
+
 ## 0.2.0
 
 - Added opening at a cell a `loog://` link names (`row=N&column=M`), and copying a link to the selected cell from the tab menu.

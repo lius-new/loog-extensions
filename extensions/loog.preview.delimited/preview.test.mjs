@@ -89,6 +89,27 @@ test('decodes UTF-16 cells with a split surrogate pair and recognizes a split CR
   }
 });
 
+test('Find skips blocks of rows that cannot match and still finds what a cell-by-cell scan finds', () => {
+  const lines = ['id,text'];
+  for (let row = 1; row < 700; row++) {
+    const text = row === 150 ? '"say ""KEY"" here"' : row === 300 ? 'KKy' : row === 301 ? 'ABİX' : row === 515 ? '"a,tail\nline"' : `word${row}`;
+    lines.push(`${row},${text}`);
+  }
+  const input = lines.join('\r\n') + '\r\n';
+  for (const bytes of [Buffer.from(input), Buffer.from('﻿' + input, 'utf16le'), Buffer.from('﻿' + input, 'utf16le').swap16()]) {
+    const table = new DelimitedTable(memorySource(bytes), 'csv');
+    const cells = table.rows(0, table.rowCount, 0, table.columnCount, Infinity);
+    for (const query of ['key', 'ik', 'k', 'ky', 'x', 'tail\nline', 'a,tail', '7', 'word69', 'no such text', 'say "key"', 'ab']) {
+      const expected = [];
+      cells.forEach((row, r) => row.forEach((value, c) => {
+        if (value.toLowerCase().includes(query)) expected.push({row: r, column: c});
+      }));
+      assert.deepEqual([...table.find(query)], expected, query);
+      assert.deepEqual([...table.find(query, 3)], expected.slice(0, 3), `${query} limited`);
+    }
+  }
+});
+
 const viewport = {width: 420, height: 208};
 function launch(format, input, events = [], size = viewport, announce = {}) {
   const result = runWorker(extension, {
