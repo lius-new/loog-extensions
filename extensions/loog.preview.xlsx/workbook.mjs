@@ -1,118 +1,195 @@
-import {parse_zip, utils as xlsx} from 'xlsx';
+import {parse_zip} from 'xlsx';
 import yauzl from 'yauzl';
+import {SharedStrings, Worksheet} from './sheet.mjs';
+import {defaultMemoryLimit} from './spool.mjs';
 import {openZip} from './zip.mjs';
 
-const maxXmlBytes = 128 * 1024 * 1024;
-const maxParts = 4096;
 const contentTypesPath = '[content_types].xml';
 const xlsxContentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml';
+/** Parts that describe a worksheet's contents, which are not read when only the workbook is. */
+const ignoredParts = /^(?:[^/]+\/)*(?:drawings|charts|chartsheets|tables|pivottables|pivotcache|diagrams|ctrlprops|embeddings|media|printersettings|worksheets)\//;
+/** A part larger than this is not read with the rest. */
+const maxSmallPart = 16 * 1024 * 1024;
+/** Worksheets kept as a copy on disk; the least recently shown ones are given up and read again if asked for. */
+const keptOnDisk = 2;
+/** Worksheets kept in memory, as bytes of XML. */
+const keptInMemory = 256 * 1024 * 1024;
 
-async function readParts(source) {
-  const head = source.read(0, 4);
-  if (head.length < 4 || head.readUInt32LE(0) !== 0x04034b50) {
-    throw new Error('Open an unencrypted .xlsx workbook to preview it.');
+/** A part that is small by nature: read whole. A worksheet or the shared strings never go through here. */
+async function readPart(archive, entry) {
+  const stream = await archive.openReadStreamPromise(entry);
+  const content = Buffer.allocUnsafe(entry.uncompressedSize);
+  let offset = 0;
+  for await (const chunk of stream) {
+    if (offset + chunk.length > content.length) throw new Error('Invalid workbook part size.');
+    offset += chunk.copy(content, offset);
   }
-  const archive = await openZip(yauzl, source);
-  try {
-    if (archive.entryCount > maxParts) throw new Error('The workbook contains too many parts to preview.');
-    const files = Object.create(null);
-    let totalSize = 0;
-    for await (const entry of archive.eachEntry()) {
-      const name = entry.fileName.toLowerCase();
-      if (!name.endsWith('.xml') && !name.endsWith('.rels')) continue;
-      if (Object.hasOwn(files, name)) throw new Error('The workbook contains duplicate parts.');
-      totalSize += entry.uncompressedSize;
-      if (totalSize > maxXmlBytes) throw new Error('The workbook exceeds the 128 MiB limit for expanded XML.');
-      const stream = await archive.openReadStreamPromise(entry);
-      const content = Buffer.allocUnsafe(entry.uncompressedSize);
-      let offset = 0;
-      for await (const chunk of stream) {
-        if (offset + chunk.length > content.length) throw new Error('Invalid workbook part size.');
-        offset += chunk.copy(content, offset);
-      }
-      if (offset !== content.length) throw new Error('Incomplete workbook part.');
-      files[name] = {name, content, type: 2};
-    }
-    if (!files[contentTypesPath]?.content.includes(xlsxContentType)) throw new Error('This file is not an .xlsx workbook.');
-    return {files};
-  } finally {
-    archive.close();
-  }
+  if (offset !== content.length) throw new Error('Incomplete workbook part.');
+  return {name: entry.fileName.toLowerCase(), content, type: 2};
 }
 
-function cellText(cell, limit = 1024) {
-  if (!cell) return '';
-  if (cell.f && (cell.v == null || cell.t === 'z')) return '=' + cell.f;
-  if (cell.t === 'b') return cell.v ? 'TRUE' : 'FALSE';
-  return String(cell.w ?? cell.v ?? '').slice(0, limit);
+function relationships(part) {
+  const result = [];
+  for (const [tag] of (part?.content.toString('utf8') ?? '').matchAll(/<(?:\w+:)?Relationship\b[^>]*>/g)) {
+    const attribute = name => new RegExp(`\\b${name}=["']([^"']*)["']`).exec(tag)?.[1];
+    result.push({id: attribute('Id'), type: attribute('Type') ?? '', target: attribute('Target') ?? '', external: attribute('TargetMode') === 'External'});
+  }
+  return result;
 }
 
-class Worksheet {
-  constructor(sheet) {
-    this.sheet = sheet;
-    const end = sheet['!ref'] ? xlsx.decode_range(sheet['!ref']).e : {r: -1, c: -1};
-    const empty = end.r === 0 && end.c === 0 && !Object.hasOwn(sheet, 'A1');
-    this.rowCount = empty ? 0 : Math.max(0, Math.min(1_048_576, end.r + 1));
-    this.columnCount = empty ? 0 : Math.max(0, Math.min(16_384, end.c + 1));
+/** The path of a relationship's target inside the archive, in lower case. */
+function resolve(directory, target) {
+  const parts = target.startsWith('/') ? [] : directory.split('/').filter(Boolean);
+  for (const part of target.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part && part !== '.') parts.push(part);
   }
-
-  rows(firstRow, count, firstColumn, lastColumn, limit = 1024) {
-    const visible = [];
-    const stop = Math.min(firstRow + count, this.rowCount);
-    for (let row = firstRow; row < stop; row++) {
-      const cells = [];
-      for (let col = firstColumn; col < lastColumn; col++) {
-        cells.push(cellText(this.sheet[xlsx.encode_cell({r: row, c: col})], limit));
-      }
-      visible.push(cells);
-    }
-    return visible;
-  }
-
-  /** A cell with far more of a long text than the table draws, for the expanded view. */
-  cellText(row, column) {
-    return cellText(this.sheet[xlsx.encode_cell({r: row, c: column})], 20_000);
-  }
-
-  formula({row, column}) {
-    const cell = this.sheet[xlsx.encode_cell({r: row, c: column})];
-    return cell?.f ? '=' + cell.f : cellText(cell);
-  }
-
-  *find(query) {
-    // Sparse sheets may declare a very large rectangle with few populated cells.
-    for (const address in this.sheet) {
-      if (!/^[A-Z]+[1-9]\d*$/.test(address)) continue;
-      const value = cellText(this.sheet[address]);
-      if (value && value.toLowerCase().includes(query)) {
-        const {r: row, c: column} = xlsx.decode_cell(address);
-        yield {row, column};
-      }
-    }
-  }
+  return parts.join('/').toLowerCase();
 }
+
+const directoryOf = path => path.slice(0, path.lastIndexOf('/') + 1);
+const isType = (relation, name) => relation.type.endsWith('/' + name);
 
 export class Workbook {
-  /** Reads the parts that hold the data from a preview source; the rest of the file stays on disk. */
-  static async open(source) {
-    const archive = await readParts(source);
-    const metadata = parse_zip(archive, {sheets: [], cellHTML: false});
-    const sheets = metadata.SheetNames.map((name, index) => ({name, index}))
-      .filter(({index}) => !metadata.Workbook?.Sheets?.[index]?.Hidden);
-    if (!sheets.length) throw new Error('The workbook has no visible worksheets.');
-    return new Workbook(archive, sheets);
+  /**
+   * Reads what describes the workbook: its sheets, number formats and the places of its parts.
+   * The worksheets and the shared strings are read when a sheet is shown. Nothing is held that
+   * grows with the size of the file, and no size is refused.
+   */
+  static async open(source, {memoryLimit = defaultMemoryLimit} = {}) {
+    const head = source.read(0, 4);
+    if (head.length < 4 || head.readUInt32LE(0) !== 0x04034b50) {
+      throw new Error('Open an unencrypted .xlsx workbook to preview it.');
+    }
+    // The archive stays open: worksheets are read from it when they are shown.
+    const archive = await openZip(yauzl, source, {autoClose: false});
+    try {
+      const entries = new Map();
+      for await (const entry of archive.eachEntry()) {
+        const name = entry.fileName.toLowerCase();
+        if (entries.has(name)) throw new Error('The workbook contains duplicate parts.');
+        entries.set(name, entry);
+      }
+      const files = Object.create(null);
+      const read = async name => {
+        const entry = entries.get(name);
+        if (!entry || files[name]) return files[name];
+        return files[name] = await readPart(archive, entry);
+      };
+      const contentTypes = await read(contentTypesPath);
+      if (!contentTypes?.content.includes(xlsxContentType)) throw new Error('This file is not an .xlsx workbook.');
+      const document = relationships(await read('_rels/.rels')).find(relation => isType(relation, 'officeDocument'));
+      const workbookPath = document ? resolve('', document.target) : 'xl/workbook.xml';
+      const relationsPath = `${directoryOf(workbookPath)}_rels/${workbookPath.slice(workbookPath.lastIndexOf('/') + 1)}.rels`;
+      await read(workbookPath);
+      const relations = relationships(await read(relationsPath)).filter(relation => !relation.external);
+      const stringsRelation = relations.find(relation => isType(relation, 'sharedStrings'));
+      const stringsPath = stringsRelation && resolve(directoryOf(workbookPath), stringsRelation.target);
+      const sheetPaths = new Set(relations.filter(relation => isType(relation, 'worksheet'))
+        .map(relation => resolve(directoryOf(workbookPath), relation.target)));
+      // SheetJS looks for every part the content types name, so it is given them all, except the
+      // ones that are large by nature or only matter to a worksheet it is told not to read. The
+      // shared strings are given as an empty table: they are read when a worksheet is.
+      for (const [name, entry] of entries) {
+        if (!/\.(?:xml|rels)$/.test(name) || files[name] || sheetPaths.has(name)) continue;
+        if (name === stringsPath) files[name] = {name, content: Buffer.from('<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="0" uniqueCount="0"/>'), type: 2};
+        else if (ignoredParts.test(name) || entry.uncompressedSize > maxSmallPart) continue;
+        else await read(name);
+      }
+      const metadata = parse_zip({files}, {sheets: [], cellHTML: false});
+      const sheets = [];
+      (metadata.Workbook?.Sheets ?? []).forEach(({name, id, Hidden}, index) => {
+        if (Hidden) return;
+        const relation = relations.find(candidate => candidate.id === id);
+        const path = relation && isType(relation, 'worksheet') ? resolve(directoryOf(workbookPath), relation.target) : null;
+        // A chart or dialog sheet has no cells; it is shown as an empty sheet.
+        sheets.push({name, index, entry: path ? entries.get(path) : undefined});
+      });
+      if (!sheets.length) throw new Error('The workbook has no visible worksheets.');
+      const context = {
+        strings: null,
+        numberFormats: Array.isArray(metadata.Styles?.CellXf) ? metadata.Styles.CellXf.map(format => format?.numFmtId ?? 0) : [],
+        date1904: Boolean(metadata.Workbook?.WBProps?.date1904),
+      };
+      return new Workbook(archive, sheets, context, stringsPath && entries.get(stringsPath), memoryLimit);
+    } catch (error) {
+      archive.close();
+      throw error;
+    }
   }
 
-  constructor(archive, sheets) {
+  constructor(archive, sheets, context, stringsEntry, memoryLimit) {
     this.archive = archive;
     this.sheets = sheets;
+    this.context = context;
+    this.stringsEntry = stringsEntry;
+    this.memoryLimit = memoryLimit;
+    this.worksheets = new Map(); // position -> worksheet, the least recently used first
+    this.loading = new Map();
+    this.strings = null;
+    this.closed = false;
   }
 
-  worksheet(position) {
-    const {name, index} = this.sheets[position];
-    const workbook = parse_zip(this.archive, {sheets: [index], cellHTML: false, nodim: true, sheetStubs: true});
-    const sheet = workbook.Sheets?.[name];
-    if (!sheet) throw new Error(`Could not read worksheet “${name}”.`);
-    return new Worksheet(sheet);
+  /** The worksheet at a position if it is ready, without reading anything. */
+  loaded(position) {
+    const worksheet = this.worksheets.get(position);
+    if (worksheet) {
+      this.worksheets.delete(position);
+      this.worksheets.set(position, worksheet);
+    }
+    return worksheet;
+  }
+
+  /** The worksheet at a position, read when it has not been before. */
+  load(position) {
+    const ready = this.loaded(position);
+    if (ready) return Promise.resolve(ready);
+    if (!this.sheets[position]) return Promise.reject(new RangeError('There is no such worksheet.'));
+    let pending = this.loading.get(position);
+    if (!pending) {
+      pending = this.read(position).finally(() => this.loading.delete(position));
+      this.loading.set(position, pending);
+    }
+    return pending;
+  }
+
+  async read(position) {
+    const {entry} = this.sheets[position];
+    if (!this.strings && this.stringsEntry) {
+      this.strings = await SharedStrings.open(this.archive, this.stringsEntry, this.memoryLimit);
+      this.context.strings = this.strings;
+    }
+    const worksheet = entry ? await Worksheet.open(this.archive, entry, this.context, this.memoryLimit) : Worksheet.empty();
+    if (this.closed) {
+      worksheet.close();
+      throw new Error('The workbook is closed.');
+    }
+    this.worksheets.set(position, worksheet);
+    this.release(worksheet);
+    return worksheet;
+  }
+
+  /** Gives up the copies of the worksheets that were shown longest ago, beyond what is kept. */
+  release(newest) {
+    const entries = [...this.worksheets];
+    let onDisk = entries.filter(([, worksheet]) => worksheet.onDisk).length;
+    let inMemory = entries.reduce((total, [, worksheet]) => total + (worksheet.onDisk ? 0 : worksheet.size), 0);
+    for (const [position, worksheet] of entries) {
+      if (onDisk <= keptOnDisk && inMemory <= keptInMemory) break;
+      if (worksheet === newest) continue;
+      if (worksheet.onDisk ? onDisk <= keptOnDisk : inMemory <= keptInMemory) continue;
+      if (worksheet.onDisk) onDisk--;
+      else inMemory -= worksheet.size;
+      worksheet.close();
+      this.worksheets.delete(position);
+    }
+  }
+
+  close() {
+    this.closed = true;
+    for (const worksheet of this.worksheets.values()) worksheet.close();
+    this.worksheets.clear();
+    this.strings?.close();
+    this.archive.close();
   }
 }

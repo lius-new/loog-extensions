@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.xlsx",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Excel Preview",
   "publisher": "Loog",
   "description": "Read Excel workbooks as tables in the editor.",

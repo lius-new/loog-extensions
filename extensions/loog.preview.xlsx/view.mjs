@@ -6,8 +6,9 @@ const tabsHeight = 29;
 const tabsLeft = 46;
 
 export class WorkbookView extends TableView {
-  constructor(workbook, size) {
-    super(workbook.worksheet(0), size, {toolbarHeight: 28, tabsHeight});
+  /** `first`: the first worksheet, already read; the others are read when they are chosen. */
+  constructor(workbook, size, first) {
+    super(first, size, {toolbarHeight: 28, tabsHeight});
     this.workbook = workbook;
     this.sheet = 0;
     this.firstTab = 0;
@@ -32,7 +33,7 @@ export class WorkbookView extends TableView {
    * A link names a worksheet and a cell or range: `sheet=Sheet1&cell=B7` or `cell=B7:D9`. Without a
    * sheet the worksheet on screen is meant; the keys `row` and `column` of any table work too.
    */
-  goto(target) {
+  async goto(target) {
     if (target.has('sheet')) {
       const name = target.get('sheet');
       const index = this.workbook.sheets.findIndex(sheet => sheet.name === name);
@@ -40,7 +41,8 @@ export class WorkbookView extends TableView {
         this.say('工作簿中没有名为“' + name + '”的工作表');
         return true;
       }
-      this.select(index);
+      // A worksheet that was not read yet is read first; the cell is looked for in the sheet itself.
+      await this.select(index);
     }
     if (!target.has('cell')) {
       if (target.has('sheet') && !target.has('row') && !target.has('column')) return true;
@@ -92,9 +94,22 @@ export class WorkbookView extends TableView {
     this.revealSheetTab();
   }
 
+  /**
+   * Shows another worksheet. One that is ready is shown at once and the answer is a boolean. A
+   * worksheet that has to be read first gives a promise of the answer, and the host's reply waits
+   * for it.
+   */
   select(index) {
     if (index === this.sheet || !this.workbook.sheets[index]) return false;
-    const table = this.workbook.worksheet(index);
+    const ready = this.workbook.loaded(index);
+    if (ready) return this.show(index, ready);
+    return this.workbook.load(index).then(table => this.show(index, table), error => {
+      this.say(error.message);
+      return true;
+    });
+  }
+
+  show(index, table) {
     this.positions.set(this.sheet, {x: this.x, y: this.y, selected: this.selected, columns: this.columns});
     this.sheet = index;
     this.revealSheetTab();
@@ -105,6 +120,10 @@ export class WorkbookView extends TableView {
     this.scroll(saved?.x ?? 0, saved?.y ?? 0);
     this.updateFind();
     return true;
+  }
+
+  dispose() {
+    this.workbook.close();
   }
 
   tabsPointer(x) {

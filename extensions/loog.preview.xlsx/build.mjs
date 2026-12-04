@@ -1,6 +1,6 @@
 import {buildCanvasPreview} from '../../scripts/lib/preview/build.mjs';
 
-await buildCanvasPreview(import.meta.dirname, ['render.mjs', 'workbook.mjs', 'view.mjs'], [
+await buildCanvasPreview(import.meta.dirname, ['render.mjs', 'workbook.mjs', 'sheet.mjs', 'spool.mjs', 'view.mjs'], [
   {
     name: 'xlsx',
     url: 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz',

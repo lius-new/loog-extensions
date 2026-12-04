@@ -32,9 +32,15 @@ formula text when available. The preview is read-only and displays cell data
 in a uniform grid. Excel layout, charts, and images are outside its scope.
 
 The renderer starts when the preview is shown and exits when the tab is
-closed. Worksheets are parsed when selected. This requires a Loog build with
-file preview protocol 2. Encrypted workbooks and archives with more than 128 MiB
-of workbook XML are reported as unavailable.
+closed. This requires a Loog build with file preview protocol 2. Encrypted
+workbooks are reported as unavailable.
+
+Workbooks of any size open. A worksheet is read when its tab is first chosen:
+its XML is unpacked once into memory, or into a temporary file for a large
+sheet (about as large as the XML, removed when the preview closes), and only the
+rows on screen are parsed, so a million rows take little more memory than ten.
+Find reads every cell of the sheet and takes a few seconds on a sheet that
+large.
 
 ## Links
 

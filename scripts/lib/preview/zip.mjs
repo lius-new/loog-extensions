@@ -29,9 +29,13 @@ export function zipReader(yauzl, source) {
   return new SourceReader();
 }
 
-/** The archive of a preview source, with its parts read on demand. */
-export function openZip(yauzl, source) {
+/**
+ * The archive of a preview source, with its parts read on demand. `options` go to yauzl: a
+ * caller that reads more parts after it has listed them all passes `autoClose: false` and closes
+ * the archive itself.
+ */
+export function openZip(yauzl, source, options = {}) {
   return yauzl.fromRandomAccessReaderPromise(zipReader(yauzl, source), source.length, {
-    strictFileNames: true, validateEntrySizes: true,
+    strictFileNames: true, validateEntrySizes: true, ...options,
   });
 }

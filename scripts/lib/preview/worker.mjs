@@ -196,7 +196,7 @@ export async function runPreview(createView) {
       // What the host supports, for a view that changes how it works without it.
       view.host = {ticks: ui.ticks, copy: ui.copy, paste: ui.paste, links: ui.links};
       // The place a link named when it opened the file. A view that cannot go to places has no `goto`.
-      if (ui.links && typeof open.target === 'string') view.goto?.(parseTarget(open.target));
+      if (ui.links && typeof open.target === 'string') await view.goto?.(parseTarget(open.target));
       await render(view, true, ui);
       for (let event; (event = await receive());) {
         if (event.kind === 'resize') {
@@ -210,15 +210,19 @@ export async function runPreview(createView) {
           await render(view, Boolean(input && input.id === event.id && input.onEdit(event)), ui);
         } else if (event.kind === 'key' && event.key === 'Space') {
           // The host names the space bar like the other named keys; a view takes it as text.
-          await render(view, view.handle({...event, key: ' '}), ui);
+          await render(view, await view.handle({...event, key: ' '}), ui);
         } else if (event.kind === 'tick') {
           await render(view, Boolean(view.tick?.()), ui);
         } else if (event.kind === 'navigate') {
           // A link names a place in the file that is already shown. Whatever the view could not
           // find, it says itself: nothing reports back to the link.
-          if (ui.links && typeof event.target === 'string') view.goto?.(parseTarget(event.target));
+          if (ui.links && typeof event.target === 'string') await view.goto?.(parseTarget(event.target));
           await render(view, true, ui);
-        } else await render(view, view.handle(event), ui);
+        } else {
+          // A view answers at once, or with a promise when it has to read first, as a workbook
+          // does for a worksheet it has not opened yet. The next event waits for the reply.
+          await render(view, await view.handle(event), ui);
+        }
       }
     } finally {
       await view.dispose?.();
