@@ -45,8 +45,8 @@ zoom around the pointer, the wheel to scroll, **0** or the fit button to fit the
 
 The grid works like the CSV and Excel previews: scroll with the wheel, scrollbars or arrow keys, drag a
 heading's border to change a column's width, select cells, rows and columns, **Ctrl+C** to copy as
-tab-separated text, **Ctrl++**, **Ctrl+-** and **Ctrl+0** to zoom, and **Ctrl+F** for Find (the first
-200,000 rows that are shown). Headings are one line with the column's name; the types are in the
+tab-separated text, **Ctrl++**, **Ctrl+-** and **Ctrl+0** to zoom, and **Ctrl+F** for Find (every row that
+is shown, read once from the first to the last; a few seconds for a few million rows). Headings are one line with the column's name; the types are in the
 navigator and in the **Schema** view. Select a cell with a long
 text to see it in full in a card next to it. NULL and blobs are shown in a fainter colour; a blob is shown
 by its size, not its bytes. The **Schema** switch shows the table's `CREATE` statement, its columns,

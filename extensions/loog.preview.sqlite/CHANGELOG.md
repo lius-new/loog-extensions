@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Removed the limit of 200,000 rows on Find. It now looks through every row that is shown, reading them once instead of block by block, so a search through a table of millions of rows takes seconds and does not slow down the further it goes.
+
 ## 0.2.0
 
 - Added opening at a table, row and column a `loog://` link names (`table=…&row=…&column=…`), and copying a link to the selected row or column from the tab menu.

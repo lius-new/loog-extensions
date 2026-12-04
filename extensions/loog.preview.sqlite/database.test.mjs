@@ -111,6 +111,33 @@ test('finds a text in the rows that are shown, with its place in the grid', () =
   assert.deepEqual([...customers.find('customer 30')], [{row: 30, column: 1}]);
 });
 
+test('Find reads every row, in the order shown, and stops at the limit', () => {
+  const big = makeDatabase(db => {
+    db.exec('CREATE TABLE t (id INTEGER PRIMARY KEY, label TEXT, n REAL)');
+    const insert = db.prepare('INSERT INTO t VALUES (?, ?, ?)');
+    db.exec('BEGIN');
+    for (let id = 1; id <= 250_000; id++) insert.run(id, id === 249_999 ? 'Needle' : id % 10_000 === 0 ? 'tick' : 'x', id % 7);
+    db.exec('COMMIT');
+  });
+  const large = new Database(big.file);
+  try {
+    const table = large.table('t');
+    assert.deepEqual([...table.find('needle')], [{row: 249_999, column: 1}]);
+    assert.deepEqual([...table.find('tick', 3)], [{row: 10_000, column: 1}, {row: 20_000, column: 1}, {row: 30_000, column: 1}]);
+    assert.deepEqual([...table.find('nothing here')], []);
+    // The row is the row of the grid: in a descending order the first rows are the last ids.
+    const descending = large.table('t', {sort: {column: 0, direction: -1}});
+    assert.deepEqual([...descending.find('needle')], [{row: 2, column: 1}]);
+    assert.deepEqual(descending.rows(2, 1, 0, 2), [['249999', 'Needle']]);
+    // The filter is kept: the rows are those it leaves.
+    const filtered = large.table('t', {filter: 'needle'});
+    assert.deepEqual([...filtered.find('needle')], [{row: 1, column: 1}]);
+  } finally {
+    large.close();
+    big.remove();
+  }
+});
+
 test('finds the foreign keys between the tables and which lookups are quick', () => {
   assert.deepEqual(database.edges(), [{from: 'orders', columns: ['customer_id'], to: 'customers', toColumns: ['id']}]);
   const orders = database.describe('orders');

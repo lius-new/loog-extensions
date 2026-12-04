@@ -11,7 +11,6 @@ const cellLimit = 1024; // characters of a cell the table draws
 const expandedLimit = 20_000; // characters of a cell the expanded card wraps
 const recordLimit = 4000; // characters of a cell the record panel keeps
 const sampleLimit = 60; // characters of a cell the Overview's cards keep
-const scanLimit = 200_000; // rows Find looks through before it stops
 const words = /\b(and|or|not|is|like|glob|in|between|null|match|regexp|collate|case|exists|select|true|false)\b/i;
 // Words and numbers only, without an operator or a quote: something typed to be searched for, not evaluated.
 const plain = /^[^\s=<>!()'",;*+/&|~^-][^=<>!()'",;*+/&|~^]*$/;
@@ -467,18 +466,25 @@ export class SqliteTable {
     return true;
   }
 
+  /**
+   * The cells that hold `query` (lowercase), in the order the grid shows them. One statement
+   * reads the rows once, from the first to the last: reading them by block with OFFSET would
+   * start over from the first row each time, and take longer the further it went.
+   */
   *find(query, limit = Infinity) {
+    if (!this.columnCount || limit <= 0) return;
+    const sql = `SELECT ${this.select.replaceAll('?LIMIT', String(cellLimit + 1))} FROM ${quote(this.name)} ${this.where} ${this.order}`;
+    const statement = this.database.db.prepare(sql);
+    statement.setReadBigInts(true);
+    let row = 0;
     let matches = 0;
-    const last = Math.min(this.total, scanLimit);
-    for (let first = 0; first < last && matches < limit; first += blockRows) {
-      const {values} = this.block(first / blockRows);
-      for (let index = 0; index < values.length && first + index < last && matches < limit; index++) {
-        for (let column = 0; column < this.columnCount && matches < limit; column++) {
-          if (values[index][column].toLowerCase().includes(query)) {
-            matches++;
-            yield {row: first + index + 1, column};
-          }
-        }
+    for (const record of statement.iterate(...this.params)) {
+      row++;
+      const {values} = cellsOf(record, this.columnCount, cellLimit);
+      for (let column = 0; column < this.columnCount; column++) {
+        if (!values[column].toLowerCase().includes(query)) continue;
+        yield {row, column};
+        if (++matches >= limit) return;
       }
     }
   }
