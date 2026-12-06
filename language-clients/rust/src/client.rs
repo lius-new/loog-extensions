@@ -236,7 +236,11 @@ pub struct Client {
     completion_sets: BTreeMap<u64, CompletionSet>,
     next_completion: u64,
     captures: BTreeMap<(u64, u64, u64), Rc<str>>,
+    /// Files outside every folder that a server named, with the folder id and working
+    /// directory of that server.
+    outside: std::cell::RefCell<BTreeMap<String, (u64, String)>>,
 }
+const MAX_OUTSIDE: usize = 512;
 impl Session {
     fn effective(&self, document: Option<&DocumentRef>) -> Value {
         let mut result = self.capabilities.clone();
@@ -657,17 +661,56 @@ impl Client {
         }
         Ok(())
     }
+    /// Remembers that the server of `session` named files outside every folder, such as the
+    /// source of a dependency. Those files are read through that same server, so no process
+    /// is ever started for a folder nobody opened.
+    fn remember_outside(&self, session: &Session, paths: impl Iterator<Item = String>) {
+        let origin = (session.root.id, session.cwd.clone());
+        let mut outside = self.outside.borrow_mut();
+        let roots = host::list_roots();
+        for path in paths {
+            let path = normalize(&path);
+            if roots.iter().any(|root| inside(&path, &root.path)) {
+                continue;
+            }
+            // The map is bounded; it is cleared rather than evicted, and a file asked
+            // about again is simply named again by the next answer.
+            if outside.len() >= MAX_OUTSIDE {
+                outside.clear();
+            }
+            outside.insert(key(&path), origin.clone());
+        }
+    }
     fn root(&self, reference: &DocumentRef) -> Result<(RootRef, String, String)> {
         let path = normalize(&reference.path);
-        let mut roots = host::list_roots()
-            .into_iter()
+        let all = host::list_roots();
+        let mut roots = all
+            .iter()
             .filter(|root| inside(&path, &root.path))
+            .cloned()
             .collect::<Vec<_>>();
         roots.sort_by_key(|r| std::cmp::Reverse(r.path.len()));
-        let root = roots
-            .into_iter()
-            .next()
-            .ok_or("open a trusted workspace folder for this document")?;
+        let Some(root) = roots.into_iter().next() else {
+            // A file outside every folder is served by the server that named it, in the
+            // folder that server was started for, if that folder is still open.
+            let (root, cwd) = self
+                .outside
+                .borrow()
+                .get(&key(&path))
+                .and_then(|(id, cwd)| {
+                    all.iter()
+                        .find(|root| root.id == *id)
+                        .map(|root| (root.clone(), cwd.clone()))
+                })
+                .ok_or("open a trusted workspace folder for this document")?;
+            let root_path = normalize(&root.path);
+            let path = if cwd.is_empty() {
+                root_path
+            } else {
+                format!("{}/{cwd}", root_path.trim_end_matches('/'))
+            };
+            return Ok((root, cwd, path));
+        };
         let root_path = normalize(&root.path);
         let relative = path[root_path.len()..].trim_start_matches('/');
         let file_directory = relative.rsplit_once('/').map_or("", |(p, _)| p);

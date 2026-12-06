@@ -515,12 +515,12 @@ impl Client {
                 } else {
                     vec![answer]
                 };
-                language = Some(LanguageAnswer::Places(
-                    values
-                        .iter()
-                        .map(|v| results::location(v, text))
-                        .collect::<Result<_>>()?,
-                ));
+                let places = values
+                    .iter()
+                    .map(|v| results::location(v, text))
+                    .collect::<Result<Vec<_>>>()?;
+                self.remember_outside(s, places.iter().map(|place| place.path.clone()));
+                language = Some(LanguageAnswer::Places(places));
             }
             ProviderKind::DocumentSymbols => {
                 host::provide_symbols(request.request, &results::symbols(array(&answer), text)?)

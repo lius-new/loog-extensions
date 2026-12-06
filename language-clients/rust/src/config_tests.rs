@@ -413,3 +413,45 @@ fn jsx_and_tsx_are_synchronized_with_react_protocol_ids_and_matching_selectors()
         assert_eq!(c.documents[&id].process, p);
     }
 }
+
+#[test]
+fn a_file_outside_every_folder_is_served_by_the_server_that_named_it() {
+    let (mut c, _) = setup();
+    let reference = |path: &str| DocumentRef {
+        document: 9,
+        lifecycle: 1,
+        path: path.into(),
+        language: "rust".into(),
+        variant: None,
+        version: 0,
+    };
+    let outside = "C:/registry/serde/src/lib.rs";
+    let other = "C:/registry/serde/src/de.rs";
+    assert!(
+        c.root(&reference(outside)).is_err(),
+        "nothing names the file yet"
+    );
+    let process = c.session(&reference("C:/project/src/lib.rs")).unwrap();
+    {
+        let session = &c.sessions[&process];
+        c.remember_outside(
+            session,
+            [outside.to_owned(), "C:/project/src/inside.rs".to_owned()].into_iter(),
+        );
+    }
+    let (root, cwd, _) = c.root(&reference(outside)).unwrap();
+    assert_eq!(root.id, c.sessions[&process].root.id);
+    assert_eq!(cwd, c.sessions[&process].cwd);
+    assert!(c.root(&reference(other)).is_err(), "only named files");
+    assert_eq!(
+        c.outside.borrow().len(),
+        1,
+        "a file inside a folder is not remembered"
+    );
+    // The same server answers for it: no second process starts.
+    assert_eq!(c.session(&reference(outside)).unwrap(), process);
+    // The folder closing ends the answer.
+    state(|s| s.roots.clear());
+    assert!(c.root(&reference(outside)).is_err());
+}
+

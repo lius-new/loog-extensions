@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9
+
+- Files outside every open folder, such as the source of a dependency, are read through the language server that named them. No new server is started for them.
+
 ## 0.1.8
 
 - Declared Markdown hover support so hover text keeps code blocks and structure.
