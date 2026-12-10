@@ -24,7 +24,7 @@ platform. It is published as an asset of the `registry` release, next to
       "versions": [
         {
           "version": "0.1.0",
-          "engines": { "loog": ">=0.1.8 <0.3" },
+          "engines": { "loog": ">=0.1.8" },
           "capabilities": [],
           "requires": [],
           "recommends": ["loog.lsp.rust-analyzer"],

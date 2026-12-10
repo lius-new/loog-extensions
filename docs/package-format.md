@@ -26,7 +26,7 @@ published one must have (`loog-ext check` reports each problem):
 | `categories` | At most three of Themes, Syntax Highlighting, Language Services, Snippets, Linters, Formatters, Editing, Source control, Productivity, Other |
 | `repository` | An `https://` address |
 | `icon`, `readme`, `changelog` | A PNG or SVG (up to 256 KiB), and two Markdown files (up to 512 KiB) |
-| `engines.loog` | A version range, such as `>=0.1.8 <0.3` |
+| `engines.loog` | A version range, such as `>=0.1.8` |
 | `requires` | `["loog.runtime.node@^0.1.0"]`: extensions that must be installed with this one |
 | `recommends` | Extension ids to suggest; a highlight extension recommends only language service extensions |
 | `capabilities` | A language service server declares `process.execute-local` |

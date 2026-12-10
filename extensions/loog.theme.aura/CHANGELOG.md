@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Removed the upper bound from the supported Loog version range; the extension itself did not change.
+
 ## 0.1.1
 
 - The extension builds itself; nothing in what it contains changed.

@@ -88,7 +88,7 @@ test('the index lists each extension with its packages and what Loog needs to ch
   assert.equal(typeof language.changelog, 'string');
   const version = language.versions[0];
   assert.equal(version.version, '1.0.0');
-  assert.deepEqual(version.engines, {loog: '>=0.1.8 <0.3'});
+  assert.deepEqual(version.engines, {loog: '>=0.1.8'});
   assert.deepEqual(version.artifacts.map(artifact => artifact.platform), ['any']);
   assert.equal(version.artifacts[0].url, 'https://github.com/acme/extensions/releases/download/loog.lang.demo-1.0.0/loog.lang.demo-1.0.0-any.loogext');
 });

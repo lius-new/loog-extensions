@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Removed the upper bound from the supported Loog version range; the extension itself did not change.
+
 ## 0.1.4
 
 - Files outside every open folder, such as the source of a dependency, are read through the language server that named them. No new server is started for them.

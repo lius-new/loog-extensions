@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.lang.json",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "name": "JSON Language",
   "publisher": "Loog",
   "description": "Syntax highlighting for JSON.",
@@ -12,7 +12,7 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": { "loog": ">=0.1.8 <0.3" },
+  "engines": { "loog": ">=0.1.8" },
   "contributes": {
     "highlight": [{ "id": "loog.lang.json.grammar", "path": "tree-sitter.json" }]
   }

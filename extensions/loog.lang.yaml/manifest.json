@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.lang.yaml",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "name": "YAML Language",
   "publisher": "Loog",
   "description": "Syntax highlighting for YAML.",
@@ -19,7 +19,7 @@
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
   "engines": {
-    "loog": ">=0.1.8 <0.3"
+    "loog": ">=0.1.8"
   },
   "contributes": {
     "highlight": [

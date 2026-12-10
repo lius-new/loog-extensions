@@ -22,7 +22,7 @@ const base = (id, extra = {}) => ({
   schema: 1, id, version: '1.0.0', name: 'Test', publisher: 'Loog', description: 'A test.',
   categories: ['Syntax Highlighting'], license: 'MIT', repository: 'https://github.com/acme/extensions',
   icon: 'icon.svg', readme: 'README.md', changelog: 'CHANGELOG.md',
-  engines: {loog: '>=0.1.8 <0.3'}, ...extra,
+  engines: {loog: '>=0.1.8'}, ...extra,
 });
 
 /** The files every published extension carries beside its manifest. */

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.lang.nginx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "Nginx Language",
   "publisher": "Loog",
   "description": "Syntax highlighting for Nginx.",
@@ -19,7 +19,7 @@
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
   "engines": {
-    "loog": ">=0.2.0 <0.3"
+    "loog": ">=0.2.0"
   },
   "contributes": {
     "highlight": [
