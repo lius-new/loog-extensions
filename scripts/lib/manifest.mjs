@@ -11,7 +11,7 @@ export const CAPABILITIES = ['documents.read', 'workspace.edit', 'workspace.file
   'events', 'settings', 'languages', 'storage', 'network', 'tasks', 'process.execute-local',
   'workspace.provide', 'process.execute-tool', 'process.execute-environment', 'terminal.provide'];
 // The categories an extension may list, at most three; and the size limits for its documents.
-export const CATEGORIES = ['Themes', 'Syntax Highlighting', 'Language Services', 'Snippets', 'Linters', 'Formatters', 'Editing', 'Source control', 'Productivity', 'Other'];
+export const CATEGORIES = ['Themes', 'Syntax Highlighting', 'Language Services', 'Snippets', 'Language Packs', 'Linters', 'Formatters', 'Editing', 'Source control', 'Productivity', 'Other'];
 export const MAX_ICON_BYTES = 256 * 1024;
 export const MAX_DOCUMENT_BYTES = 512 * 1024;
 export const EVENTS = ['application.start', 'document.open', 'document.change', 'document.close', 'document.save',
@@ -29,7 +29,7 @@ const QUERY_FILES = ['highlights.scm', 'injections.scm'];
  * diagnostics, themes are colour themes. Keep in step with `Contributes` in Loog's
  * src/features/extensions/manifest.rs, which refuses any other name.
  */
-export const CONTRIBUTIONS = ['commands', 'themes', 'snippets', 'languages', 'highlight', 'highlight_queries', 'language_service', 'previews', 'settings'];
+export const CONTRIBUTIONS = ['commands', 'themes', 'snippets', 'locales', 'languages', 'highlight', 'highlight_queries', 'language_service', 'previews', 'settings'];
 export const LANGUAGE_SERVICE = ['name', 'servers', 'providers'];
 export const PROVIDER_KINDS = ['completion', 'diagnostics', 'formatting', 'code-actions', 'save-participant', 'hover', 'definition', 'document-symbols', 'signature-help', 'inlay-hints', 'references', 'workspace-symbols', 'document-highlights', 'rename', 'folding-ranges', 'selection-ranges', 'call-hierarchy', 'type-hierarchy', 'code-lens', 'format-on-type', 'execute-command', 'highlights'];
 
@@ -38,6 +38,7 @@ export const KINDS = [
   {prefix: 'loog.lang.', name: 'highlight', need: c => c.highlight?.length, message: 'contribute highlight'},
   {prefix: 'loog.lsp.', name: 'language service', need: c => c.language_service?.providers?.length || c.language_service?.servers?.length, message: 'declare language service providers'},
   {prefix: 'loog.theme.', name: 'theme', need: c => c.themes?.length, message: 'contribute a theme'},
+  {prefix: 'loog.locale.', name: 'display language', need: c => c.locales?.length, message: 'contribute a display language'},
   {prefix: 'loog.queries.', name: 'highlight queries', need: c => c.highlight_queries?.length, message: 'contribute highlight queries'},
   {prefix: 'loog.preview.', name: 'file preview', need: c => c.previews?.length, message: 'contribute a file preview'},
   {prefix: 'loog.runtime.', name: 'runtime', need: () => true, message: ''},
@@ -261,6 +262,27 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
     const target = path.join(dir, ...String(entry.path).split('/'));
     if (fs.existsSync(target)) {
       try { JSON.parse(fs.readFileSync(target, 'utf8')); } catch (error) { add(`theme ${entry.id}: ${error.message}`); }
+    }
+  }
+  // A display language: a tag, the language's own name and a JSON object of text to text.
+  // Keep in step with `LocaleDecl` and `localization::parse` in Loog.
+  for (const entry of contributes.locales ?? []) {
+    resource(entry, 'display language');
+    if (typeof entry?.tag !== 'string' || !/^[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]+)*$/.test(entry.tag) || entry.tag.length < 2 || entry.tag.length > 35) add(`display language ${entry?.id}: tag must be a language tag such as zh-CN`);
+    if (typeof entry?.label !== 'string' || !entry.label.trim() || [...entry.label].length > 64 || /[\r\n\0]/.test(entry.label)) add(`display language ${entry?.id}: label must be one line of 1 to 64 characters`);
+    const target = typeof entry?.path === 'string' ? path.join(dir, ...entry.path.split('/')) : null;
+    if (target && fs.existsSync(target)) {
+      try {
+        if (fs.statSync(target).size > MAX_DOCUMENT_BYTES * 2) throw new Error('exceeds 1 MiB');
+        const catalog = readJson(target);
+        if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) throw new Error('must be a JSON object');
+        const keys = Object.keys(catalog);
+        if (keys.length > 20000) throw new Error('has more than 20000 entries');
+        for (const key of keys) {
+          if (typeof catalog[key] !== 'string') throw new Error(`the value of ${JSON.stringify(key)} is not text`);
+          if (Buffer.byteLength(key) > 512 || Buffer.byteLength(catalog[key]) > 4096) throw new Error(`${JSON.stringify(key)} is too long`);
+        }
+      } catch (error) { add(`display language ${entry.id}: ${error.message}`); }
     }
   }
   for (const entry of contributes.highlight ?? []) checkLanguagePack(dir, entry.path, problems);

@@ -23,7 +23,7 @@ published one must have (`loog-ext check` reports each problem):
 | `id` | `vendor.name…`, lowercase; the folder is named after it |
 | `version` | `major.minor.patch` |
 | `name`, `publisher`, `description`, `license` | One line each (60, 60, 200, 100 characters); `license` is an SPDX expression |
-| `categories` | At most three of Themes, Syntax Highlighting, Language Services, Snippets, Linters, Formatters, Editing, Source control, Productivity, Other |
+| `categories` | At most three of Themes, Syntax Highlighting, Language Services, Snippets, Language Packs, Linters, Formatters, Editing, Source control, Productivity, Other |
 | `repository` | An `https://` address |
 | `icon`, `readme`, `changelog` | A PNG or SVG (up to 256 KiB), and two Markdown files (up to 512 KiB) |
 | `engines.loog` | A version range, such as `>=0.1.8` |
@@ -31,7 +31,7 @@ published one must have (`loog-ext check` reports each problem):
 | `recommends` | Extension ids to suggest; a highlight extension recommends only language service extensions |
 | `capabilities` | A language service server declares `process.execute-local` |
 | `executables` | Paths the application marks executable after unpacking |
-| `contributes` | `highlight`, `highlight_queries`, `language_service`, `themes`, `snippets`, `commands`, `previews`, `settings` |
+| `contributes` | `highlight`, `highlight_queries`, `language_service`, `themes`, `snippets`, `locales`, `commands`, `previews`, `settings` |
 
 Categories describe a specific function. Use `Syntax Highlighting` for grammar
 packs and highlight queries, and `Language Services` for completion, hover,
@@ -48,11 +48,12 @@ any other name (`languages` and `language_servers` are not accepted):
 | `highlight_queries` | Extra colouring rules for a grammar |
 | `language_service` | Typed `providers` implemented by the extension component |
 | `themes` | Colour themes |
+| `locales` | Display languages: `{ id, tag, label, path }`, where `path` is a JSON file of English text to its replacement |
 | `previews` | Extension-owned editor surfaces for selected file extensions |
 
 Names must follow the scheme: `loog.lang.*` contributes highlight, `loog.lsp.*`
-declares language service providers, `loog.theme.*` a theme, `loog.queries.*` highlight
-queries, `loog.runtime.*` a runtime. The index says what an extension is for by the
+declares language service providers, `loog.theme.*` a theme, `loog.locale.*` a display
+language, `loog.queries.*` highlight queries, `loog.runtime.*` a runtime. The index says what an extension is for by the
 field it has (`highlight`, `language_service`), never by its id.
 
 ### Highlight

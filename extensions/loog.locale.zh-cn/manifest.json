@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "loog.locale.zh-cn",
+  "version": "0.1.0",
+  "name": "Chinese (Simplified) Language Pack",
+  "publisher": "Loog",
+  "description": "Shows Loog's menus, settings and messages in Simplified Chinese.",
+  "categories": ["Language Packs"],
+  "keywords": ["chinese", "simplified", "zh-cn", "language pack", "中文", "简体中文", "汉化"],
+  "license": "MIT",
+  "repository": "https://github.com/lius-new/loog-extensions",
+  "icon": "icon.svg",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "engines": { "loog": ">=0.1.10" },
+  "contributes": {
+    "locales": [
+      {
+        "id": "loog.locale.zh-cn.catalog",
+        "tag": "zh-CN",
+        "label": "简体中文",
+        "path": "locales/zh-CN.json"
+      }
+    ]
+  }
+}

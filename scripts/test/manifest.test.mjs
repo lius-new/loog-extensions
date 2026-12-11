@@ -233,3 +233,22 @@ test('requires, recommends and capabilities are checked', t => {
   assert.match(text, /recommends only language service extensions/);
   assert.match(text, /unknown capability teleport/);
 });
+
+test('a display language needs a tag, its own name and a catalog of text', t => {
+  const id = 'loog.locale.demo';
+  const dir = path.join(workspace(t), id);
+  const locale = {id: `${id}.catalog`, tag: 'fr-CA', label: 'Français', path: 'locales/fr.json'};
+  const manifest = {schema: 1, id, version: '0.1.0', contributes: {locales: [locale]}};
+  write(dir, 'locales/fr.json', {Open: 'Ouvrir'});
+  write(dir, 'manifest.json', manifest);
+  assert.deepEqual(problems(dir, {publishing: false}), []);
+  for (const bad of [{tag: 'f'}, {tag: 'fr--CA'}, {tag: 'fr_CA'}, {label: ''}, {label: 'two\nlines'}, {label: 'x'.repeat(65)}]) {
+    write(dir, 'manifest.json', {...manifest, contributes: {locales: [{...locale, ...bad}]}});
+    assert.ok(problems(dir, {publishing: false}).some(problem => problem.includes('display language')), JSON.stringify(bad));
+  }
+  write(dir, 'manifest.json', manifest);
+  write(dir, 'locales/fr.json', {Open: 3});
+  assert.ok(problems(dir, {publishing: false}).some(problem => problem.includes('is not text')));
+  write(dir, 'locales/fr.json', ['Open']);
+  assert.ok(problems(dir, {publishing: false}).some(problem => problem.includes('JSON object')));
+});
