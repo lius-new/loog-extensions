@@ -598,5 +598,23 @@
   "Time": "时间",
   "Worktree of {name}": "{name} 的工作树",
   "Worktrees": "工作树",
-  "from {head}": "来自 {head}"
+  "from {head}": "来自 {head}",
+
+  "Stage All Changes": "暂存所有更改",
+  "Unstage All Changes": "取消暂存所有更改",
+  "Delete All Untracked Files": "删除所有未跟踪的文件",
+  "Discard All Changes": "放弃所有更改",
+  "Stage Changes": "暂存更改",
+  "Unstage Changes": "取消暂存更改",
+  "Leave out of commit": "不包含在提交中",
+  "Include in commit": "包含在提交中",
+  "Tag name": "标签名称",
+  "Enter a valid Git tag name.": "请输入有效的 Git 标签名称。",
+  "Tag names must be unique in this repository.": "标签名称在此仓库中必须唯一。",
+  "Check out a branch in a separate working directory.": "在单独的工作目录中检出分支。",
+  "Location": "位置",
+  "Worktree location": "工作树位置",
+  "Choose worktree location": "选择工作树位置",
+  "Browse…": "浏览…",
+  "Added to the current workspace after creation.": "创建后将添加到当前工作区。"
 }
