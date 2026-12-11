@@ -235,7 +235,6 @@ export class DocxView {
     return {
       page: this.page, pages: this.pages.length, zoom: this.zoom, sidebar: this.sidebar, fit: this.fit,
       fitDisabled: this.fitWidthZoom === 100, mode: this.mode, hasOutline: this.hasOutline,
-      links: this.host?.links === true,
     };
   }
 

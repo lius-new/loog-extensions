@@ -58,13 +58,6 @@ const icons = {
     c.moveTo(5, 8); c.lineTo(7, 8); c.moveTo(9, 8); c.lineTo(13.5, 8);
     c.moveTo(5, 12); c.lineTo(7, 12); c.moveTo(9, 12); c.lineTo(13.5, 12);
   },
-  // Two links of a chain: the link to this place.
-  link(c) {
-    c.translate(8, 8);
-    c.rotate(-Math.PI / 4);
-    roundPath(c, -6.5, -2.5, 8, 5, 2.5);
-    roundPath(c, -1.5, -2.5, 8, 5, 2.5);
-  },
   find(c) { c.moveTo(11, 7); c.arc(7, 7, 4, 0, Math.PI * 2); c.moveTo(10, 10); c.lineTo(13.5, 13.5); },
 };
 
@@ -115,8 +108,6 @@ export class Dock {
       ],
       [
         button('find', 'find', 'Find · Ctrl F'),
-        // Only where Loog can take the link.
-        ...(state.links ? [button('copy-link', 'link', 'Copy link to this place · L')] : []),
       ],
     ];
   }

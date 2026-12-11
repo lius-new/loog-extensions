@@ -46,7 +46,7 @@ A `loog://open?path=<file>&target=<place>` link opens the file in this preview a
 
 A page the file does not have is said in the status bar and the view stays where it was.
 
-Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
+Press `L` in the preview to copy a link to the current page.
 
 ## Opening as text
 

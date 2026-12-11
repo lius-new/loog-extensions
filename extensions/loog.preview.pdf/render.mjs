@@ -173,7 +173,6 @@ class PdfView {
     return {
       page: this.page, pages: this.document.numPages, zoom: this.zoom, sidebar: this.sidebar, fit: this.fit,
       fitDisabled: this.fitWidthZoom === 100, // the page already fills the width
-      links: this.host?.links === true,
     };
   }
 

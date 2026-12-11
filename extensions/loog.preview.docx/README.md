@@ -33,6 +33,7 @@ toolbar is left out when the preview is too short to hold it.
 | `S` | Show or hide the sidebar |
 | `O` | Switch the sidebar between the pages and the outline |
 | `Ctrl` + `F` | Find |
+| `L` | Copy a link to the current place on supported Loog builds |
 | `Ctrl` + `A` | Select all the text |
 | `Ctrl` + `C` | Copy the selected text |
 | `Esc` | Clear the selection |
@@ -112,8 +113,6 @@ A `loog://open?path=<file>&target=<place>` link opens the file in this preview a
 | `page` | the page number from 1 | `page=3` |
 
 A heading wins over a page when both are given and the document has the heading. What the document does not have is said in the status bar and the view stays where it was.
-
-Copy Loog Link in the tab menu (or the L key where the preview has a link button) puts a link to the current place on the clipboard.
 
 ## Opening as text
 

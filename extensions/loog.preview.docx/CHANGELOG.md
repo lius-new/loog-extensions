@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Removed the toolbar button for copying a link to the current place. The **L** shortcut still copies the link.
+
 ## 0.2.0
 
 - Added opening at a heading or a page a `loog://` link names (`heading=…`, `n=…`, `page=N`), and copying a link to the place in view, from the tab menu, the **L** key or a button on the toolbar.

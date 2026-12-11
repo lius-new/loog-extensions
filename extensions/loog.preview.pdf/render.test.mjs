@@ -289,12 +289,15 @@ test('a host that did not announce links is never sent a place and ignores the t
   }
 });
 
-test('the L key and the dock button ask Loog to copy a link, only when Loog can take it', () => {
+test('the L key asks Loog to copy a link when the host supports it', () => {
   const result = linked([keyEvent('l')]);
   assert.equal(result.status, 0, result.stderr.toString());
   const [first, copied] = frames(result.stdout);
   assert.equal(first.copy_link, undefined);
   assert.equal(copied.copy_link, true);
   const without = linked([keyEvent('l')], {deeplinks: undefined});
-  assert.ok(frames(without.stdout).every(frame => frame.copy_link === undefined));
+  assert.equal(without.status, 0, without.stderr.toString());
+  const withoutFrames = frames(without.stdout);
+  assert.ok(withoutFrames.every(frame => frame.copy_link === undefined));
+  assert.ok(first.data.equals(withoutFrames[0].data), 'link support leaves the visible dock unchanged');
 });

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.docx",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "Word Preview",
   "publisher": "Loog",
   "description": "Read Word documents as pages in the editor, with an outline and Find.",

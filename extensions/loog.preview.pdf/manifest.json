@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.pdf",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "PDF Preview",
   "publisher": "Loog",
   "description": "Read and navigate PDF pages in the editor.",

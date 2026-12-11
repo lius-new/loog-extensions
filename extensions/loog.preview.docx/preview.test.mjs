@@ -656,13 +656,13 @@ test('what the document does not have is said, and the view stays where it was',
   assert.equal(view.notice, null);
 });
 
-test('the L key and the dock button ask for a link only where Loog can take it', async () => {
+test('the L key asks for a link on supported hosts without a dock button', async () => {
   const view = new DocxView(await openBuffer(longDocument()), size);
   assert.equal(view.handle(key('l')), false);
   assert.equal(view.takeCopyLink(), false);
   assert.equal(new Dock().layout(size, view.dockState()).items.some(item => item.id === 'copy-link'), false);
   view.host = {links: true};
-  assert.equal(new Dock().layout(size, view.dockState()).items.some(item => item.id === 'copy-link'), true);
+  assert.equal(new Dock().layout(size, view.dockState()).items.some(item => item.id === 'copy-link'), false);
   assert.equal(view.handle(key('l')), true);
   assert.equal(view.takeCopyLink(), true);
   assert.equal(view.takeCopyLink(), false);
@@ -674,11 +674,14 @@ test('the worker opens at the place a link names and reports its place, only to 
   const run = (events, open) => runWorker(extension, {
     bytes: longDocument(), open: {viewport: size, deeplinks: true, ...open}, events, timeout: 30_000, maxBuffer: 32 * 1024 * 1024,
   });
-  const result = run([{kind: 'navigate', target: 'page=1'}], {target: 'heading=Section%203'});
+  const result = run([{kind: 'navigate', target: 'page=1'}, key('l')], {target: 'heading=Section%203'});
   assert.equal(result.status, 0, result.stderr.toString());
-  const [first, back] = frames(result.stdout);
+  const [first, back, copied] = frames(result.stdout);
   assert.equal(first.location, 'heading=Section%203');
   assert.equal(back.location, 'heading=Section%201');
+  assert.equal(back.copy_link, undefined);
+  assert.equal(copied.location, undefined, 'copying does not navigate');
+  assert.equal(copied.copy_link, true);
   const plain = run([{kind: 'navigate', target: 'page=2'}], {deeplinks: undefined, target: 'heading=Section%203'});
   assert.equal(plain.status, 0, plain.stderr.toString());
   for (const frame of frames(plain.stdout)) assert.equal(frame.location, undefined);
