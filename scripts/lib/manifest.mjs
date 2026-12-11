@@ -9,7 +9,7 @@ import {validRange, validVersion} from './semver.mjs';
 // Keep in step with `CAPABILITIES` and `EVENTS` in Loog's src/features/extensions/manifest.rs.
 export const CAPABILITIES = ['documents.read', 'workspace.edit', 'workspace.files.read', 'workspace.files.write',
   'events', 'settings', 'languages', 'storage', 'network', 'tasks', 'process.execute-local',
-  'workspace.provide', 'process.execute-tool', 'process.execute-environment', 'terminal.provide'];
+  'workspace.provide', 'process.execute-tool', 'process.execute-environment', 'terminal.provide', 'recent'];
 // The categories an extension may list, at most three; and the size limits for its documents.
 export const CATEGORIES = ['Themes', 'Syntax Highlighting', 'Language Services', 'Snippets', 'Language Packs', 'Linters', 'Formatters', 'Editing', 'Source control', 'Productivity', 'Other'];
 export const MAX_ICON_BYTES = 256 * 1024;

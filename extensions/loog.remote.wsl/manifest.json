@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.remote.wsl",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "api": "loog:extension@0.1.0",
   "component": "extension.wasm",
   "name": "Remote WSL",
@@ -14,11 +14,12 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": {"loog": ">=0.2.301"},
-  "capabilities": ["workspace.provide", "process.execute-tool", "storage"],
+  "engines": {"loog": ">=0.3.310"},
+  "capabilities": ["workspace.provide", "process.execute-tool", "storage", "recent"],
   "activation": [
     {"kind": "event", "name": "workspace.restore"},
     {"kind": "palette-entry"},
+    {"kind": "recent-entry"},
     {"kind": "command", "id": "loog.remote.wsl.connect"},
     {"kind": "command", "id": "loog.remote.wsl.disconnect"},
     {"kind": "command", "id": "loog.remote.wsl.folder"}

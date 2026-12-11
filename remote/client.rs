@@ -9,6 +9,7 @@ mod manager;
 use exports::loog::extension::guest::Guest;
 use loog::extension::{host, types::*};
 use loog::palette::{picker, retained};
+use loog::recent::entries as recents;
 use loog::workspace::{session, tools};
 use loog_workspace_api::{self as api, session::{Command, Event, Reply}};
 use protocol::{Profile, Frames};
@@ -60,6 +61,8 @@ struct Client {
     /// How many folders the application has accepted on this connection. A folder picker
     /// that is open on a live connection is done when this goes up, not when a scope exists.
     mounts: u32,
+    /// How many of those folders have been remembered and put in the application's recent list.
+    announced: u32,
     /// Folders the Agent has listed since they were last taken: what was asked, what the
     /// Agent named it, and the listing or the reason.
     browsed: Vec<(String, Result<(String, folders::Listing), String>)>,
@@ -96,6 +99,7 @@ impl Guest for Extension {
                 if let Err(error) = result { host::log(2, &error); }
             }
             for event in picker::poll() { client.palette(event); }
+            for event in recents::poll() { client.recent(event); }
             client.flush();
             Ok(RoundStatus::Idle)
         })

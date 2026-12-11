@@ -103,6 +103,31 @@ fn kept_rows(rows: &[(String, String, Option<String>, String)]) -> Vec<(String, 
     rows.iter().filter(|(id, ..)| id.starts_with("host:") || id.starts_with("forget:")).cloned().collect()
 }
 
+/// The most bytes of an entry's label and detail the application's recent list takes.
+const MAX_LABEL: usize = 120;
+const MAX_DETAIL: usize = 200;
+
+/// `text` on one line, cut to at most `max` bytes.
+fn cut(text: &str, max: usize) -> String {
+    let mut line = String::new();
+    for c in text.chars().filter(|c| !c.is_control()) {
+        if line.len() + c.len_utf8() > max { break; }
+        line.push(c);
+    }
+    line
+}
+
+/// The key of the recent entry for `folder` on the host `identity`. A digest, so that it is
+/// the same every time and fits whatever the host and folder are called.
+fn recent_key(identity: &str, folder: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    hash.update(identity.as_bytes());
+    hash.update([0]);
+    hash.update(folder.as_bytes());
+    hash.finalize()[..12].iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 /// The most bytes of a note the palette takes (it takes 200); text in other scripts is wider than its length.
 const NOTE_BYTES: usize = 190;
 
@@ -816,7 +841,14 @@ impl Connections {
         if let Some(index) = id.strip_prefix("disconnect:").and_then(|index| index.parse::<usize>().ok()) {
             if let Some(client) = self.clients.get_mut(index) { let _ = client.disconnect(true); }
         } else if let Some(identity) = id.strip_prefix("forget:") {
-            // Only the saved entry goes; a connection that is up is not touched.
+            // Only the saved entry goes; a connection that is up is not touched. The folders it
+            // had in the application's recent list go with it.
+            for profile in self.saved.iter().filter(|profile| profile.identity() == identity) {
+                for folder in &profile.recent {
+                    // A refusal (too many calls at once) leaves an entry that is dropped when chosen.
+                    let _ = recents::forget(&recent_key(identity, folder));
+                }
+            }
             self.saved.retain(|profile| profile.identity() != identity);
             self.store_saved();
         } else if let Some(identity) = id.strip_prefix("host:") {
@@ -824,41 +856,115 @@ impl Connections {
                 // A host that is used again asks which folder to open; the ones opened before are
                 // offered first in the picker.
                 profile.root = protocol::HOME.into();
-                // Already connected: it is the host to work with, and the palette opens again to
-                // choose another of its folders on the connection that is up.
-                if let Some(index) = self.active(&profile) {
-                    self.selected = index;
-                    if self.clients[index].scope.is_some() {
-                        let label = profile.label();
-                        let shown = view(&[TITLE, &label], "Connecting…", Mode::Choose, vec![], Activity::Busy, None);
-                        self.open(Step::Menu(usize::MAX), shown);
-                        if self.flow.is_some() { self.change_folder(index); }
-                    }
-                    return;
-                }
-                // Choosing a host closed the palette; it opens again to show how the connection goes.
-                let label = profile.label();
-                let shown = view(&[TITLE, &label], "Connecting…", Mode::Choose, vec![], Activity::Busy, None);
-                // The step stands in until the connection starts and sets its own.
-                self.open(Step::Menu(usize::MAX), shown);
-                if self.flow.is_some() {
-                    self.connect_in_palette(profile);
-                } else if let Err(error) = self.connect(profile) {
-                    host::log(2, &format!("{TITLE}: {error}"));
-                }
+                self.use_host(profile);
             }
         }
     }
 
-    /// Follow the connection the palette is showing: leave when it connected, say why when it failed.
-    /// The folder is open: the host is remembered with it, and the palette is done.
-    fn finish(&mut self, client: usize) {
+    /// Work with `profile`: connect to it and open its `root`, or, when it is already
+    /// connected, choose another of its folders on that connection.
+    fn use_host(&mut self, profile: Profile) {
+        // Already connected: it is the host to work with, and the palette opens again to
+        // choose another of its folders on the connection that is up.
+        if let Some(index) = self.active(&profile) {
+            self.selected = index;
+            if self.clients[index].scope.is_some() {
+                let label = profile.label();
+                let shown = view(&[TITLE, &label], "Connecting…", Mode::Choose, vec![], Activity::Busy, None);
+                self.open(Step::Menu(usize::MAX), shown);
+                if self.flow.is_some() { self.change_folder(index); }
+            }
+            return;
+        }
+        // Choosing a host closed the palette; it opens again to show how the connection goes.
+        let label = profile.label();
+        let shown = view(&[TITLE, &label], "Connecting…", Mode::Choose, vec![], Activity::Busy, None);
+        // The step stands in until the connection starts and sets its own.
+        self.open(Step::Menu(usize::MAX), shown);
+        if self.flow.is_some() {
+            self.connect_in_palette(profile);
+        } else if let Err(error) = self.connect(profile) {
+            host::log(2, &format!("{TITLE}: {error}"));
+        }
+    }
+
+    /// A folder is open on connection `client`: the host is remembered with it, and the folder
+    /// leads the application's recent list.
+    fn announce(&mut self, client: usize) {
         let canonical = self.clients[client].canonical_root.clone();
         let mut profile = self.clients[client].connected.clone().unwrap_or_else(|| self.clients[client].profile.clone());
         profile.root = canonical.clone();
         profile.remember_folder(&canonical);
         self.clients[client].connected = Some(profile.clone());
+        self.clients[client].announced = self.clients[client].mounts;
+        let words = recents::Entry {
+            label: cut(folder_name(&canonical), MAX_LABEL),
+            detail: Some(cut(&format!("{} · {canonical}", self.display(&profile)), MAX_DETAIL)),
+            icon: None,
+        };
+        if let Err(error) = recents::remember(&recent_key(&profile.identity(), &canonical), &words) {
+            host::log(2, &format!("{TITLE}: {error}"));
+        }
         self.remember(profile);
+    }
+
+    /// The folder of a saved host that the recent entry under `key` stands for.
+    fn recent_folder(&self, key: &str) -> Option<(Profile, String)> {
+        self.saved.iter().find_map(|profile| {
+            let identity = profile.identity();
+            profile.recent.iter().find(|folder| recent_key(&identity, folder) == key)
+                .map(|folder| (profile.clone(), folder.clone()))
+        })
+    }
+
+    /// What the person did with an entry this plugin put in the application's recent list.
+    pub(super) fn recent(&mut self, event: recents::Event) {
+        self.start();
+        match event {
+            recents::Event::Activated(key) => match self.recent_folder(&key) {
+                // The palette stays closed: the folder is named by the entry, and how the
+                // connection goes is shown by its status bar entry.
+                Some((mut profile, folder)) => {
+                    profile.root = folder.clone();
+                    if let Some(index) = self.active(&profile) {
+                        self.selected = index;
+                        let client = &mut self.clients[index];
+                        if client.scope.is_some() && client.canonical_root != folder {
+                            // Another folder on the connection that is up. One that cannot be
+                            // opened leaves the connection with the folder it had.
+                            client.choose_folder = true;
+                            if let Err(error) = client.open_folder(&folder) {
+                                host::log(2, &format!("{TITLE}: {error}"));
+                            }
+                        }
+                    } else if let Err(error) = self.connect(profile) {
+                        host::log(2, &format!("{TITLE}: {error}"));
+                    }
+                }
+                // A folder this plugin no longer knows: the entry is dropped.
+                None => { let _ = recents::forget(&key); }
+            },
+            recents::Event::Removed(key) => {
+                // The entry is gone from the list; the host stays saved, without the folder.
+                let without = |profile: &mut Profile| {
+                    let identity = profile.identity();
+                    profile.recent.retain(|folder| recent_key(&identity, folder) != key);
+                };
+                self.saved.iter_mut().for_each(&without);
+                for client in &mut self.clients {
+                    without(&mut client.profile);
+                    if let Some(connected) = &mut client.connected { without(connected); }
+                }
+                self.store_saved();
+            }
+        }
+        self.sync();
+    }
+
+    /// Follow the connection the palette is showing: leave when it connected, say why when it failed.
+    /// The folder is open: the host is remembered with it, and the palette is done.
+    fn finish(&mut self, client: usize) {
+        self.announce(client);
         self.close();
     }
 
@@ -886,6 +992,12 @@ impl Connections {
                 let label = profile.label();
                 self.note(&why, &[TITLE, &label], "Connection failed", Mode::Choose, Self::failed_choices());
                 if let Some(flow) = &mut self.flow { flow.step = Step::Connecting { client, profile, failed: true }; }
+            }
+        }
+        // A folder opened without the palette, as from the recent list, is remembered all the same.
+        for index in 0..self.clients.len() {
+            if self.clients[index].scope.is_some() && self.clients[index].mounts != self.clients[index].announced {
+                self.announce(index);
             }
         }
         self.publish();
@@ -1013,6 +1125,37 @@ mod tests {
         connections.clients[2].tickets.clear();
         connections.clients[2].pending.clear();
         assert_eq!(connections.candidate().unwrap(), 2);
+    }
+    #[test]
+    fn a_recent_key_names_one_folder_of_one_host_and_fits_the_list() {
+        let key = recent_key("host-a", "/srv/app");
+        assert_eq!(key, recent_key("host-a", "/srv/app"), "the same every time");
+        assert_ne!(key, recent_key("host-b", "/srv/app"), "another host");
+        assert_ne!(key, recent_key("host-a", "/srv/other"), "another folder");
+        assert_ne!(recent_key("ab", "c"), recent_key("a", "bc"), "the parts cannot run together");
+        let long = recent_key(&"h".repeat(600), &"/f".repeat(2000));
+        assert!(!long.is_empty() && long.len() <= 128 && long.bytes().all(|b| b.is_ascii_hexdigit()));
+    }
+    #[test]
+    fn what_the_recent_list_is_given_is_one_line_within_its_bounds() {
+        let line = cut(&format!("{} · {}", "é".repeat(150), "/a\nb".repeat(100)), MAX_DETAIL);
+        assert!(line.len() <= MAX_DETAIL && !line.contains(['\n', '\0', '\r']), "{line}");
+        assert!(line.is_char_boundary(line.len()));
+        assert_eq!(cut("src", MAX_LABEL), "src");
+        assert_eq!(cut("检测".repeat(100).as_str(), MAX_LABEL).len(), MAX_LABEL);
+    }
+    #[test]
+    fn an_entry_is_found_again_from_the_saved_hosts_and_a_forgotten_folder_is_not() {
+        let mut connections = Connections::default();
+        let mut profile = Profile { target: "box".into(), ..Profile::default() };
+        profile.remember_folder("/srv/app");
+        profile.remember_folder("/srv/other");
+        let identity = profile.identity();
+        connections.saved.push(profile);
+        let (found, folder) = connections.recent_folder(&recent_key(&identity, "/srv/app")).expect("a known entry");
+        assert_eq!((found.identity(), folder.as_str()), (identity.clone(), "/srv/app"));
+        assert!(connections.recent_folder(&recent_key(&identity, "/srv/gone")).is_none());
+        assert!(connections.recent_folder(&recent_key("another", "/srv/app")).is_none());
     }
     #[test]
     fn a_multi_line_failure_becomes_one_short_line() {

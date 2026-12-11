@@ -27,5 +27,9 @@ it removes as it starts; nothing is installed in the distribution. Search runs
 inside the same executable. The status bar shows the
 distribution at the start of its right side while connected.
 
+Folders that were opened also appear in Loog's recent list (the welcome screen and the
+project menu), labeled with this package's name. Choosing one connects to its
+distribution and opens that folder; removing it from the list forgets the folder here.
+
 The package runs `wsl.exe`, so it works on Windows only. Nothing is stored but the
-names of the distributions that connected.
+names of the distributions that connected and the folders opened in them.

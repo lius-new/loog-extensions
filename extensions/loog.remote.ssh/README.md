@@ -157,3 +157,7 @@ session, including terminal foreground jobs. Programs deliberately detaching int
 another session, an uninterruptible kernel operation, SIGKILL of the Agent or
 machine loss are outside that cleanup guarantee. Shell sessions are not replayed
 or restored after an Agent restart.
+
+Folders that were opened also appear in Loog's recent list (the welcome screen and the
+project menu), labeled with this package's name. Choosing one connects to its host
+and opens that folder; removing it from the list forgets the folder here.

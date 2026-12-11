@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- Folders opened in a distribution now appear in Loog's recent list, beside local
+  folders. Choosing one connects to the distribution and opens the folder; removing it
+  forgets the folder here too.
+- Requires Loog 0.3.310 or newer for the recent list interface.
+
 ## 0.1.2
 
 - Corrected the minimum Loog version to 0.2.301, the first release with

@@ -26,3 +26,7 @@ SHA-256 and runs from a private temporary folder that it removes as it starts;
 nothing is installed in the container. Only running containers are
 listed. The status bar shows the container at the start of its right side while
 connected.
+
+Folders that were opened also appear in Loog's recent list (the welcome screen and the
+project menu), labeled with this package's name. Choosing one connects to its
+container and opens that folder; removing it from the list forgets the folder here.
