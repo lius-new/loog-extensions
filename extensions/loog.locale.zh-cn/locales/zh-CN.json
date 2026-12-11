@@ -643,5 +643,21 @@
   "Some resources could not load": "部分资源无法加载",
   "Could not change the file": "无法更改文件",
   "Could not load commits": "无法加载提交",
-  "Could not open the file": "无法打开文件"
+  "Could not open the file": "无法打开文件",
+
+  "File saver is not available": "文件保存功能不可用",
+  "Files changed while waiting for saves. Review the changes before closing.": "等待保存期间文件发生了变化。请在关闭前检查这些更改。",
+  "Files changed while saving. Review the remaining changes before closing.": "保存期间文件发生了变化。请在关闭前检查剩余的更改。",
+  "A resource save is still in progress. Close again when it finishes.": "仍有资源正在保存。请在完成后再次关闭。",
+  "A save is already waiting for the extensions": "已有一个保存操作正在等待扩展",
+  "There is no folder for extensions on this system": "此系统上没有可存放扩展的文件夹",
+  "Could not start the installation": "无法开始安装",
+  "{path} is already open in another tab": "{path} 已在另一个标签页中打开",
+  "Could not rename {path}: {error}": "无法重命名 {path}：{error}",
+  "Could not create {path}: {error}": "无法创建 {path}：{error}",
+  "Workspace folder is no longer available: {path}": "工作区文件夹已不可用：{path}",
+  "Could not reveal item: {error}": "无法显示该项目：{error}",
+  "Could not import {path}: {error}": "无法导入 {path}：{error}",
+  "Cannot uninstall {name}: {error}": "无法卸载 {name}：{error}",
+  "{name} was not installed by Loog; delete {place} yourself": "{name} 不是由 Loog 安装的，请自行删除 {place}"
 }
