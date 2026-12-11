@@ -674,6 +674,7 @@
   "The language servers are busy": "语言服务器正忙",
   "The language server failed: {reason}": "语言服务器出错：{reason}",
   "declaration": "声明",
+  "type definition": "类型定义",
   "implementation": "实现",
   "definition": "定义",
   "references": "引用",
