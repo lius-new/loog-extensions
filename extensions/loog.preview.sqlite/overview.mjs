@@ -7,7 +7,7 @@ import {createCanvas} from '@napi-rs/canvas';
 import {clipText, fill, roundRect, text, type} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
-import {clamp, colors, countText, number, paintTip, sizeText, TipTimer, wheelDistance} from './ui.mjs';
+import {clamp, countText, number, paintTip, sizeText, TipTimer, wheelDistance} from './ui.mjs';
 
 const pad = 18;
 const gap = 12;
@@ -23,7 +23,6 @@ const chipIcon = 12; // the width the icon of a chip takes
 const maxColumns = 4;
 const longText = 40; // a column with a longer text in its first rows is left out of a card
 const autoCount = 5_000_000; // tables whose estimate is no more than this are counted without being asked
-const hoverBorder = '#343947';
 
 export class Overview {
   constructor(database, {name, size}) {
@@ -86,12 +85,12 @@ export class Overview {
   }
 
   /** Draws the tip for the cut-off name under the pointer, in the window's coordinates. `origin` is where the page is. */
-  paintTip(context, origin, window) {
+  paintTip(context, origin, window, colors) {
     if (!this.hover) this.timer.leave();
     const item = this.timer.showing && this.pointerAt ? this.overAt(this.pointerAt.x, this.pointerAt.y) : null;
     if (!item) return;
     const top = origin.y + item.y - this.y;
-    paintTip(context, item.text, {x: origin.x + item.x, top, bottom: top + item.height}, window);
+    paintTip(context, item.text, {x: origin.x + item.x, top, bottom: top + item.height}, window, colors);
   }
 
   entry(name) {
@@ -292,7 +291,7 @@ export class Overview {
 
   // ---- drawing ----
 
-  paintCard(context, card) {
+  paintCard(context, card, colors) {
     const {entry, x, y, width, height} = card;
     const hovered = this.hover?.index === card.index;
     const sample = this.sample(entry.name);
@@ -307,7 +306,7 @@ export class Overview {
     fill(context, colors.line, x, y + headHeight - 1, width, 1);
     fill(context, colors.line, x, y + headHeight + bodyHeight, width, 1);
     context.restore();
-    context.strokeStyle = hovered ? hoverBorder : colors.line;
+    context.strokeStyle = hovered ? colors.hoverBorder : colors.line;
     context.lineWidth = 1;
     if (view) context.setLineDash([4, 3]);
     roundRect(context, x + .5, y + .5, width - 1, height - 1, 7.5);
@@ -355,7 +354,7 @@ export class Overview {
     card.chips.forEach((chip, index) => {
       const lit = this.hover?.kind === 'chip' && this.hover.index === card.index && this.hover.chip === index;
       if (lit) fill(context, colors.hover, chip.x, chip.y, chip.width, chip.height);
-      context.strokeStyle = lit ? hoverBorder : colors.line;
+      context.strokeStyle = lit ? colors.hoverBorder : colors.line;
       roundRect(context, chip.x + .5, chip.y + .5, chip.width - 1, chip.height - 1, 10);
       context.stroke();
       type(context, 11);
@@ -369,7 +368,7 @@ export class Overview {
     });
   }
 
-  paint(context, size) {
+  paint(context, size, colors) {
     const {width, height} = size;
     const plan = this.plan(width);
     this.y = clamp(this.y, Math.max(0, plan.height - height));
@@ -393,9 +392,9 @@ export class Overview {
       pad, pad + 26, width - pad * 2);
     for (const card of plan.cards) {
       if (card.y + card.height - this.y < 0 || card.y - this.y > height) continue;
-      this.paintCard(context, card);
+      this.paintCard(context, card, colors);
     }
     context.restore();
-    paintThumb(context, this.bars(size, plan), true, width, this.drag !== null);
+    paintThumb(context, this.bars(size, plan), true, width, this.drag !== null, colors);
   }
 }

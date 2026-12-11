@@ -5,7 +5,7 @@ import {after, test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
-import {frames, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, previewTheme, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
 import {makeDatabase, shopDatabase} from './fixture.mjs';
 
@@ -59,6 +59,30 @@ test('opens the file by path, draws the overview first and names it in the statu
   assert.equal(first.wake, 30);
   // Nothing at all is written to stderr: the engine's warning is turned off by the manifest's flag.
   assert.equal(result.stderr.toString(), '');
+});
+
+test('the open SQLite view repaints the navigator and grid when the host switches themes', () => {
+  const first = previewTheme({background: '#EBE4E8', panel: '#D9DEDA'});
+  const next = previewTheme({background: '#212A26', panel: '#303449', foreground: '#FCFCFC'});
+  const result = runWorker(extension, {
+    file: shop.file, open: {viewport, theme: first},
+    events: [openPage('customers'), {kind: 'theme', theme: next}],
+    flags: ['--no-warnings'], timeout: 30_000, maxBuffer: 12 * 1024 * 1024,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [overview, table, themedTable] = frames(result.stdout);
+  const pixel = (frame, x, y) => {
+    const i = (y * frame.width + x) * 4;
+    return Array.from(frame.data.subarray(i, i + 4));
+  };
+  assert.deepEqual(pixel(overview, 3, 510), [218, 222, 217, 255]);
+  assert.deepEqual(pixel(table, 3, 510), [218, 222, 217, 255]);
+  assert.deepEqual(pixel(themedTable, 3, 510), [73, 52, 48, 255]);
+  assert.deepEqual(pixel(table, 880, 40), [232, 228, 235, 255]);
+  assert.deepEqual(pixel(themedTable, 880, 40), [38, 42, 33, 255]);
+  assert.match(details([table]), /^customers/);
+  assert.equal(themedTable.status, undefined);
 });
 
 test('the counts of the overview come one table at a time, and the timer stops when they are done', () => {

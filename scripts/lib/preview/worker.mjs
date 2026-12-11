@@ -1,6 +1,7 @@
 import {once} from 'node:events';
 import {closeSync, fstatSync, openSync, readSync} from 'node:fs';
 import {stdin, stdout} from 'node:process';
+import {colors, normalizeTheme} from './chrome.mjs';
 import {formatLocation, parseTarget} from './link.mjs';
 
 const reader = stdin[Symbol.asyncIterator]();
@@ -181,10 +182,13 @@ export async function runPreview(createView) {
     const open = await receive();
     if (open?.kind !== 'open' || open.protocol !== 2) throw new Error('Invalid preview request.');
     const size = viewport(open.viewport);
+    // COMPAT(preview-theme): Older v2 hosts omit the palette. Keep the original colors until
+    // the host provides a supported theme packet. No removal is scheduled.
+    const palette = normalizeTheme(open.theme) ?? colors;
     const source = openSource(open.source);
     let view;
     try {
-      view = await createView(source, size);
+      view = await createView(source, size, palette);
     } catch (error) {
       source.close();
       throw error;
@@ -195,6 +199,7 @@ export async function runPreview(createView) {
         links: open.deeplinks === true, location: ''};
       // What the host supports, for a view that changes how it works without it.
       view.host = {ticks: ui.ticks, copy: ui.copy, paste: ui.paste, links: ui.links};
+      view.colors = palette;
       // The place a link named when it opened the file. A view that cannot go to places has no `goto`.
       if (ui.links && typeof open.target === 'string') await view.goto?.(parseTarget(open.target));
       await render(view, true, ui);
@@ -202,6 +207,13 @@ export async function runPreview(createView) {
         if (event.kind === 'resize') {
           view.resize(viewport(event.viewport));
           await render(view, true, ui);
+        } else if (event.kind === 'theme') {
+          const next = normalizeTheme(event.theme);
+          if (next) {
+            view.colors = next;
+            await view.themeChanged?.();
+          }
+          await render(view, Boolean(next), ui);
         } else if (event.kind === 'ui') {
           const handler = event.event === 'click' ? ui.handlers.get(event.id) : undefined;
           await render(view, Boolean(handler?.()), ui);

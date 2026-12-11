@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.xlsx",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "name": "Excel Preview",
   "publisher": "Loog",
   "description": "Read Excel workbooks as tables in the editor.",
@@ -12,12 +12,12 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": {"loog": ">=0.3.306"},
+  "engines": {"loog": ">=0.3.309"},
   "requires": ["loog.runtime.node@^0.1.2"],
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 2, "deeplinks": true, "extensions": ["xlsx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"], "label": "Spreadsheet"}
+      {"protocol": 2, "deeplinks": true, "theme": true, "extensions": ["xlsx"], "program": "${runtime.node}/node", "args": ["${extension}/render.mjs"], "label": "Spreadsheet"}
     ]
   }
 }

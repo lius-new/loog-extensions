@@ -3,7 +3,7 @@
 import {createCanvas} from '@napi-rs/canvas';
 import {fill, roundRect, text, type} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
-import {colors, inside} from './ui.mjs';
+import {inside} from './ui.mjs';
 
 export const headerHeight = 38;
 const buttonSize = 26;
@@ -63,7 +63,7 @@ export class Header {
     return null;
   }
 
-  paint(context, width, state) {
+  paint(context, width, state, colors) {
     const layout = this.layout(width, state);
     fill(context, colors.surface, 0, 0, width, headerHeight);
     fill(context, colors.line, 0, headerHeight - 1, width, 1);
@@ -123,7 +123,8 @@ export class Header {
       }
       type(context, 11);
       context.textAlign = 'center';
-      text(context, selected || this.hover === item.id ? colors.text : colors.muted, item.label, item.x + item.width / 2, middle, item.width);
+      const color = selected ? colors.selectedText : this.hover === item.id ? colors.text : colors.muted;
+      text(context, color, item.label, item.x + item.width / 2, middle, item.width);
     }
     context.textAlign = 'left';
     return layout;
@@ -186,7 +187,7 @@ export class Menu {
     return this.open && inside(this.layout(area).box, x, y);
   }
 
-  paint(context, area) {
+  paint(context, area, colors) {
     if (!this.open) return;
     const {box, rows} = this.layout(area);
     context.save();
@@ -215,10 +216,11 @@ export class Menu {
       }
       type(context, 12);
       context.textAlign = 'left';
-      text(context, colors.text, row.label, row.x + 9, row.y + row.height / 2, row.width - 20 - (row.hint ? 70 : 0));
+      const selected = row.selected && !hovered;
+      text(context, selected ? colors.selectedText : colors.text, row.label, row.x + 9, row.y + row.height / 2, row.width - 20 - (row.hint ? 70 : 0));
       if (row.hint) {
         context.textAlign = 'right';
-        text(context, colors.faint, row.hint, row.x + row.width - 9, row.y + row.height / 2, 70);
+        text(context, selected && colors.themed ? colors.selectedText : colors.faint, row.hint, row.x + row.width - 9, row.y + row.height / 2, 70);
         context.textAlign = 'left';
       }
     }

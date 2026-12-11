@@ -7,7 +7,7 @@ import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
 import {DelimitedTable} from './table.mjs';
-import {frames, memorySource, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, memorySource, previewTheme, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -119,6 +119,26 @@ function launch(format, input, events = [], size = viewport, announce = {}) {
   assert.ifError(result.error);
   return result;
 }
+
+test('a host theme recolors the table while preserving its selected cell', () => {
+  const light = previewTheme({background: '#f2eeeb', selection: '#935b50'});
+  const dark = previewTheme({background: '#233145', foreground: '#e8e3da', selection: '#caad57', selectionForeground: '#29210a'});
+  const input = Buffer.from('Name,Amount\nZebra,2\nZinc,4\nPine,5\n');
+  const result = launch('csv', input, [
+    {kind: 'theme', theme: dark},
+    {kind: 'key', key: 'c', ctrl: true},
+  ], viewport, {theme: light, copy: true, deeplinks: true, target: 'row=2&column=1'});
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [initial, changed, copied] = frames(result.stdout);
+  const pixel = (frame, x, y) => [...frame.data.subarray((y * frame.width + x) * 4, (y * frame.width + x) * 4 + 4)];
+  assert.deepEqual(pixel(initial, 390, 180), [0xeb, 0xee, 0xf2, 255]);
+  assert.deepEqual(pixel(changed, 390, 180), [0x45, 0x31, 0x23, 255]);
+  assert.deepEqual(pixel(initial, 100, 41), [0x50, 0x5b, 0x93, 255]);
+  assert.deepEqual(pixel(changed, 100, 41), [0x57, 0xad, 0xca, 255]);
+  assert.equal(initial.location, 'row=2&column=1');
+  assert.equal(changed.location, undefined);
+  assert.equal(copied.copyText, 'Zebra');
+});
 
 test('packaged table keeps row one as headers while scrolling and sorting', () => {
   const lines = Array.from({length: 160}, (_, row) => `Name ${row},${row},Value ${row},Status ${row}`);

@@ -270,33 +270,43 @@ export class FindField {
     };
   }
 
-  paint(context, size, count) {
+  paint(context, size, count, palette = colors) {
     const {left, right, top, width, height, countWidth, inputWidth, displayed, selection, underline, caret} = this.layout(size, count);
     if (width <= 0) return;
     const y = top + height / 2;
     // Whatever was drawn before leaves its text alignment behind; the dock centres its labels.
     context.save();
     context.textAlign = 'left';
-    fill(context, colors.header, left, top, width, height);
-    context.strokeStyle = this.focused ? '#353846' : colors.line;
+    fill(context, palette.header, left, top, width, height);
+    context.strokeStyle = this.focused ? palette.focusBorder : palette.line;
     context.lineWidth = 1;
     context.strokeRect(left + .5, top + .5, width - 1, height - 1);
     type(context, 11);
     if (this.focused && selection) {
       const [from, to] = selection;
-      fill(context, colors.selected, left + 10 + from, top + 5, to - from + 1, 17);
+      fill(context, palette.selected, left + 10 + from, top + 5, to - from + 1, 17);
     }
-    text(context, displayed ? colors.text : colors.dim, displayed || 'Find', left + 10, y, inputWidth);
+    text(context, displayed ? palette.text : palette.dim, displayed || 'Find', left + 10, y, inputWidth);
+    if (this.focused && selection && palette.selectedText !== palette.text) {
+      const [from, to] = selection;
+      context.save();
+      context.beginPath();
+      context.rect(left + 10 + from, top + 5, to - from + 1, 17);
+      context.clip();
+      fill(context, palette.selected, left + 10 + from, top + 5, to - from + 1, 17);
+      text(context, palette.selectedText, displayed, left + 10, y, inputWidth);
+      context.restore();
+    }
     if (underline) {
       const [from, to] = underline;
-      fill(context, colors.accent, left + 10 + from, top + 21, to - from, 1);
+      fill(context, palette.accent, left + 10 + from, top + 21, to - from, 1);
     }
-    if (this.focused && !selection && inputWidth > 0) fill(context, colors.accent, left + 10 + caret, top + 6, 1, 15);
+    if (this.focused && !selection && inputWidth > 0) fill(context, palette.accent, left + 10 + caret, top + 6, 1, 15);
     context.textAlign = 'right';
-    text(context, colors.muted, count, right - 59, y, countWidth);
+    text(context, palette.muted, count, right - 59, y, countWidth);
     context.textAlign = 'left';
     for (const [offset, icon] of [[48, 'up'], [29, 'down'], [10, 'close']]) {
-      if (right - offset >= left + 5) drawIcon(context, icon, right - offset, y, colors.muted);
+      if (right - offset >= left + 5) drawIcon(context, icon, right - offset, y, palette.muted);
     }
     context.restore();
   }

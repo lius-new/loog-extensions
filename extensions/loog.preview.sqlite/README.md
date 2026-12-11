@@ -108,4 +108,4 @@ Copy Loog Link in the tab menu (or the L key where the preview has a link button
 
 The tab's context menu, the file tree's context menu and the command palette offer **Open as Text**, and
 then **Open as Database** to come back. The option is there while this extension is installed and enabled.
-Needs Loog 0.3.306 or later.
+Needs Loog 0.3.309 or later.

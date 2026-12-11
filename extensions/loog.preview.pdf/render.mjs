@@ -72,9 +72,10 @@ function drawPage(page, canvas, context, viewport, x, y) {
 }
 
 class PdfView {
-  constructor(document, size, task, labels, sizes) {
+  constructor(document, size, task, labels, sizes, palette = colors) {
     this.document = document;
     this.size = size;
+    this.colors = palette;
     this.task = task;
     this.labels = labels;
     this.column = new Column(sizes);
@@ -434,6 +435,10 @@ class PdfView {
 
   // ---- drawing ----
 
+  themeChanged() {
+    this.base = null; // The page and thumbnail bitmaps contain only document colors.
+  }
+
   async thumbnail(number) {
     const cached = this.thumbnails.get(number);
     if (cached) {
@@ -457,8 +462,11 @@ class PdfView {
 
   async paintRail(context, width, height) {
     if (!width) return;
-    fill(context, colors.surface, 0, 0, width, height);
-    fill(context, colors.line, width - 1, 0, 1, height);
+    const palette = this.colors;
+    // COMPAT(preview-theme): Hosts without theme messages keep the original rail surface.
+    // The host panel color replaces it when provided. No removal is scheduled.
+    fill(context, palette.themed ? palette.chrome : palette.surface, 0, 0, width, height);
+    fill(context, palette.line, width - 1, 0, 1, height);
     if (width < 18) return;
     const current = this.page;
     const first = Math.max(0, Math.floor((this.railOffset - railPadding) / thumbHeight));
@@ -478,17 +486,17 @@ class PdfView {
         const h = Math.max(1, Math.round(thumbnail.height * scale));
         const left = Math.round((width - w) / 2);
         const y = Math.round(top + (83 - h) / 2);
-        fill(context, selected ? colors.accent : colors.line, left - 2, y - 2, w + 4, h + 4);
+        fill(context, selected ? palette.accent : palette.line, left - 2, y - 2, w + 4, h + 4);
         context.drawImage(thumbnail, left, y, w, h);
       }
       type(context, 11, selected ? 600 : 400);
       const ordinal = String(number).padStart(2, '0');
       const title = this.labels?.[index];
       const caption = title && title !== String(number) && title !== ordinal ? ordinal + ' ' + title : ordinal;
-      text(context, selected ? colors.accent : colors.muted, caption, width / 2, top + 96, width - 12);
+      text(context, selected ? palette.accent : palette.muted, caption, width / 2, top + 96, width - 12);
     }
     // An overlay bar like the tables': no track and no space of its own, lighter while it is held.
-    paintThumb(context, this.railBar, true, width - 1, this.drag?.type === 'bar');
+    paintThumb(context, this.railBar, true, width - 1, this.drag?.type === 'bar', palette);
     context.restore();
   }
 
@@ -566,7 +574,7 @@ class PdfView {
     const {width, height} = this.size;
     const canvas = createCanvas(width, height);
     const context = canvas.getContext('2d');
-    fill(context, colors.stage, 0, 0, width, height);
+    fill(context, this.colors.stage, 0, 0, width, height);
     const rail = this.railWidth;
     await this.paintPages(canvas, context, rail, width - rail, height);
     this.followRail();
@@ -582,7 +590,7 @@ class PdfView {
     const context = canvas.getContext('2d');
     context.drawImage(this.base, 0, 0);
     // The dock, or the mark at the edge that tells where it is while it is hidden.
-    this.dock.paint(context, this.size, this.dockState());
+    this.dock.paint(context, this.size, this.dockState(), this.colors);
     return context.getImageData(0, 0, width, height).data;
   }
 
@@ -610,7 +618,7 @@ class SourceRanges extends PDFDataRangeTransport {
   }
 }
 
-await runPreview(async (source, size) => {
+await runPreview(async (source, size, palette) => {
   const task = getDocument({
     range: new SourceRanges(source),
     disableAutoFetch: true,
@@ -627,7 +635,7 @@ await runPreview(async (source, size) => {
   try {
     const document = await task.promise;
     const labels = await document.getPageLabels().catch(() => null);
-    return new PdfView(document, size, task, labels, await measureAll(document));
+    return new PdfView(document, size, task, labels, await measureAll(document), palette);
   } catch (error) {
     await task.destroy();
     if (error.name === 'PasswordException') throw new Error('Password-protected PDFs cannot be previewed.');

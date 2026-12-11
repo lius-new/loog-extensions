@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Follow Loog's current theme in the spreadsheet grid, sheet tabs, and Find controls, including when the preview is already open. Requires Loog 0.3.309 or later.
+
 ## 0.3.0
 
 - Removed the limits on the size of a workbook: 128 MiB of expanded XML and 4096 parts. A worksheet of a million rows opens in about a second.

@@ -5,7 +5,7 @@
 import {createCanvas} from '@napi-rs/canvas';
 import {fill, roundRect, text, type} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
-import {colors, inside, paintButton, wheelDistance} from './ui.mjs';
+import {inside, paintButton, wheelDistance} from './ui.mjs';
 
 const cardWidth = 200;
 const head = 30;
@@ -311,32 +311,32 @@ export class Diagram {
 
   // ---- drawing ----
 
-  paint(context, size) {
+  paint(context, size, colors) {
     const {width, height} = size;
     const stage = this.stage(size);
     const view = this.place(size);
     fill(context, colors.surface, 0, 0, width, height);
-    this.paintBar(context, size);
+    this.paintBar(context, size, colors);
     context.save();
     context.beginPath();
     context.rect(0, stage.y, stage.width, stage.height);
     context.clip();
-    fill(context, '#0e0f13', 0, stage.y, stage.width, stage.height);
-    context.fillStyle = '#1b1e27';
+    fill(context, colors.map, 0, stage.y, stage.width, stage.height);
+    context.fillStyle = colors.dot;
     for (let dx = 11; dx < width; dx += 22) for (let dy = stage.y + 11; dy < height; dy += 22) context.fillRect(dx, dy, 1.5, 1.5);
     context.translate(view.x, stage.y + view.y);
     context.scale(view.k, view.k);
     const connected = this.connected();
-    for (const edge of this.overview.edges) this.paintEdge(context, edge);
-    for (const card of this.cards.values()) this.paintCard(context, card, connected);
+    for (const edge of this.overview.edges) this.paintEdge(context, edge, colors);
+    for (const card of this.cards.values()) this.paintCard(context, card, connected, colors);
     context.restore();
   }
 
-  paintEdge(context, edge) {
+  paintEdge(context, edge, colors) {
     const {sx, y1, ex, y2, c1, c2} = this.edgePath(edge);
     const hot = this.hot(edge);
     const dim = this.sel !== null && !hot;
-    const color = hot ? colors.accent : '#3b4050';
+    const color = hot ? colors.accent : colors.edge;
     context.save();
     context.globalAlpha = dim ? 0.35 : 1;
     context.strokeStyle = color;
@@ -354,7 +354,7 @@ export class Diagram {
     context.restore();
   }
 
-  paintCard(context, card, connected) {
+  paintCard(context, card, connected, colors) {
     const {name, x, y, height} = card;
     const entry = this.overview.entry(name);
     const dim = this.sel !== null && !connected.has(name);
@@ -378,7 +378,7 @@ export class Diagram {
     context.restore();
     context.save();
     context.globalAlpha = dim ? 0.5 : 1;
-    context.strokeStyle = this.hover === name ? '#343947' : colors.line;
+    context.strokeStyle = this.hover === name ? colors.hoverBorder : colors.line;
     context.lineWidth = 1;
     if (entry.type === 'view') context.setLineDash([4, 3]);
     roundRect(context, x + .5, y + .5, cardWidth - 1, height - 1, 7.5);
@@ -386,36 +386,38 @@ export class Diagram {
     context.setLineDash([]);
     context.textAlign = 'left';
     type(context, 12, 700);
-    text(context, colors.text, name, x + 10, y + head / 2, cardWidth - 70);
+    const titleColor = selected ? colors.selectedText : colors.text;
+    const detailColor = selected && colors.themed ? colors.selectedText : colors.faint;
+    text(context, titleColor, name, x + 10, y + head / 2, cardWidth - 70);
     type(context, 10.5);
     context.textAlign = 'right';
-    text(context, colors.faint, entry.type === 'view' ? 'view' : this.overview.rowsText(entry), x + cardWidth - 10, y + head / 2, 60);
+    text(context, detailColor, entry.type === 'view' ? 'view' : this.overview.rowsText(entry), x + cardWidth - 10, y + head / 2, 60);
     context.textAlign = 'left';
     const columns = this.columnsOf(name);
     const links = new Set(this.overview.edges.filter(edge => edge.from === name).flatMap(edge => edge.columns));
     columns.slice(0, shownRows).forEach((column, index) => {
       const middle = y + head + index * row + row / 2;
       type(context, 11);
-      text(context, colors.muted, column.name, x + 10, middle, cardWidth - 90);
+      text(context, selected && colors.themed ? colors.selectedText : colors.muted, column.name, x + 10, middle, cardWidth - 90);
       let at = x + 10 + Math.min(context.measureText(column.name).width, cardWidth - 90) + 5;
       type(context, 9);
       for (const tag of [column.key ? 'PK' : '', links.has(column.name) ? 'FK' : ''].filter(Boolean)) {
-        text(context, colors.soft, tag, at, middle, 20);
+        text(context, selected && colors.themed ? colors.selectedText : colors.soft, tag, at, middle, 20);
         at += context.measureText(tag).width + 4;
       }
       type(context, 10);
       context.textAlign = 'right';
-      text(context, colors.faint, column.type.toLowerCase(), x + cardWidth - 10, middle, 60);
+      text(context, detailColor, column.type.toLowerCase(), x + cardWidth - 10, middle, 60);
       context.textAlign = 'left';
     });
     if (columns.length > shownRows) {
       type(context, 10);
-      text(context, colors.faint, `+ ${columns.length - shownRows} more`, x + 10, y + head + shownRows * row + row / 2, cardWidth - 20);
+      text(context, detailColor, `+ ${columns.length - shownRows} more`, x + 10, y + head + shownRows * row + row / 2, cardWidth - 20);
     }
     context.restore();
   }
 
-  paintBar(context, size) {
+  paintBar(context, size, colors) {
     const {width} = size;
     const bar = this.bar(size);
     fill(context, colors.chrome, 0, 0, width, barHeight);
@@ -445,7 +447,7 @@ export class Diagram {
       part(`points to ${entry.to.join(', ') || 'nothing'}`, colors.soft);
       part(`referenced by ${entry.by.join(', ') || 'nothing'}`, colors.soft);
     }
-    if (bar.open) paintButton(context, bar.open, 'Open table', this.hover === 'open');
+    if (bar.open) paintButton(context, bar.open, 'Open table', this.hover === 'open', colors);
     const button = (box, icon, id) => {
       if (this.hover === id) {
         context.fillStyle = colors.hover;

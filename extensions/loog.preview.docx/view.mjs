@@ -1,7 +1,7 @@
 // The Word preview: the pages of a document in one scrolling column, a sidebar that lists the pages or the
 // headings, the floating dock the PDF preview has, and Find. Everything is drawn into the frame.
 import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas';
-import {colors, fill, text, type} from './chrome.mjs';
+import {colors, fill, text, type, withAlpha} from './chrome.mjs';
 import {Column, MARGIN, PAD, pageAt} from './column.mjs';
 import {Dock} from './dock.mjs';
 import {FindField} from './find.mjs';
@@ -91,9 +91,10 @@ export class TextEnv {
 // ---- the view ----
 
 export class DocxView {
-  constructor(model, size) {
+  constructor(model, size, palette = colors) {
     this.model = model;
     this.size = size;
+    this.colors = palette;
     this.env = new TextEnv();
     this.layout = layoutDocument(model, this.env);
     this.pages = this.layout.pages;
@@ -1115,6 +1116,10 @@ export class DocxView {
 
   // ---- drawing a page ----
 
+  themeChanged() {
+    this.base = null; // The page and thumbnail bitmaps contain only document colors.
+  }
+
   async picture(ref) {
     const cached = this.images.get(ref);
     if (cached !== undefined) {
@@ -1209,7 +1214,10 @@ export class DocxView {
     const range = this.range;
     if (!range) return;
     const paragraphs = this.layout.paragraphs;
-    context.fillStyle = 'rgba(99, 110, 231, .34)';
+    // COMPAT(preview-theme): Keep the original selection tint until a host supplies
+    // the editor theme's accent. No removal is scheduled.
+    const palette = this.colors;
+    context.fillStyle = palette.themed ? withAlpha(palette.accent, .34) : 'rgba(99, 110, 231, .34)';
     for (const {item, top, bottom} of this.textBoxes(index)) {
       if (item.para < range.start.para || item.para > range.end.para) continue;
       const from = Math.max(item.para === range.start.para ? range.start.off : 0, item.off);
@@ -1244,20 +1252,21 @@ export class DocxView {
     if (!this.matches.length) return;
     const pieces = this.matchesOnPages().get(index);
     if (!pieces) return;
+    const palette = this.colors;
     for (const piece of pieces) {
       const left = x + piece.x * scale;
       const top = y + piece.top * scale;
       const width = Math.max(1, piece.w * scale);
       const height = piece.h * scale;
       const current = piece.index === this.current;
-      fill(context, current ? '#775628' : '#493b26', left, top, width, height);
+      fill(context, current ? palette.currentMatch : palette.match, left, top, width, height);
       if (current) {
-        context.strokeStyle = '#e1a94f';
+        context.strokeStyle = palette.warning;
         context.lineWidth = 1;
         context.strokeRect(Math.round(left) + .5, Math.round(top) + .5, Math.max(0, Math.round(width) - 1), Math.max(0, Math.round(height) - 1));
       }
       context.font = this.env.font(piece.rp, piece.size * scale);
-      context.fillStyle = '#ffe5af';
+      context.fillStyle = current ? palette.currentMatchText : palette.matchText;
       context.fillText(piece.text, left, y + piece.baseline * scale);
     }
   }
@@ -1326,27 +1335,32 @@ export class DocxView {
 
   async paintRail(context, width, height) {
     if (!width) return;
+    const palette = this.colors;
+    // COMPAT(preview-theme): Hosts without theme messages keep the original rail surface.
+    // The host panel color replaces it when provided. No removal is scheduled.
+    const surface = palette.themed ? palette.chrome : palette.surface;
     if (this.overlay) {
       context.save();
       context.shadowColor = 'rgba(0,0,0,.55)';
       context.shadowBlur = 28;
       context.shadowOffsetX = 8;
-      fill(context, colors.surface, 0, 0, width, height);
+      fill(context, surface, 0, 0, width, height);
       context.restore();
     }
-    fill(context, colors.surface, 0, 0, width, height);
-    fill(context, colors.line, width - 1, 0, 1, height);
+    fill(context, surface, 0, 0, width, height);
+    fill(context, palette.line, width - 1, 0, 1, height);
     if (width < 18) return;
     context.save();
     clip(context, 0, 0, width - 1, height);
     if (this.mode === 'outline') this.paintOutline(context, width, height);
     else await this.paintThumbnails(context, width, height);
     // An overlay bar like the tables': no track and no space of its own, lighter while it is held.
-    paintThumb(context, this.railBar, true, width - 1, this.drag?.type === 'bar');
+    paintThumb(context, this.railBar, true, width - 1, this.drag?.type === 'bar', palette);
     context.restore();
   }
 
   async paintThumbnails(context, width, height) {
+    const palette = this.colors;
     this.followRail();
     const current = this.page;
     const first = Math.max(0, Math.floor((this.railOffset - railPadding) / thumbHeight));
@@ -1363,15 +1377,23 @@ export class DocxView {
         const h = Math.max(1, Math.round(thumbnail.height * scale));
         const left = Math.round((width - w) / 2);
         const y = Math.round(top + (83 - h) / 2);
-        fill(context, selected ? colors.accent : colors.line, left - 2, y - 2, w + 4, h + 4);
+        fill(context, selected ? palette.accent : palette.line, left - 2, y - 2, w + 4, h + 4);
         context.drawImage(thumbnail, left, y, w, h);
       }
       type(context, 11, selected ? 600 : 400);
-      text(context, selected ? colors.accent : colors.muted, String(number).padStart(2, '0'), width / 2, top + 96, width - 12);
+      text(context, selected ? palette.accent : palette.muted, String(number).padStart(2, '0'), width / 2, top + 96, width - 12);
     }
   }
 
   paintOutline(context, width, height) {
+    const palette = this.colors;
+    // COMPAT(preview-theme): Retain the original outline look on hosts that send no theme.
+    // A host theme supplies the interactive colors instead. No removal is scheduled.
+    const selected = palette.themed ? palette.selected : '#1f232d';
+    const hover = palette.themed ? palette.hover : '#1a1d24';
+    const selectedText = palette.themed ? palette.selectedText : '#d4d4d8';
+    const selectedDim = palette.themed ? palette.selectedText : palette.dim;
+    const pageNumber = palette.themed ? palette.dim : '#52525b';
     const rows = this.outlineRows;
     const current = this.currentHeading;
     // A heading inside a folded one stands for it.
@@ -1386,7 +1408,7 @@ export class DocxView {
     for (let position = first; position < last; position++) {
       const {index, heading, children} = rows[position];
       const top = railPadding + position * rowHeight - this.outlineOffset;
-      const lit = index === active ? '#1f232d' : index === hovered ? '#1a1d24' : null;
+      const lit = index === active ? selected : index === hovered ? hover : null;
       if (lit) {
         context.fillStyle = lit;
         context.beginPath();
@@ -1396,16 +1418,17 @@ export class DocxView {
       const indent = (heading.level - 1) * 18;
       // The fold arrow is always there for a heading that has subheadings, not only under the pointer.
       if (children) {
-        drawIcon(context, this.folded.has(index) ? 'right' : 'down', 22 + indent - 6, top + rowHeight / 2, colors.dim, 1.2, .9);
+        const color = index === active ? selectedDim : palette.dim;
+        drawIcon(context, this.folded.has(index) ? 'right' : 'down', 22 + indent - 6, top + rowHeight / 2, color, 1.2, .9);
       }
       type(context, 12, 400);
       const label = (heading.text.length > 160 ? heading.text.slice(0, 160) : heading.text);
-      const color = index === active ? '#d4d4d8' : heading.level === 1 ? colors.muted : colors.dim;
+      const color = index === active ? selectedText : heading.level === 1 ? palette.muted : palette.dim;
       type(context, 10.5, 400);
       context.textAlign = 'right';
       const number = String(heading.page + 1);
       const numberWidth = context.measureText(number).width;
-      text(context, index === active ? colors.dim : '#52525b', number, width - 20, top + rowHeight / 2, numberWidth + 2);
+      text(context, index === active ? selectedDim : pageNumber, number, width - 20, top + rowHeight / 2, numberWidth + 2);
       type(context, 12, 400);
       context.textAlign = 'left';
       text(context, color, label, 30 + indent, top + rowHeight / 2, width - 30 - indent - numberWidth - 34);
@@ -1425,7 +1448,7 @@ export class DocxView {
     const {width, height} = this.size;
     const canvas = createCanvas(width, height);
     const context = canvas.getContext('2d');
-    fill(context, colors.stage, 0, 0, width, height);
+    fill(context, this.colors.stage, 0, 0, width, height);
     await this.paintPages(canvas, context);
     this.base = canvas;
     this.baseKey = this.baseState;
@@ -1439,8 +1462,8 @@ export class DocxView {
     context.drawImage(this.base, 0, 0);
     await this.paintRail(context, this.railWidth, height);
     // The dock, or the mark at the edge that tells where it is while it is hidden.
-    this.dock.paint(context, this.size, this.dockState());
-    if (this.field.open) this.field.paint(context, this.size, this.findCount);
+    this.dock.paint(context, this.size, this.dockState(), this.colors);
+    if (this.field.open) this.field.paint(context, this.size, this.findCount, this.colors);
     return context.getImageData(0, 0, width, height).data;
   }
 }

@@ -1,7 +1,19 @@
 // What the parts of the SQLite preview have in common: colours, number formats and small drawing helpers.
-import {clipText, colors as base, fill, roundRect, text, type} from './chrome.mjs';
+import {clipText, fill, roundRect, text, type} from './chrome.mjs';
 
-export const colors = {...base, hover: '#1a1d24', sel: '#1f232d', link: '#c7ccff', faint: '#52525b', soft: '#71717a'};
+export function sqliteColors(base) {
+  if (base.themed) return {
+    ...base, sel: base.selected, link: base.accent, faint: base.muted, soft: base.muted,
+    hoverBorder: base.accent, map: base.stage, dot: base.line, edge: base.muted, errorBorder: base.error,
+  };
+  // COMPAT(preview-theme-fallback): Preserve the existing SQLite appearance without
+  // a host palette. Use the resolved colors when provided; no removal is scheduled.
+  return {
+    ...base, hover: '#1a1d24', sel: '#1f232d', link: '#c7ccff', faint: '#52525b', soft: '#71717a',
+    hoverBorder: '#343947', map: '#0e0f13', dot: '#1b1e27', edge: '#3b4050',
+    selectedText: base.text, error: '#e08a8a', errorBorder: '#7a3d3d', warning: '#eab308',
+  };
+}
 
 const tipDelay = 450; // ms the pointer rests on a cut-off name before the full name shows
 
@@ -66,20 +78,20 @@ export class TipTimer {
  * Draws a tip with all of `value` in the window's coordinates. `anchor` is the row or cell it belongs to,
  * {x, top, bottom}: the tip goes under it, or over it when there is no room below.
  */
-export function paintTip(context, value, anchor, window) {
+export function paintTip(context, value, anchor, window, colors) {
   type(context, 11.5);
   const width = Math.min(window.width - 8, Math.ceil(context.measureText(value).width) + 20);
   const height = 24;
   let y = anchor.bottom + 2;
   if (y + height > window.height - 4) y = anchor.top - height - 2;
   const x = Math.max(4, Math.min(anchor.x, window.width - width - 4));
-  context.fillStyle = base.header;
+  context.fillStyle = colors.header;
   roundRect(context, x, y, width, height, 5);
   context.fill();
-  context.strokeStyle = base.line;
+  context.strokeStyle = colors.line;
   roundRect(context, x + .5, y + .5, width - 1, height - 1, 5);
   context.stroke();
-  clipText(context, base.text, value, x + 10, y + height / 2, width - 20);
+  clipText(context, colors.text, value, x + 10, y + height / 2, width - 20);
 }
 const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
@@ -107,9 +119,9 @@ export function countText(value, exact) {
 }
 
 /** A bordered button with a label, the way the record panel and the headers draw one. */
-export function paintButton(context, {x, y, width, height}, label, hovered) {
+export function paintButton(context, {x, y, width, height}, label, hovered, colors) {
   fill(context, hovered ? colors.hover : colors.surface, x, y, width, height);
-  context.strokeStyle = hovered ? '#343947' : colors.line;
+  context.strokeStyle = hovered ? colors.hoverBorder : colors.line;
   context.lineWidth = 1;
   roundRect(context, x + .5, y + .5, width - 1, height - 1, 5);
   context.stroke();
@@ -120,14 +132,14 @@ export function paintButton(context, {x, y, width, height}, label, hovered) {
 }
 
 /** A small heading in capitals, like TABLES. */
-export function paintHeading(context, label, x, y, width) {
+export function paintHeading(context, label, x, y, width, colors) {
   type(context, 10, 600);
   context.textAlign = 'left';
   text(context, colors.faint, label.toUpperCase(), x, y, width);
 }
 
 /** A rounded box with a border. */
-export function paintBox(context, {x, y, width, height}, background, border = colors.line, radius = 8) {
+export function paintBox(context, {x, y, width, height}, background, border, radius = 8) {
   context.fillStyle = background;
   roundRect(context, x, y, width, height, radius);
   context.fill();

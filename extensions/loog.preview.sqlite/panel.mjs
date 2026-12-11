@@ -3,11 +3,11 @@
 // one, shows that record in the panel; Back returns. The panel keeps the trail it has followed.
 import {createCanvas} from '@napi-rs/canvas';
 import {wrapLines} from './cell-peek.mjs';
-import {fill, text, type} from './chrome.mjs';
+import {fill, text, type, withAlpha} from './chrome.mjs';
 import {quote} from './database.mjs';
 import {drawIcon} from './icons.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
-import {clamp, colors, number, paintBox, paintButton, paintHeading, wheelDistance} from './ui.mjs';
+import {clamp, number, paintBox, paintButton, paintHeading, wheelDistance} from './ui.mjs';
 
 const header = 46;
 const pad = 14;
@@ -334,7 +334,7 @@ export class RecordPanel {
   // ---- drawing ----
 
   /** Paints into `context` with the panel's top-left at `rect`. */
-  paint(context, rect) {
+  paint(context, rect, colors) {
     const {x, y: top, width, height} = rect;
     const layout = this.layout(width, height);
     const body = Math.max(0, height - header);
@@ -359,7 +359,7 @@ export class RecordPanel {
     text(context, colors.faint, entry.table, titleX, 16, show.x - titleX - 8);
     type(context, 13, 700);
     text(context, colors.text, entry.title, titleX, 32, show.x - titleX - 8);
-    paintButton(context, show, 'Show in table', hoverBar('show'));
+    paintButton(context, show, 'Show in table', hoverBar('show'), colors);
     if (hoverBar('close')) fill(context, colors.hover, close.x, close.y, close.width, close.height);
     drawIcon(context, 'close', close.x + 13, close.y + 13, colors.muted);
     // The body
@@ -371,10 +371,10 @@ export class RecordPanel {
     context.textAlign = 'left';
     for (const item of layout.items) {
       if (item.y + item.height - this.y < 0 || item.y - this.y > body) continue;
-      this.paintItem(context, item, width, layout);
+      this.paintItem(context, item, width, layout, colors);
     }
     context.restore();
-    paintThumb(context, scrollbar(header, body, body, layout.height, this.y), true, width, this.drag !== null);
+    paintThumb(context, scrollbar(header, body, body, layout.height, this.y), true, width, this.drag !== null, colors);
     context.restore();
   }
 
@@ -385,12 +385,12 @@ export class RecordPanel {
     return hit?.item === item && (part === undefined || hit.part === part);
   }
 
-  paintItem(context, item, width, layout) {
+  paintItem(context, item, width, layout, colors) {
     const inner = layout.inner;
     context.textAlign = 'left';
     switch (item.type) {
       case 'heading':
-        paintHeading(context, item.label, pad, item.y + 8, inner);
+        paintHeading(context, item.label, pad, item.y + 8, inner, colors);
         break;
       case 'field': {
         if (item.target && this.hovered(item)) fill(context, colors.hover, 1, item.y - 2, width - 1, item.height - 6);
@@ -409,10 +409,10 @@ export class RecordPanel {
           text(context, colors.soft, item.target.table, pad, valueY + lineHeight / 2, 120);
           const prefix = context.measureText(item.target.table).width + 6;
           type(context, 12);
-          const color = item.state === 'missing' ? '#e08a8a' : colors.link;
+          const color = item.state === 'missing' ? colors.error : colors.link;
           text(context, color, item.target.name, pad + prefix, valueY + lineHeight / 2, Math.max(0, inner - prefix - 56));
           const nameWidth = Math.min(context.measureText(item.target.name).width, Math.max(0, inner - prefix - 56));
-          if (item.state === 'found') fill(context, 'rgba(199,204,255,.3)', pad + prefix, valueY + lineHeight / 2 + 7, nameWidth, 1);
+          if (item.state === 'found') fill(context, withAlpha(colors.link, .3), pad + prefix, valueY + lineHeight / 2 + 7, nameWidth, 1);
           type(context, 11);
           text(context, colors.soft, `#${item.value}`, pad + prefix + nameWidth + 6, valueY + lineHeight / 2, 50);
         } else if (item.json) {
@@ -428,7 +428,7 @@ export class RecordPanel {
       }
       case 'card': {
         const box = {x: pad, y: item.y, width: width - pad * 2, height: item.height};
-        paintBox(context, box, colors.surface);
+        paintBox(context, box, colors.surface, colors.line);
         type(context, 12);
         context.textAlign = 'left';
         drawIcon(context, 'table', pad + 16, item.y + 15, colors.soft, 1.2, 0.9);
@@ -447,12 +447,12 @@ export class RecordPanel {
         }
         if (item.lookupButton) {
           const button = {x: pad + item.lookupButton.x, y: item.y + item.lookupButton.y, width: item.lookupButton.width, height: item.lookupButton.height};
-          paintButton(context, button, 'Look up', this.hovered(item, 'lookup'));
+          paintButton(context, button, 'Look up', this.hovered(item, 'lookup'), colors);
         }
         item.rows.forEach((row, index) => {
           const hovered = this.hovered(item, `row${index}`);
           if (hovered) fill(context, colors.hover, pad + 1, item.y + row.y, width - pad * 2 - 2, 28);
-          fill(context, '#1a1d24', pad + 1, item.y + row.y + 27, width - pad * 2 - 2, 1);
+          fill(context, colors.hover, pad + 1, item.y + row.y + 27, width - pad * 2 - 2, 1);
           type(context, 12);
           const labelWidth = Math.min(context.measureText(row.label).width, inner * 0.62);
           text(context, colors.text, row.label, pad + 10, item.y + row.y + 14, labelWidth);

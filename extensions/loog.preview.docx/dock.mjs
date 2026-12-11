@@ -14,7 +14,9 @@ const REVEAL_MS = 1800; // shown once when the file opens
 const LEAVE_MS = 1200; // hide delay after the pointer is away from the edge
 const REST_MS = 3000; // hide delay for a pointer that rests at the edge
 
-const look = {
+// COMPAT(preview-theme): Keep the original dock chrome for hosts without a palette.
+// Hosts that send a theme supply these colors. No removal is scheduled.
+const legacyLook = {
   panel: 'rgba(20,22,27,.92)', hover: '#1a1d24', on: '#1f232d', onIcon: '#c7ccff',
   icon: colors.muted, off: '#52525b', text: '#d4d4d8', tip: '#08090b',
 };
@@ -192,19 +194,23 @@ export class Dock {
   }
 
   /** A short bar at the right edge, where the dock appears. */
-  paintMark(context, box, size) {
-    context.fillStyle = colors.scrollbar;
+  paintMark(context, box, size, palette) {
+    context.fillStyle = palette.scrollbar;
     round(context, size.width - 8, Math.round(box.y + box.height / 2 - 22), 4, 44, 2);
     context.fill();
   }
 
-  paint(context, size, state) {
+  paint(context, size, state, palette = colors) {
     const box = this.layout(size, state);
     if (!box) return;
     if (!this.visible) {
-      this.paintMark(context, box, size);
+      this.paintMark(context, box, size, palette);
       return;
     }
+    const look = palette.themed ? {
+      panel: palette.chrome, hover: palette.hover, on: palette.selected, onIcon: palette.selectedText,
+      icon: palette.muted, off: palette.dim, text: palette.text, tip: palette.header,
+    } : legacyLook;
     context.save();
     context.shadowColor = 'rgba(0,0,0,.5)';
     context.shadowBlur = 24;
@@ -213,11 +219,11 @@ export class Dock {
     round(context, box.x, box.y, box.width, box.height, 10);
     context.fill();
     context.restore();
-    context.strokeStyle = colors.line;
+    context.strokeStyle = palette.line;
     context.lineWidth = 1;
     round(context, box.x + .5, box.y + .5, box.width - 1, box.height - 1, 9.5);
     context.stroke();
-    for (const y of box.separators) fill(context, colors.line, box.x + 10, y, box.width - 20, 1);
+    for (const y of box.separators) fill(context, palette.line, box.x + 10, y, box.width - 20, 1);
     context.save(); // the labels are centred, and that must not outlast the dock
     context.textAlign = 'center';
     let tooltip = null;
@@ -228,13 +234,13 @@ export class Dock {
       if (item.kind === 'page') {
         type(context, 12, 400);
         text(context, look.text, item.current, cx, item.y + 11, item.w);
-        fill(context, colors.line, cx - 7, item.y + 22, 14, 1);
+        fill(context, palette.line, cx - 7, item.y + 22, 14, 1);
         type(context, 10.5, 400);
-        text(context, colors.dim, item.total, cx, item.y + 34, item.w);
+        text(context, palette.dim, item.total, cx, item.y + 34, item.w);
         continue;
       }
       if (hovered || item.on) {
-        context.fillStyle = hovered ? look.hover : look.on;
+        context.fillStyle = item.on && (!hovered || palette.themed) ? look.on : look.hover;
         round(context, item.x, item.y, item.w, item.h, 5);
         context.fill();
       }
@@ -246,11 +252,11 @@ export class Dock {
       }
       if (hovered && item.tip) tooltip = item;
     }
-    if (tooltip) this.paintTip(context, tooltip);
+    if (tooltip) this.paintTip(context, tooltip, palette, look);
     context.restore();
   }
 
-  paintTip(context, item) {
+  paintTip(context, item, palette, look) {
     type(context, 11, 400);
     context.textAlign = 'left';
     const width = Math.ceil(context.measureText(item.tip).width) + 16;
@@ -259,7 +265,7 @@ export class Dock {
     context.fillStyle = look.tip;
     round(context, x, y, width, 20, 5);
     context.fill();
-    context.strokeStyle = colors.line;
+    context.strokeStyle = palette.line;
     round(context, x + .5, y + .5, width - 1, 19, 4.5);
     context.stroke();
     text(context, look.text, item.tip, x + 8, y + 10, width - 12);

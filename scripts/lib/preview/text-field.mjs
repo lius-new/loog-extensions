@@ -1,7 +1,7 @@
 // A single-line text field drawn by a preview: the text, a caret and a selection, edited by keys,
 // the system clipboard and input methods. A view keeps the box it sits in; the field keeps the
 // text. Anything that is not editing (Enter, Escape) goes back to the view as a word.
-import {colors, fill, text, type} from './chrome.mjs';
+import {colors as defaultColors, fill, inputText, type} from './chrome.mjs';
 
 const between = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -164,7 +164,7 @@ export class TextField {
   }
 
   /** Draws the text into a box, with `placeholder` while it is empty. */
-  paint(context, {left, top, width, height}, placeholder) {
+  paint(context, {left, top, width, height}, placeholder, colors = defaultColors) {
     const layout = this.layout(context, width);
     const y = top + height / 2;
     type(context, 11);
@@ -172,7 +172,7 @@ export class TextField {
       const [from, to] = layout.selection;
       fill(context, colors.selected, left + from, y - 8, to - from + 1, 17);
     }
-    text(context, layout.displayed ? colors.text : colors.dim, layout.displayed || placeholder, left, y, width);
+    inputText(context, colors, layout.displayed, placeholder, left, y, width, this.focused ? layout.selection : null);
     if (layout.underline) {
       const [from, to] = layout.underline;
       fill(context, colors.accent, left + from, y + 8, to - from, 1);

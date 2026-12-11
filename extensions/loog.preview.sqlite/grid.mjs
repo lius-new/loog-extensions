@@ -1,6 +1,6 @@
 // A table or view as a grid, with the filter bar above it. The shell around it (navigator, header,
 // record panel) decides which table it shows and what to do with a row that was asked for.
-import {colors, fill, text, type} from './chrome.mjs';
+import {fill, text, type, withAlpha} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
 import {TableView} from './table-view.mjs';
 import {TextField} from './text-field.mjs';
@@ -249,10 +249,12 @@ export class SqliteGrid extends TableView {
 
   paintHeading(context, {column, x, width, middle, room, chosen, heading}) {
     const flashing = column === this.flash && !chosen;
-    if (flashing) fill(context, 'rgba(129,140,248,.2)', x + 1, middle - this.headerHeight / 2, width - 1, this.headerHeight);
+    const {colors} = this;
+    if (flashing) fill(context, withAlpha(colors.accent, .2), x + 1, middle - this.headerHeight / 2, width - 1, this.headerHeight);
     context.textAlign = 'left';
     type(context, this.fontSize, 600);
-    text(context, chosen || flashing ? colors.accent : colors.text, heading, x + this.pad, middle, room);
+    const color = chosen && colors.themed ? colors.selectedText : chosen || flashing ? colors.accent : colors.text;
+    text(context, color, heading, x + this.pad, middle, room);
   }
 
   // ---- the filter box ----
@@ -271,6 +273,7 @@ export class SqliteGrid extends TableView {
 
   paintToolbar(context, {toolbar}) {
     const {width} = this.size;
+    const {colors} = this;
     if (!toolbar) return;
     fill(context, colors.surface, 0, 0, width, toolbar);
     fill(context, colors.line, 0, toolbar - 1, width, 1);
@@ -280,15 +283,15 @@ export class SqliteGrid extends TableView {
     drawIcon(context, 'search', 18, y, colors.dim, 1.3, 0.95);
     if (box.width <= 40) return;
     fill(context, this.filter.focused ? colors.surface : colors.chrome, box.left, box.top, box.width, box.height);
-    context.strokeStyle = this.problem ? '#7a3d3d' : this.filter.focused ? colors.accent : colors.line;
+    context.strokeStyle = this.problem ? colors.errorBorder : this.filter.focused ? colors.accent : colors.line;
     context.lineWidth = 1;
     context.strokeRect(box.left + .5, box.top + .5, box.width - 1, box.height - 1);
     const field = this.fieldBox(box);
-    this.filter.paint(context, field, 'Filter: text, or a condition such as total > 10 AND status = \'paid\'');
+    this.filter.paint(context, field, 'Filter: text, or a condition such as total > 10 AND status = \'paid\'', colors);
     // After the field: the problem, or how many rows are left, and the button that ends the filter.
     type(context, 11);
     context.textAlign = 'right';
-    if (this.problem) text(context, '#e08a8a', this.problem, box.right - 32, y, restWidth - 40);
+    if (this.problem) text(context, colors.error, this.problem, box.right - 32, y, restWidth - 40);
     else if (this.applied) text(context, colors.muted, `${this.table.total.toLocaleString('zh-CN')} 行`, box.right - 32, y, restWidth - 40);
     context.textAlign = 'left';
     if (this.filter.value || this.applied) drawIcon(context, 'close', box.right - 14, y, colors.muted);
@@ -421,7 +424,7 @@ export class SqliteGrid extends TableView {
     super.paintGrid(context, grid);
     if (this.table.total === 0 && this.table.columnCount) {
       type(context, 11);
-      text(context, colors.muted, this.applied ? 'No rows match the filter' : 'No rows', 12, grid.top + 18, grid.right - 24);
+      text(context, this.colors.muted, this.applied ? 'No rows match the filter' : 'No rows', 12, grid.top + 18, grid.right - 24);
     }
   }
 
@@ -431,11 +434,13 @@ export class SqliteGrid extends TableView {
     const link = plain && row >= 1 && this.links.has(column);
     if (plain && !link) return super.paintCell(context, row, column, x, y, width, label);
     // NULL and blobs are not text, and a foreign key is a link: they are drawn over the cell, in a colour of their own.
-    super.paintCell(context, row, column, x, y, width, '');
+    const highlightInk = super.paintCell(context, row, column, x, y, width, '');
     const numeric = link && label.trim() !== '' && Number.isFinite(Number(label));
+    const {colors} = this;
+    const ink = colors.themed && highlightInk ? highlightInk : link ? colors.link : colors.dim;
     context.textAlign = numeric ? 'right' : 'left';
     type(context, this.fontSize);
-    text(context, link ? '#c7ccff' : colors.dim, label, numeric ? x + width - this.pad : x + this.pad,
+    text(context, ink, label, numeric ? x + width - this.pad : x + this.pad,
       y + this.rowHeight / 2, width - this.pad * 2);
     context.textAlign = 'left';
   }

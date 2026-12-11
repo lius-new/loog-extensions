@@ -1,10 +1,10 @@
 // The navigator on the left: the file (its Overview), then the tables and the views as a tree. A table
 // opens out into its columns with their types, and below them into what it points to, what points at
 // it (each with its own icon), and its indexes and triggers. The arrow in front of a table opens it out without showing it.
-import {clipText, fill, roundRect, text, type} from './chrome.mjs';
+import {clipText, fill, roundRect, text, type, withAlpha} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
-import {clamp, colors, paintTip, sizeText, TipTimer, wheelDistance} from './ui.mjs';
+import {clamp, paintTip, sizeText, TipTimer, wheelDistance} from './ui.mjs';
 
 export const navWidth = 236; // what it starts as; the divider on its right edge moves it
 export const navMin = 180;
@@ -14,7 +14,6 @@ const cardHeight = 44; // the file card at the top
 const rowHeight = 22; // a column, a relation, an index
 const ruleHeight = 9;
 const toggleWidth = 30; // a press left of this on a table opens it out or closes it
-const flashColor = 'rgba(129,140,248,.16)';
 
 export class Navigator {
   constructor() {
@@ -177,7 +176,7 @@ export class Navigator {
   }
 
   /** `current` is the page shown: null for the Overview. */
-  paint(context, size, entries, current) {
+  paint(context, size, entries, current, colors) {
     const {width, height} = size;
     const plan = this.plan(entries);
     this.y = clamp(this.y, Math.max(0, plan.height - height));
@@ -213,11 +212,13 @@ export class Navigator {
             roundRect(context, 8, row.y, width - 17, row.height, 6);
             context.fill();
           }
-          drawIcon(context, 'database', 26, middle, colors.soft, 1.3, 1.4);
+          const titleColor = selected ? colors.selectedText : colors.text;
+          const detailColor = selected && colors.themed ? colors.selectedText : colors.faint;
+          drawIcon(context, 'database', 26, middle, selected && colors.themed ? colors.selectedText : colors.soft, 1.3, 1.4);
           type(context, 12.5, 700);
-          name(row, colors.text, this.file.name || 'SQLite', 44, middle - 7, width - 44 - 14);
+          name(row, titleColor, this.file.name || 'SQLite', 44, middle - 7, width - 44 - 14);
           type(context, 10.5);
-          text(context, colors.faint, `${sizeText(this.file.size)}${this.file.version ? ' · SQLite ' + this.file.version.split('.')[0] : ''}`, 44, middle + 8, width - 60);
+          text(context, detailColor, `${sizeText(this.file.size)}${this.file.version ? ' · SQLite ' + this.file.version.split('.')[0] : ''}`, 44, middle + 8, width - 60);
           break;
         }
         case 'table': {
@@ -228,20 +229,22 @@ export class Navigator {
             context.fill();
           }
           if (row.guide) fill(context, colors.line, 23, row.guide.y, 1, row.guide.height);
-          drawIcon(context, row.open ? 'down' : 'right', 17, middle, colors.faint, 1.2, 0.85);
-          drawIcon(context, row.type, 35, middle, colors.faint, 1.2, 0.95);
+          const detailColor = selected && colors.themed ? colors.selectedText : colors.faint;
+          drawIcon(context, row.open ? 'down' : 'right', 17, middle, detailColor, 1.2, 0.85);
+          drawIcon(context, row.type, 35, middle, detailColor, 1.2, 0.95);
           // The count keeps its place at the right; the name runs up to it.
           type(context, 10.5);
           const countWidth = row.count ? context.measureText(row.count).width : 0;
-          if (row.count) clipText(context, colors.faint, row.count, right - countWidth, middle, countWidth + 1);
+          if (row.count) clipText(context, detailColor, row.count, right - countWidth, middle, countWidth + 1);
           type(context, 12, selected ? 600 : 400);
-          name(row, selected || hovered ? colors.text : colors.muted, row.page, 47, middle, right - 47 - (countWidth ? countWidth + 8 : 0));
+          name(row, selected ? colors.selectedText : hovered ? colors.text : colors.muted,
+            row.page, 47, middle, right - 47 - (countWidth ? countWidth + 8 : 0));
           break;
         }
         case 'column': {
           const lit = this.flash?.table === row.table && this.flash.column === row.column.name;
           if (lit || hovered) {
-            context.fillStyle = lit ? flashColor : colors.hover;
+            context.fillStyle = lit ? withAlpha(colors.accent, .16) : colors.hover;
             roundRect(context, 30, row.y, width - 39, row.height, 4);
             context.fill();
           }
@@ -287,14 +290,14 @@ export class Navigator {
       }
     }
     context.restore();
-    paintThumb(context, scrollbar(0, height, height, plan.height, this.y), true, width - 1, this.drag !== null);
+    paintThumb(context, scrollbar(0, height, height, plan.height, this.y), true, width - 1, this.drag !== null, colors);
   }
 
   /** The tip for a cut-off name, drawn in the window's coordinates over whatever is there. `origin` is where the navigator is. */
-  paintTip(context, origin, window) {
+  paintTip(context, origin, window, colors) {
     const tip = this.tip();
     if (!tip) return;
     const top = origin.y + tip.y - this.y;
-    paintTip(context, tip.text, {x: origin.x + 30, top, bottom: top + tip.height}, window);
+    paintTip(context, tip.text, {x: origin.x + 30, top, bottom: top + tip.height}, window, colors);
   }
 }

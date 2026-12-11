@@ -1,6 +1,6 @@
 // The expanded view of a cell whose text does not fit: the whole text wrapped in a card
 // next to the cell. This file wraps the text and draws the card; the table places it.
-import {colors, roundRect, text, type} from './chrome.mjs';
+import {colors as defaultColors, roundRect, text, type} from './chrome.mjs';
 
 export const LINE = 17; // at 100% zoom
 export const PADDING = 9;
@@ -48,7 +48,7 @@ export function wrapLines(context, value, width, size = 11) {
  * `box` is `{x, y, width, height, lines, shown, scrollMax}` and `scroll` the first line
  * shown. A rounded thumb on the right edge says there is more to scroll to.
  */
-export function paintPeek(context, box, scroll) {
+export function paintPeek(context, box, scroll, colors = defaultColors) {
   const {x, y, width, height, lines, shown, scrollMax, size, lineHeight, padding} = box;
   context.save();
   context.shadowColor = 'rgba(0,0,0,.55)';
@@ -58,7 +58,7 @@ export function paintPeek(context, box, scroll) {
   roundRect(context, x, y, width, height, 6);
   context.fill();
   context.restore();
-  context.strokeStyle = '#353846';
+  context.strokeStyle = colors.themed ? colors.line : colors.focusBorder;
   context.lineWidth = 1;
   roundRect(context, x + .5, y + .5, width - 1, height - 1, 5.5);
   context.stroke();
@@ -73,7 +73,7 @@ export function paintPeek(context, box, scroll) {
     const thumb = Math.max(18, track * shown / lines.length);
     context.save();
     context.globalAlpha = 0.5;
-    context.fillStyle = '#71717a';
+    context.fillStyle = colors.thumb;
     roundRect(context, x + width - 8, y + 6 + (track - thumb) * scroll / scrollMax, 4, thumb, 2);
     context.fill();
     context.restore();

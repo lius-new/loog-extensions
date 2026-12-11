@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {extractPackage} from '../../scripts/lib/archive.mjs';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
 import {removeUnder} from '../../scripts/lib/util.mjs';
-import {frames, memorySource, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, memorySource, previewTheme, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const here = import.meta.dirname;
 const work = path.join(here, '.work');
@@ -283,6 +283,21 @@ const linkedLaunch = (events, open) => {
   return frames(result.stdout);
 };
 const details = frame => frame.status?.items.find(item => item.id === 'details')?.text;
+
+test('a host theme updates the formula bar and sheet tabs in place', () => {
+  const light = previewTheme({panel: '#e1d0c3'});
+  const dark = previewTheme({panel: '#182b40'});
+  const [initial, changed] = linkedLaunch([{kind: 'theme', theme: dark}], {
+    theme: light, target: 'sheet=Overview&cell=D2',
+  });
+  const pixel = (frame, y) => [...frame.data.subarray(y * frame.width * 4, y * frame.width * 4 + 4)];
+  for (const y of [0, viewport.height - 2]) {
+    assert.deepEqual(pixel(initial, y), [0xc3, 0xd0, 0xe1, 255]);
+    assert.deepEqual(pixel(changed, y), [0x40, 0x2b, 0x18, 255]);
+  }
+  assert.equal(initial.location, 'sheet=Overview&cell=D2');
+  assert.equal(changed.location, undefined);
+});
 
 test('a link names a worksheet and a cell: the workbook opens there and reports it as its place', () => {
   const sheet = encodeURIComponent('温度');

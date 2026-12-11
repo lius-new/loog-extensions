@@ -1,4 +1,4 @@
-import {colors, fill, text, type} from './chrome.mjs';
+import {fill, text, type} from './chrome.mjs';
 import {drawIcon} from './icons.mjs';
 import {cellAddress, dimensionsText, parseCell, readOnlyStatus, TableView} from './table-view.mjs';
 
@@ -7,8 +7,8 @@ const tabsLeft = 46;
 
 export class WorkbookView extends TableView {
   /** `first`: the first worksheet, already read; the others are read when they are chosen. */
-  constructor(workbook, size, first) {
-    super(first, size, {toolbarHeight: 28, tabsHeight});
+  constructor(workbook, size, first, colors) {
+    super(first, size, {toolbarHeight: 28, tabsHeight, colors});
     this.workbook = workbook;
     this.sheet = 0;
     this.firstTab = 0;
@@ -133,6 +133,7 @@ export class WorkbookView extends TableView {
   }
 
   paintToolbar(context, {toolbar}) {
+    const {colors} = this;
     const {width} = this.size;
     if (!toolbar) return;
     fill(context, colors.chrome, 0, 0, width, toolbar);
@@ -153,6 +154,7 @@ export class WorkbookView extends TableView {
   }
 
   paintTabs(context, {tabs: top}) {
+    const {colors} = this;
     const {width, height: bottom} = this.size;
     const height = bottom - top;
     if (height <= 0) return;

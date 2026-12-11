@@ -1,8 +1,8 @@
 import {cellAddress, dimensionsText, readOnlyStatus, TableView} from './table-view.mjs';
 
 export class DelimitedView extends TableView {
-  constructor(table, size, {format, encoding}) {
-    super(table, size, {hasHeader: true});
+  constructor(table, size, {format, encoding, colors}) {
+    super(table, size, {hasHeader: true, colors});
     this.sortColumn = null;
     this.sortDirection = 1;
     this.fileType = format.toUpperCase();

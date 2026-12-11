@@ -5,7 +5,7 @@ import {after, test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import * as tar from 'tar';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
-import {frames, memorySource, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, memorySource, previewTheme, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 import {docx, p, pixel, zip} from './docx-fixture.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
@@ -25,6 +25,7 @@ const {parseXml} = await load('xml.mjs');
 const {layoutDocument} = await load('layout.mjs');
 const {DocxView, TextEnv} = await load('view.mjs');
 const {Dock} = await load('dock.mjs');
+const {normalizeTheme} = await load('chrome.mjs');
 
 const key = (name, extra = {}) => ({kind: 'key', key: name, ctrl: false, shift: false, alt: false, meta: false, ...extra});
 const size = {width: 900, height: 600};
@@ -257,6 +258,37 @@ test('the Find box looks the same whether the dock is showing or not', async () 
     const to = (y * size.width + box.right) * 4;
     assert.ok(Buffer.compare(Buffer.from(shown.subarray(from, to)), Buffer.from(hidden.subarray(from, to))) === 0, `row ${y} differs`);
   }
+});
+
+test('a theme change repaints Find and the sidebar without discarding the search or page bitmap', async () => {
+  const light = normalizeTheme(previewTheme({background: '#ece5df', panel: '#e0d5cb', surface: '#f4f1ed'}));
+  const dark = normalizeTheme(previewTheme({background: '#212328', panel: '#303238', surface: '#3e3a3c'}));
+  const view = new DocxView(await openBuffer(docx(p('Example text'))), size, light);
+  view.handle(key('f', {ctrl: true}));
+  view.textInput().onEdit({event: 'commit', text: 'Example'});
+  const before = await view.paint();
+  const [page] = view.bitmaps.values();
+  const {left, top} = view.field.bounds(size);
+  const startX = Math.round(view.areaLeft + (view.areaWidth - view.geometry.widths[0]) / 2 + view.x);
+  const startY = Math.round(view.geometry.tops[0] - view.scrollY);
+  const at = (pixels, x, y) => [...pixels.subarray((y * size.width + x) * 4, (y * size.width + x) * 4 + 4)];
+
+  view.colors = dark;
+  view.themeChanged();
+  const after = await view.paint();
+  assert.deepEqual(at(before, view.areaLeft + 2, 4), [0xec, 0xe5, 0xdf, 255]);
+  assert.deepEqual(at(after, view.areaLeft + 2, 4), [0x21, 0x23, 0x28, 255]);
+  assert.deepEqual(at(before, 5, 5), [0xe0, 0xd5, 0xcb, 255]);
+  assert.deepEqual(at(after, 5, 5), [0x30, 0x32, 0x38, 255]);
+  assert.deepEqual(at(before, left + 2, top + 2), [0xf4, 0xf1, 0xed, 255]);
+  assert.deepEqual(at(after, left + 2, top + 2), [0x3e, 0x3a, 0x3c, 255]);
+  assert.deepEqual(at(before, startX + 8, startY + 8), [255, 255, 255, 255]);
+  assert.deepEqual(at(after, startX + 8, startY + 8), [255, 255, 255, 255]);
+  assert.ok(page);
+  assert.equal(view.bitmaps.values().next().value, page);
+  assert.equal(view.field.query, 'Example');
+  assert.equal(view.findCount, '1 / 1');
+  assert.equal(view.textInput().id, 'find');
 });
 
 test('the Find box takes text from an input method and the clipboard, and copies its selection', async () => {

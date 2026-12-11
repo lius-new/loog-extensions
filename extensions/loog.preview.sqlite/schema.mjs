@@ -1,9 +1,9 @@
 // The structure of one table or view: its CREATE statement, its columns, its indexes and what refers
 // to it. A name that is a link opens that table.
 import {createCanvas} from '@napi-rs/canvas';
-import {fill, text, type} from './chrome.mjs';
+import {fill, text, type, withAlpha} from './chrome.mjs';
 import {paintThumb, scrollbar, SIZE as barSize} from './scrollbar.mjs';
-import {clamp, colors, paintBox, paintHeading, wheelDistance} from './ui.mjs';
+import {clamp, paintBox, paintHeading, wheelDistance} from './ui.mjs';
 
 const pad = 14;
 const rowHeight = 26;
@@ -51,7 +51,7 @@ export class Schema {
     this.cache = null;
   }
 
-  /** The statement cut into lines of coloured pieces for a width. */
+  /** The statement cut into lines of syntax tokens for a width. */
   codeLines(width) {
     if (this.cache?.width === width) return this.cache.lines;
     const context = this.measure;
@@ -67,7 +67,7 @@ export class Schema {
     for (const part of this.data.sql.split('\n')) {
       for (const token of part.match(/\s+|[A-Za-z_]\w*|./g) ?? []) {
         const word = token.toUpperCase();
-        const color = keywords.has(word) ? colors.link : types.has(word) ? colors.soft : colors.text;
+        const color = keywords.has(word) ? 'link' : types.has(word) ? 'soft' : 'text';
         const size = context.measureText(token).width;
         if (x > 0 && x + size > width && !/^\s/.test(token)) {
           flush();
@@ -192,7 +192,7 @@ export class Schema {
     return {redraw: false, open: this.linkAt(x, y, size) ?? undefined};
   }
 
-  paint(context, size) {
+  paint(context, size, colors) {
     const {width, height} = size;
     const plan = this.plan(width);
     this.y = clamp(this.y, Math.max(0, plan.height - height));
@@ -209,7 +209,7 @@ export class Schema {
       const middle = item.y + (item.height ?? 0) / 2;
       switch (item.type) {
         case 'heading':
-          paintHeading(context, item.label, pad, item.y + 8, width - pad * 2);
+          paintHeading(context, item.label, pad, item.y + 8, width - pad * 2, colors);
           break;
         case 'code':
           paintBox(context, {x: pad, y: item.y, width: width - pad * 2, height: item.height}, colors.chrome, colors.line, 6);
@@ -217,7 +217,7 @@ export class Schema {
             for (const piece of line) {
               if (!piece.text.trim()) continue;
               context.font = `11.5px ${code}`;
-              context.fillStyle = piece.color;
+              context.fillStyle = colors[piece.color];
               context.textBaseline = 'middle';
               context.fillText(piece.text, pad + 12 + piece.x, item.y + 12 + index * codeLine + codeLine / 2);
             }
@@ -230,7 +230,7 @@ export class Schema {
           text(context, colors.muted, item.column.type, stops[1] + 8, middle, stops[2] - stops[1] - 16);
           type(context, 11);
           text(context, colors.muted, item.column.notes, stops[2] + 8, middle, stops[3] - stops[2] - 16);
-          if (item.column.link) this.paintLink(context, `→ ${item.column.link.table}.${item.column.link.column}`, item.column.link.table, stops[3] + 8, middle, stops[4] - stops[3] - 16);
+          if (item.column.link) this.paintLink(context, `→ ${item.column.link.table}.${item.column.link.column}`, item.column.link.table, stops[3] + 8, middle, stops[4] - stops[3] - 16, colors);
           break;
         }
         case 'index':
@@ -244,7 +244,7 @@ export class Schema {
         case 'by': {
           fill(context, colors.line, pad, item.y + rowHeight - 1, width - pad * 2, 1);
           const label = `${item.edge.from}.${item.edge.columns.join(', ')}`;
-          this.paintLink(context, label, item.edge.from, stops[0] + 8, middle, stops[2] - stops[0] - 16);
+          this.paintLink(context, label, item.edge.from, stops[0] + 8, middle, stops[2] - stops[0] - 16, colors);
           type(context, 11);
           const count = item.rows.type === 'view' ? '' : `${this.overview.rowsText(item.rows)} rows`;
           text(context, colors.soft, count, stops[2] + 8, middle, stops[4] - stops[2] - 16);
@@ -253,14 +253,14 @@ export class Schema {
       }
     }
     context.restore();
-    paintThumb(context, scrollbar(0, height, height, plan.height, this.y), true, width, this.drag !== null);
+    paintThumb(context, scrollbar(0, height, height, plan.height, this.y), true, width, this.drag !== null, colors);
   }
 
-  paintLink(context, label, table, x, middle, width) {
+  paintLink(context, label, table, x, middle, width, colors) {
     type(context, 12);
     const hovered = this.hover === table;
     text(context, hovered ? colors.text : colors.link, label, x, middle, width);
     const used = Math.min(width, context.measureText(label).width);
-    fill(context, 'rgba(199,204,255,.3)', x, middle + 7, used, 1);
+    fill(context, withAlpha(colors.link, .3), x, middle + 7, used, 1);
   }
 }

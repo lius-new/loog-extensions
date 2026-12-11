@@ -2,7 +2,7 @@
 // (the Overview as cards or a diagram, or a table as data or as its structure) and the record panel
 // beside the table. It routes the keys and the pointer to the part they are for, and keeps the way back.
 import {createCanvas, ImageData} from '@napi-rs/canvas';
-import {fill, text, type} from './chrome.mjs';
+import {colors as defaultColors, fill, text, type, withAlpha} from './chrome.mjs';
 import {Diagram} from './diagram.mjs';
 import {SqliteGrid} from './grid.mjs';
 import {Header, headerHeight, Menu} from './header.mjs';
@@ -12,7 +12,7 @@ import {Overview} from './overview.mjs';
 import {RecordPanel} from './panel.mjs';
 import {Schema} from './schema.mjs';
 import {dimensionsText, readOnlyStatus} from './table-view.mjs';
-import {colors, countText, inside, number} from './ui.mjs';
+import {countText, inside, number, sqliteColors} from './ui.mjs';
 
 const noticeHeight = 28; // the bar that says a write-ahead log sits beside the file
 const narrowBelow = 720; // a window narrower than this has no navigator and shows the panel as a sheet
@@ -24,7 +24,7 @@ const noticeMs = 2500;
 const flashMs = 1800; // how long a column stays lit after a press on it in the navigator
 
 export class SqliteView {
-  constructor(database, size, file = {name: '', size: 0}) {
+  constructor(database, size, file = {name: '', size: 0}, colors = defaultColors) {
     this.size = size;
     this.database = database;
     this.overview = new Overview(database, file);
@@ -39,6 +39,8 @@ export class SqliteView {
       record: row => this.openRecord(row),
       changed: () => this.closePanel(),
     });
+    this.colors = colors;
+    this.themeChanged();
     this.page = {t: null, ov: 'cards', sub: 'data'}; // t is the table or view shown; null is the Overview; ov is 'cards' or 'map'
     this.history = [];
     this.panelOpen = false;
@@ -54,6 +56,11 @@ export class SqliteView {
     this.pasteWanted = null;
     this.hostSupport = null;
     this.fit();
+  }
+
+  themeChanged() {
+    this.uiColors = sqliteColors(this.colors);
+    this.grid.colors = this.uiColors;
   }
 
   get host() {
@@ -705,44 +712,45 @@ export class SqliteView {
 
   paint() {
     const {width, height} = this.size;
+    const colors = this.uiColors;
     const layout = this.fit();
     const context = createCanvas(width, height).getContext('2d');
     fill(context, colors.surface, 0, 0, width, height);
-    if (layout.bar) this.paintNotice(context, width);
+    if (layout.bar) this.paintNotice(context, width, colors);
     if (layout.nav.width) {
       context.save();
       context.translate(layout.nav.x, layout.nav.y);
-      this.navigator.paint(context, layout.nav, this.entries(), this.page.t);
+      this.navigator.paint(context, layout.nav, this.entries(), this.page.t, colors);
       context.restore();
     }
     context.save();
     context.translate(layout.main.x, layout.main.y);
-    this.header.paint(context, layout.main.width, this.headerState(layout));
+    this.header.paint(context, layout.main.width, this.headerState(layout), colors);
     context.restore();
-    this.paintPage(context, layout);
+    this.paintPage(context, layout, colors);
     // Hovering only changes the cursor; the divider takes the accent colour while it is held.
     if (layout.nav.width && this.dividerDrag) fill(context, colors.accent, layout.nav.width - 1, layout.nav.y, 2, layout.nav.height);
-    if (layout.showPanel) this.record.paint(context, layout.panel);
+    if (layout.showPanel) this.record.paint(context, layout.panel, colors);
     if (layout.sheet) fill(context, colors.line, layout.panel.x, layout.panel.y, layout.panel.width, 1);
     if (!this.menu.open && !this.dividerDrag) {
-      if (layout.nav.width) this.navigator.paintTip(context, layout.nav, this.size);
-      if (this.onCards()) this.overview.paintTip(context, layout.content, this.size);
+      if (layout.nav.width) this.navigator.paintTip(context, layout.nav, this.size, colors);
+      if (this.onCards()) this.overview.paintTip(context, layout.content, this.size, colors);
     }
-    this.menu.paint(context, this.size);
+    this.menu.paint(context, this.size, colors);
     return context.getImageData(0, 0, width, height).data;
   }
 
-  paintNotice(context, width) {
-    fill(context, 'rgba(234,179,8,.08)', 0, 0, width, noticeHeight);
+  paintNotice(context, width, colors) {
+    fill(context, withAlpha(colors.warning, .08), 0, 0, width, noticeHeight);
     fill(context, colors.line, 0, noticeHeight - 1, width, 1);
-    drawIcon(context, 'warning', 20, noticeHeight / 2, '#eab308', 1.3, 0.95);
+    drawIcon(context, 'warning', 20, noticeHeight / 2, colors.warning, 1.3, 0.95);
     type(context, 11);
     context.textAlign = 'left';
     text(context, colors.muted, `Showing the database file only. ${this.overview.name}-wal sits next to it and holds newer changes that are not included.`,
       36, noticeHeight / 2, width - 48);
   }
 
-  paintPage(context, layout) {
+  paintPage(context, layout, colors) {
     const {t, ov, sub} = this.page;
     const box = layout.content;
     const size = {width: box.width, height: box.height};
@@ -757,8 +765,8 @@ export class SqliteView {
     context.beginPath();
     context.rect(0, 0, box.width, box.height);
     context.clip();
-    if (t === null) (ov === 'map' ? this.diagram : this.overview).paint(context, size);
-    else this.schema.paint(context, size);
+    if (t === null) (ov === 'map' ? this.diagram : this.overview).paint(context, size, colors);
+    else this.schema.paint(context, size, colors);
     context.restore();
   }
 }

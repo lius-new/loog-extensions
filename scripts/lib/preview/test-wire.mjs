@@ -4,6 +4,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+export function previewTheme(overrides = {}) {
+  return {version: 1, colors: {
+    background: '#f5f2eb', panel: '#ece7de', surface: '#fffaf2', foreground: '#27231f',
+    mutedForeground: '#5b5149', border: '#afa297', hover: '#e8d9ce', selection: '#2f5b68',
+    selectionForeground: '#f5fbff', accent: '#1d6274', accentHover: '#24788c', onAccent: '#ffffff',
+    scrollbar: '#6a6259', warning: '#93641b', error: '#99382c', ...overrides,
+  }};
+}
+
 export function packet(value) {
   const bytes = Buffer.from(JSON.stringify(value));
   const header = Buffer.alloc(4);

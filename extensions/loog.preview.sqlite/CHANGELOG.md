@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Follow Loog's current theme in the SQLite navigator, overview, diagram, schema, and data grid, including when the preview is already open. Requires Loog 0.3.309 or later.
+
 ## 0.2.1
 
 - Removed the limit of 200,000 rows on Find. It now looks through every row that is shown, reading them once instead of block by block, so a search through a table of millions of rows takes seconds and does not slow down the further it goes.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Follow Loog's current theme in the grid, empty state, and Find controls, including when the preview is already open. Requires Loog 0.3.309 or later.
+
 ## 0.2.1
 
 - Changed Find to skip blocks of rows that cannot hold the text, judging from the file as it lies. A search that finds nothing through 5 million rows takes about half a second instead of about eleven.

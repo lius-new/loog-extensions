@@ -4,7 +4,7 @@ import path from 'node:path';
 import {after, test} from 'node:test';
 import * as tar from 'tar';
 import {artifactName, hostPlatform} from '../../scripts/lib/platform.mjs';
-import {frames, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
+import {frames, previewTheme, runWorker} from '../../scripts/lib/preview/test-wire.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
 const temporary = fs.mkdtempSync(path.join(import.meta.dirname, '.work', 'test-'));
@@ -54,6 +54,26 @@ function pixel(frame, x, y) {
   const offset = (y * frame.width + x) * 4;
   return [...frame.data.subarray(offset, offset + 4)];
 }
+
+test('opening and changing the host theme recolors the stage, toolbar and rail without recoloring the PDF', () => {
+  const light = previewTheme({background: '#ece5df', panel: '#e0d5cb'});
+  const dark = previewTheme({background: '#212328', panel: '#303238'});
+  const result = runWorker(extension, {
+    bytes: samplePdf(), open: {viewport: tall, theme: light}, events: [{kind: 'theme', theme: dark}],
+    timeout: 20_000, maxBuffer: 4 * 1024 * 1024,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const [first, changed] = frames(result.stdout);
+  assert.deepEqual(pixel(first, 130, 4), [0xdf, 0xe5, 0xec, 255]);
+  assert.deepEqual(pixel(changed, 130, 4), [0x28, 0x23, 0x21, 255]);
+  assert.deepEqual(pixel(first, 5, 5), [0xcb, 0xd5, 0xe0, 255]);
+  assert.deepEqual(pixel(changed, 5, 5), [0x38, 0x32, 0x30, 255]);
+  assert.deepEqual(pixel(first, 470, 100), [0xcb, 0xd5, 0xe0, 255]);
+  assert.deepEqual(pixel(changed, 470, 100), [0x38, 0x32, 0x30, 255]);
+  assert.deepEqual(pixel(first, 300, 130), [0, 0, 255, 255]);
+  assert.deepEqual(pixel(changed, 300, 130), pixel(first, 300, 130));
+});
 
 test('renders PDF thumbnails, names the file type in the status bar and preserves the page on resize', () => {
   const result = start([

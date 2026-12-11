@@ -1,6 +1,6 @@
 import {createCanvas} from '@napi-rs/canvas';
 import {LINE, PADDING, SCROLL_GUTTER, paintPeek, wrapLines} from './cell-peek.mjs';
-import {colors, fill, roundRect, text, type} from './chrome.mjs';
+import {colors as defaultColors, fill, inputText, roundRect, text, type} from './chrome.mjs';
 import {fitColumn, fitColumns} from './columns.mjs';
 import {drawIcon} from './icons.mjs';
 import {positive} from './link.mjs';
@@ -78,8 +78,9 @@ export function dimensionsText(rows, columns) {
 }
 
 export class TableView {
-  constructor(table, size, {hasHeader = false, toolbarHeight = 0, tabsHeight = 0} = {}) {
+  constructor(table, size, {hasHeader = false, toolbarHeight = 0, tabsHeight = 0, colors = defaultColors} = {}) {
     this.size = size;
+    this.colors = colors;
     this.hasHeader = hasHeader;
     this.toolbarHeight = toolbarHeight;
     this.tabsHeight = tabsHeight;
@@ -992,13 +993,14 @@ export class TableView {
         cursor += used + 4;
       }
       if (index < parts.length - 1 && cursor + 10 * scale <= end) {
-        drawIcon(context, 'return', cursor + 5 * scale, y, colors.dim, 1.2, scale);
+        drawIcon(context, 'return', cursor + 5 * scale, y, this.colors.dim, 1.2, scale);
         cursor += 14 * scale;
       }
     }
   }
 
   paintCell(context, row, column, x, y, width, label) {
+    const {colors} = this;
     const current = this.find.items[this.find.current];
     const currentMatch = current?.row === row && current.column === column;
     const cursor = this.sel?.cursor;
@@ -1006,31 +1008,38 @@ export class TableView {
     const range = this.rangeNow;
     const chosen = range && row >= range.r0 && row <= range.r1 && column >= range.c0 && column <= range.c1;
     const found = this.find.keys.has(matchKey(row, column));
-    if (found || chosen) {
+    let ink = colors.text;
+    if (found) {
+      fill(context, currentMatch ? colors.currentMatch : colors.match, x + 1, y, width - 1, this.rowHeight - 1);
+      ink = currentMatch ? colors.currentMatchText : colors.matchText;
+    } else if (chosen) {
       const several = range && (range.r0 !== range.r1 || range.c0 !== range.c1);
-      const fillColor = currentMatch ? '#775628' : found ? '#493b26' : active && several ? '#33466a' : colors.selected;
-      fill(context, fillColor, x + 1, y, width - 1, this.rowHeight - 1);
+      fill(context, active && several ? colors.activeSelected : colors.selected, x + 1, y, width - 1, this.rowHeight - 1);
+      ink = active && several ? colors.activeSelectedText : colors.selectedText;
     }
     if (currentMatch || active) {
-      context.strokeStyle = currentMatch ? '#e1a94f' : colors.accent;
+      context.strokeStyle = currentMatch ? colors.warning : colors.accent;
       context.lineWidth = 1;
       context.strokeRect(x + .5, y + .5, width - 1, this.rowHeight - 1);
     }
     const numeric = label.trim() !== '' && Number.isFinite(Number(label));
     context.textAlign = numeric ? 'right' : 'left';
     const pad = this.pad;
-    this.paintText(context, found ? '#ffe5af' : colors.text, label, numeric ? x + width - pad : x + pad,
+    this.paintText(context, ink, label, numeric ? x + width - pad : x + pad,
       y + this.rowHeight / 2, width - pad * 2);
     context.textAlign = 'left';
+    return found || chosen ? ink : null;
   }
 
   /** A heading's text in its cell; `middle` is the vertical centre of the row of headings. */
   paintHeading(context, {x, middle, room, chosen, heading}) {
+    const {colors} = this;
     context.textAlign = 'left';
-    text(context, chosen ? colors.accent : colors.text, heading, x + this.pad, middle, room);
+    text(context, chosen ? colors.accentSurfaceText : colors.text, heading, x + this.pad, middle, room);
   }
 
   paintHeader(context, grid) {
+    const {colors} = this;
     const {toolbar, left, right, top, visibleWidth, headerRows} = grid;
     const [first, last] = this.visibleColumns(grid);
     const headings = headerRows ? this.table.rows(0, 1, first, last)[0] : [];
@@ -1055,7 +1064,7 @@ export class TableView {
       const hovered = this.hover?.column === column;
       fill(context, colors.grid, x, toolbar, 1, height);
       if (chosen) fill(context, colors.accentSurface, x + 1, toolbar, width - 1, height);
-      else if (hovered) fill(context, '#20242d', x + 1, toolbar, width - 1, height);
+      else if (hovered) fill(context, colors.hover, x + 1, toolbar, width - 1, height);
       const sortable = this.canSort(column);
       const sorted = this.sortColumn === column;
       const room = width - pad - (sortable ? zone : pad);
@@ -1063,7 +1072,7 @@ export class TableView {
         this.paintHeading(context, {column, x, width, middle, room, chosen, heading: headings[column - first] || columnLabel(column)});
       } else {
         context.textAlign = 'center';
-        text(context, chosen ? colors.accent : colors.muted, columnLabel(column), x + width / 2, middle, width - pad * 1.3);
+        text(context, chosen ? colors.accentSurfaceText : colors.muted, columnLabel(column), x + width / 2, middle, width - pad * 1.3);
       }
       context.textAlign = 'left';
       if (sortable) {
@@ -1072,12 +1081,12 @@ export class TableView {
         const iconX = x + width - zone / 2 - 1;
         if (over) {
           const size = Math.max(0, Math.min(zone - 3, height - 6));
-          context.fillStyle = '#2a2f3b';
+          context.fillStyle = colors.hoverRaised;
           roundRect(context, iconX - size / 2, middle - size / 2, size, size, 4);
           context.fill();
         }
         drawIcon(context, sorted && this.sortDirection === -1 ? 'sort-down' : 'sort-up', iconX, middle,
-          sorted ? colors.accent : over ? colors.text : '#5b5f6b', 1.4, this.zoom / 100);
+          sorted ? colors.accent : over ? colors.text : colors.disabled, 1.4, this.zoom / 100);
       }
     }
     if (this.hover?.edge) {
@@ -1089,6 +1098,7 @@ export class TableView {
   }
 
   paintGrid(context, grid) {
+    const {colors} = this;
     const {left, right, top, visibleWidth, visibleHeight, headerRows} = grid;
     const [firstColumn, lastColumn] = this.visibleColumns(grid);
     const firstRow = Math.floor(this.y / this.rowHeight) + headerRows;
@@ -1108,7 +1118,7 @@ export class TableView {
       fill(context, active ? colors.accentSurface : colors.chrome, 0, y, left, this.rowHeight);
       fill(context, colors.grid, 0, y + this.rowHeight - 1, right, 1);
       context.textAlign = 'right';
-      text(context, active ? colors.accent : colors.muted, (this.table.sourceRow?.(row) ?? row) + 1,
+      text(context, active ? colors.accentSurfaceText : colors.muted, (this.table.sourceRow?.(row) ?? row) + 1,
         left - 7, y + this.rowHeight / 2, left - 11);
     }
     context.textAlign = 'left';
@@ -1159,13 +1169,14 @@ export class TableView {
   }
 
   paintFind(context, grid) {
+    const {colors} = this;
     const {left, right, top, width, height, count, countWidth, inputWidth,
       displayed, selection, underline, caret} = this.findTextLayout(grid);
     if (width <= 0) return;
     const {focused} = this.find;
     const y = top + height / 2;
     fill(context, colors.header, left, top, width, height);
-    context.strokeStyle = focused ? '#353846' : colors.line;
+    context.strokeStyle = focused ? colors.focusBorder : colors.line;
     context.lineWidth = 1;
     context.strokeRect(left + .5, top + .5, width - 1, height - 1);
     type(context, 11);
@@ -1173,7 +1184,7 @@ export class TableView {
       const [from, to] = selection;
       fill(context, colors.selected, left + 10 + from, top + 5, to - from + 1, 17);
     }
-    text(context, displayed ? colors.text : colors.dim, displayed || 'Find', left + 10, y, inputWidth);
+    inputText(context, colors, displayed, 'Find', left + 10, y, inputWidth, focused ? selection : null);
     if (underline) {
       const [from, to] = underline;
       fill(context, colors.accent, left + 10 + from, top + 21, to - from, 1);
@@ -1190,6 +1201,7 @@ export class TableView {
   }
 
   paint() {
+    const {colors} = this;
     const {width, height} = this.size;
     const grid = this.layout();
     const {toolbar, top, right, bottom, xBar, yBar} = grid;
@@ -1206,10 +1218,10 @@ export class TableView {
     }
     this.paintTabs(context, grid);
     // The bars and the expanded cell lie over the content.
-    paintThumb(context, yBar, true, right, this.drag?.type === 'bar' && !this.drag.horizontal);
-    paintThumb(context, xBar, false, bottom, this.drag?.type === 'bar' && this.drag.horizontal);
+    paintThumb(context, yBar, true, right, this.drag?.type === 'bar' && !this.drag.horizontal, colors);
+    paintThumb(context, xBar, false, bottom, this.drag?.type === 'bar' && this.drag.horizontal, colors);
     const card = this.table.rowCount ? this.peekBox(grid) : null;
-    if (card) paintPeek(context, card, this.peek.scroll);
+    if (card) paintPeek(context, card, this.peek.scroll, colors);
     if (this.find.open) this.paintFind(context, grid);
     return context.getImageData(0, 0, width, height).data;
   }

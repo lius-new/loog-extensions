@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "loog.preview.sqlite",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "name": "SQLite Preview",
   "publisher": "Loog",
   "description": "Browse the tables of a SQLite database in the editor, read only.",
@@ -12,12 +12,12 @@
   "icon": "icon.svg",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",
-  "engines": {"loog": ">=0.3.306"},
+  "engines": {"loog": ">=0.3.309"},
   "requires": ["loog.runtime.node@^0.1.2"],
   "capabilities": ["process.execute-tool"],
   "contributes": {
     "previews": [
-      {"protocol": 2, "deeplinks": true, "extensions": ["sqlite", "sqlite3", "db", "db3"], "program": "${runtime.node}/node", "args": ["--no-warnings", "${extension}/render.mjs"], "label": "Database"}
+      {"protocol": 2, "deeplinks": true, "theme": true, "extensions": ["sqlite", "sqlite3", "db", "db3"], "program": "${runtime.node}/node", "args": ["--no-warnings", "${extension}/render.mjs"], "label": "Database"}
     ]
   }
 }

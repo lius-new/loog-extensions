@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Follow Loog's current theme in the Word preview controls and around the page while preserving document colors. Requires Loog 0.3.309 or later.
+
 ## 0.2.1
 
 - Removed the toolbar button for copying a link to the current place. The **L** shortcut still copies the link.
