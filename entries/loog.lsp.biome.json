@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.biome",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.11/loog.lsp.biome-0.1.11-linux-aarch64.loogext",
+          "sha256": "842abbd8230dfe7e5908ed4f2c0543de1a0f13dc2f476b10b8cc3334df498f2b",
+          "size": 23508730
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.11/loog.lsp.biome-0.1.11-linux-x86_64.loogext",
+          "sha256": "7834de29845365805d0d20b29469b7cce9a268794d8c3cb54fa4e15c0a162d87",
+          "size": 25170424
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.11/loog.lsp.biome-0.1.11-macos-aarch64.loogext",
+          "sha256": "dc8bd57b06e2025e2e861a3276589f033ab56ff2fb88f821fbdb1aefe8a6a72e",
+          "size": 23289466
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.11/loog.lsp.biome-0.1.11-macos-x86_64.loogext",
+          "sha256": "4b955951f0fc39b1065388a2421d83585d6e79fd11c99841776d91efa921e649",
+          "size": 24286015
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.11/loog.lsp.biome-0.1.11-windows-aarch64.loogext",
+          "sha256": "7b69452b5a9cbfa8b4e7e80ca46b6a0cf5fa51f4076751d8b41ab13d3a3acf8e",
+          "size": 25319138
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.11/loog.lsp.biome-0.1.11-windows-x86_64.loogext",
+          "sha256": "7d563cf3e85b89515196c2e5f23a003f5bc6265afd1721dca43bb9c2e7086d31",
+          "size": 26780156
+        }
+      ]
+    }
+  ]
+}
