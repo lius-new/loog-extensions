@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.phpantom",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.11/loog.lsp.phpantom-0.1.11-linux-aarch64.loogext",
+          "sha256": "0b7d81440e7f767a4ddf5b320b1b0223593cd7fb16cf379c333730060150154b",
+          "size": 17487565
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.11/loog.lsp.phpantom-0.1.11-linux-x86_64.loogext",
+          "sha256": "43833d3566784bd021516d53c34d38cdfb3102b4bb6aedcd6336fa79d555ce5c",
+          "size": 18032832
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.11/loog.lsp.phpantom-0.1.11-macos-aarch64.loogext",
+          "sha256": "4b61d420f5c6df1ece44bbe8d29fc5fb2f71a3dc69e703cba15fa4735c861698",
+          "size": 15717203
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.11/loog.lsp.phpantom-0.1.11-macos-x86_64.loogext",
+          "sha256": "4588f1e7a438ee20b43d2dc9694980182897f401147d4618548eae1fca3acf0b",
+          "size": 16951623
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.11/loog.lsp.phpantom-0.1.11-windows-aarch64.loogext",
+          "sha256": "0650f2ed9f3fa6cab6c009e0f2b34a636f7413f6577aa351f81e9c8a416a7a81",
+          "size": 15200462
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.11/loog.lsp.phpantom-0.1.11-windows-x86_64.loogext",
+          "sha256": "c5a6577beee218cba09ecb9cab598218744ee6fd7f0a9710bbaabcaec64007a8",
+          "size": 16218721
+        }
+      ]
+    }
+  ]
+}
