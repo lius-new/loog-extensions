@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.eslint-v0.1.12/loog.lsp.eslint-0.1.12-any.loogext",
+          "sha256": "27139491ed1d83bdc9ada7440d73101ec7a044a9998101acdc1f22dc49a525fe",
+          "size": 14276849
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
