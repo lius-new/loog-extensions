@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.typescript",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.typescript-v0.1.11/loog.lang.typescript-0.1.11-any.loogext",
+          "sha256": "fe984096369169d4265bbef96d6349b93a1cd64d4d2926ebf17230c3d1ddcca1",
+          "size": 286600
+        }
+      ]
+    }
+  ]
+}
