@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.remote.docker",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-remote",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-remote/releases/download/loog.remote.docker-v0.1.11/loog.remote.docker-0.1.11-any.loogext",
+          "sha256": "716cf31bec7bd5c1052aed5106a7ebd25a818f3efb99699d6425e292832907cb",
+          "size": 2308253
+        }
+      ]
+    }
+  ]
+}
