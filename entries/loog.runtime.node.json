@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.runtime.node",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-runtimes",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-runtimes/releases/download/loog.runtime.node-v0.1.11/loog.runtime.node-0.1.11-linux-aarch64.loogext",
+          "sha256": "a50f84155cec824015ee3374a87f47847bd419dfb511f802c72221f3d44699cb",
+          "size": 44939700
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-runtimes/releases/download/loog.runtime.node-v0.1.11/loog.runtime.node-0.1.11-linux-x86_64.loogext",
+          "sha256": "c907f3b45a807527ba52a327fc90652eae3fbb82eb6a48c557569b668ec0f57e",
+          "size": 44858265
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-runtimes/releases/download/loog.runtime.node-v0.1.11/loog.runtime.node-0.1.11-macos-aarch64.loogext",
+          "sha256": "f920bdc4942dbe4f1809964109386883612f6bcd11fe925524b4d11d6832f5e8",
+          "size": 38007995
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-runtimes/releases/download/loog.runtime.node-v0.1.11/loog.runtime.node-0.1.11-macos-x86_64.loogext",
+          "sha256": "e3064179a68f8b2582782d2c0f81105dfdbf733e3bf41ac4449376c898ee7fe9",
+          "size": 38995538
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-runtimes/releases/download/loog.runtime.node-v0.1.11/loog.runtime.node-0.1.11-windows-aarch64.loogext",
+          "sha256": "7e894fad0c4f3d90c91b801cffeaeb2b3ca8a0ba2e03ec3002afeeff3c798162",
+          "size": 29799348
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-runtimes/releases/download/loog.runtime.node-v0.1.11/loog.runtime.node-0.1.11-windows-x86_64.loogext",
+          "sha256": "056db86e71964c1b5fcaaa71a0f02479f991e8e3720c56c24b0c8fdc2770e289",
+          "size": 34262692
+        }
+      ]
+    }
+  ]
+}
