@@ -1,9 +1,9 @@
 # Registry design: an index of entries, extensions in their own projects
 
 Status: the entries, `registry check|build|publish` and the schema 2 index are
-implemented here; Loog reads the new index separately. It replaces the monorepo
-release flow in [releases.md](releases.md) once extensions have moved out; until then
-`registry-publish.yml` runs only by hand. The signed `index.json` that Loog reads keeps its shape
+implemented here, and Loog reads the new index. It replaced the monorepo release flow
+in [releases.md](releases.md): `extensions.yml` and `publish.yml` are removed, and
+`registry-publish.yml` publishes on every merged entry change and weekly. The signed `index.json` that Loog reads keeps its shape
 ([index-format.md](index-format.md)) except for the additions below; what changes mainly
 is who writes it and how. No compatibility with the current index or its published
 packages is kept.

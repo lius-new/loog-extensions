@@ -167,56 +167,16 @@ test('a dependent version is withheld until a compatible runtime is available', 
   assert.deepEqual(readyToIndex([server], {extensions: [{id: runtime.id, versions: [{version: '22.1.0'}]}]}), [server]);
 });
 
-test('publication queues whole batches and reads artifacts only from its own run', () => {
-  const text = fs.readFileSync(new URL('../../.github/workflows/publish.yml', import.meta.url), 'utf8');
-  assert.match(text, /workflow_call:/);
-  assert.match(text, /group: extension-publication\s+cancel-in-progress: false[\s\S]*?queue: max/);
-  assert.ok(text.indexOf('release preflight') < text.indexOf('release intake') && text.indexOf('release intake') < text.indexOf('release publish'));
-  assert.match(text, /uses: actions\/download-artifact@v4/);
-  assert.match(text, /pattern: packages-\*/);
-  assert.match(text, /path: \.work\/handed-over/);
-  assert.doesNotMatch(text, /gh api|gh run download|workflow_run|github-token:|run-id:|inputs\.artifact/);
-  assert.match(text, /release intake \.work\/aot-packages/);
-  assert.doesNotMatch(text, /--unsigned|--dry-run/);
+test('the registry publication is the only writer of the index, and re-signs it before it expires', () => {
+  const text = fs.readFileSync(new URL('../../.github/workflows/registry-publish.yml', import.meta.url), 'utf8');
+  assert.match(text, /push:\s+branches: \[main\]\s+paths: \['entries\/\*\*'\]/);
+  assert.match(text, /schedule:/);
+  assert.match(text, /group: extension-publication\s+cancel-in-progress: false/);
+  assert.ok(text.indexOf('release preflight') < text.indexOf('registry publish'));
   assert.match(text, /LOOG_INDEX_KEY: \$\{\{ secrets\.LOOG_INDEX_KEY \}\}/);
-  assert.match(text, /if: always\(\)/);
-  assert.match(text, /name: delivery-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/);
-});
-
-test('one batch waits for all independent builds and publishes only on main outside PRs', () => {
-  const workflows = new URL('../../.github/workflows/', import.meta.url);
-  assert.deepEqual(fs.readdirSync(workflows).filter(name => name.startsWith('ext-')), []);
-  const text = fs.readFileSync(new URL('extensions.yml', workflows), 'utf8');
-  const build = text.slice(text.indexOf('  build:'), text.indexOf('  publish:'));
-  const publish = text.slice(text.indexOf('  publish:'));
-  assert.match(text, /fetch-depth: 0/);
-  assert.match(text, /node scripts\/ci\/select-extensions\.mjs/);
-  assert.match(build, /needs: plan/);
-  assert.match(build, /if: needs\.plan\.outputs\.has-extensions == 'true'/);
-  assert.match(build, /fail-fast: false/);
-  assert.match(build, /fromJSON\(needs\.plan\.outputs\.matrix\)/);
-  assert.match(build, /working-directory: extensions\/\$\{\{ matrix\.extension \}\}/);
-  assert.match(build, /run: npm ci/);
-  assert.match(build, /run: node build\.mjs/);
-  assert.match(build, /if-no-files-found: error/);
-  assert.match(build, /overwrite: true/);
-  assert.match(build, /actions\/setup-go@v5[\s\S]*matrix\.extension == 'loog\.lsp\.gopls'/);
-  assert.doesNotMatch(build, /secrets:|LOOG_INDEX_KEY|contents: write|GH_TOKEN/);
-  assert.match(publish, /needs: \[plan, build\]/);
-  assert.match(publish, /!cancelled\(\)/);
-  assert.match(publish, /needs\.plan\.result == 'success'/);
-  assert.match(publish, /needs\.plan\.outputs\.has-extensions == 'true'/);
-  assert.match(publish, /github\.ref == 'refs\/heads\/main'/);
-  assert.match(publish, /github\.event_name != 'pull_request'/);
-  assert.equal(text.match(/uses: \.\/\.github\/workflows\/publish\.yml/g)?.length, 1);
-  assert.match(publish, /LOOG_INDEX_KEY: \$\{\{ secrets\.LOOG_INDEX_KEY \}\}/);
-  assert.doesNotMatch(publish, /secrets: inherit/);
-  for (const entry of fs.readdirSync(new URL('../../extensions/', import.meta.url), {withFileTypes: true})) {
-    if (!entry.isDirectory() || !entry.name.startsWith('loog.')) continue;
-    for (const file of ['package.json', 'package-lock.json', 'build.mjs']) {
-      assert.ok(fs.existsSync(new URL('../../extensions/' + entry.name + '/' + file, import.meta.url)), entry.name + ': ' + file);
-    }
-  }
+  assert.doesNotMatch(text, /--unsigned|--dry-run|secrets: inherit/);
+  for (const name of ['extensions.yml', 'publish.yml'])
+    assert.ok(!fs.existsSync(new URL('../../.github/workflows/' + name, import.meta.url)), name + ' is retired');
 });
 
 test('a mismatched remote upload stays a draft and never enters the index', async t => {

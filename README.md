@@ -56,10 +56,12 @@ LOOG_EXTENSIONS_DIR=~/loog-extensions-dev loog
 
 ## Automatic releases
 
-`.github/workflows/extensions.yml` selects the affected extensions and builds each
-project in parallel. Once the whole batch has finished on `main`, it calls
-`publish.yml` once to check the completed packages, publish the releases and update
-the signed index. See [Automatic releases](docs/releases.md).
+This repository no longer builds or releases extensions. Each extension is built and
+hosted by its own project, which registers a release by pull request on `entries/`.
+`.github/workflows/registry.yml` checks that pull request; once it is merged,
+`.github/workflows/registry-publish.yml` signs and publishes the index, and re-signs
+it weekly. See [the registry design](docs/registry-design.md). The extensions still
+in `extensions/` are not published until they are moved out and registered.
 
 ## Layout
 

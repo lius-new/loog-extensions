@@ -1,6 +1,11 @@
 # Automatic releases
 
-`.github/workflows/extensions.yml` handles each push to `main` as one build batch:
+> **Retired.** `extensions.yml` and `publish.yml` described below were removed when the
+> registry took over ([registry-design.md](registry-design.md)). The index is now built
+> from `entries/` by `registry-publish.yml`. This page is kept for the commands and the
+> immutability rules the registry still shares, and will go when the `release` commands do.
+
+`extensions.yml` handled each push to `main` as one build batch:
 it selects the affected extensions, builds their packages in parallel, then calls
 the shared `publish.yml` once after every selected build has finished. Pull requests
 build the same way but never publish. Each extension still owns its build script

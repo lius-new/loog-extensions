@@ -1,11 +1,15 @@
 name: Publish registry
 
-# Builds the signed index from entries/ and uploads it with its details files. Run by
-# hand for now: extensions.yml and publish.yml still publish this repository's own
-# extensions to the same release, and two writers must not run at once. When those are
-# retired, run this on pushes that change entries/ and on a schedule, so the index is
-# re-signed before it expires.
+# Builds the signed index from entries/ and uploads it with its details files. It runs
+# when a merged pull request changes an entry, and weekly so the index is re-signed
+# long before it expires. Only this workflow holds the signing key, and it is the
+# index's only writer; runs queue rather than overlap.
 on:
+  push:
+    branches: [main]
+    paths: ['entries/**']
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -37,3 +41,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LOOG_INDEX_KEY: ${{ secrets.LOOG_INDEX_KEY }}
         run: node scripts/loog-ext.mjs registry publish
+      - name: Ask the website to rebuild
+        # The website reads the index when it is built. A failed hook only delays it:
+        # the website's own refresh notices a stale site and asks again.
+        continue-on-error: true
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.LOOG_WEBSITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "No website deploy hook configured; skipping."
+            exit 0
+          fi
+          curl -fsS --retry 3 -X POST "$DEPLOY_HOOK_URL"

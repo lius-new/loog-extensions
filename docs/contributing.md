@@ -29,11 +29,9 @@ source owns their common UI policy; it must not be moved into Loog.
 3. Build the packages as the project does, and try them:
    `node scripts/loog-ext.mjs check <packages>` and `dev <packages> --to <dir>`.
 4. Add a line to the extension's `CHANGELOG.md`.
-5. The build matrix discovers new extension folders automatically. Each project must
-   support `npm ci` followed by `node build.mjs`, producing packages in its own
-   `dist/` folder. Add any extra toolchain setup to the matrix in
-   `.github/workflows/extensions.yml`. Build jobs have read-only repository access
-   and never receive the signing key.
+5. This repository has no build matrix any more. The folders in `extensions/` are
+   published only after they move to their own repositories, which build and host
+   their packages and register each release by pull request.
 
 ## Naming
 

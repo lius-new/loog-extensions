@@ -1,7 +1,6 @@
 name: Validate
 
-# The tools and their tests. extensions.yml builds the affected extensions in a
-# parallel matrix on pushes and pull requests.
+# The tools and their tests.
 on:
   pull_request:
   push:

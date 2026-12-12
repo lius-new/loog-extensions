@@ -26,25 +26,9 @@ test('a mismatched publication authority is refused before compilation',async t=
  await assert.rejects(prepareAot([],{privatePem:a.privatePem,keyId:'test',keys:{test:b.publicRaw},out:path.join(root,'out'),work:path.join(root,'work'),compile:()=>compiled=true}),/publication authority/);
  assert.equal(compiled,false);
 });
-test('AOT signing remains in the publisher after trusted compilation and before immutable intake',()=>{
- const workflow=fs.readFileSync(new URL('../../.github/workflows/publish.yml',import.meta.url),'utf8');
- assert.ok(workflow.indexOf('Build the trusted cross-platform AOT compiler')<workflow.indexOf('run: node scripts/prepare-aot.mjs'));
- assert.ok(workflow.indexOf('run: node scripts/prepare-aot.mjs')<workflow.indexOf('release intake .work/aot-packages'));
+test('AOT signing never sees the index key',()=>{
  const source=fs.readFileSync(new URL('../prepare-aot.mjs',import.meta.url),'utf8');assert.match(source,/delete env.LOOG_INDEX_KEY/);
  assert.equal(Object.keys(TARGETS).length,6);
-});
-
-test('native interoperability gates publication and uses immutable compiler artifact IDs',()=>{
- const workflow=fs.readFileSync(new URL('../../.github/workflows/publish.yml',import.meta.url),'utf8');
- assert.match(workflow,/publish:\s+needs: \[aot-corpus, aot-native\]/);
- assert.match(workflow,/artifact-ids:.*needs.aot-corpus.outputs.artifact-id/);
- // ID-based downloads otherwise nest even a single artifact under its name.
- assert.match(workflow,/artifact-ids:[^\n]+\n\s+path: \.work\/aot-corpus\n\s+merge-multiple: true/);
- assert.match(workflow,/needs.aot-native.result == 'success'/);
- assert.match(workflow,/needs.aot-native.result == 'skipped'.*needs.aot-corpus.outputs.count == '0'/);
- assert.match(workflow,/inputs.publish && github.ref == 'refs\/heads\/main' && github.event_name != 'pull_request'/);
- assert.match(workflow,/merge-base --is-ancestor "\$SDK_REVISION" HEAD/);
- for(const target of Object.values(TARGETS))assert.ok(workflow.includes('target: '+target));
 });
 
 test('conformance refuses divergent platform WASM before certifying an ABI corpus',async t=>{
