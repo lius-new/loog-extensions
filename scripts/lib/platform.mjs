@@ -14,23 +14,7 @@ export function hostPlatform(os = process.platform, arch = process.arch) {
   return `${OS[os]}-${ARCH[arch]}`;
 }
 
-/** Node's `win32-x64` spelling, as the toolchain pins use it. */
-export function nodeKey(platform) {
-  assert(PLATFORMS.includes(platform), `Not a platform: ${platform}`);
-  const [os, arch] = platform.split('-');
-  const key = Object.keys(OS).find(name => OS[name] === os);
-  const cpu = Object.keys(ARCH).find(name => ARCH[name] === arch);
-  return `${key}-${cpu}`;
-}
-
 export const artifactName = (id, version, platform) => {
   assert(validPlatform(platform), `Not a platform: ${platform}`);
   return `${id}-${version}-${platform}.loogext`;
 };
-
-/** Which of the artifacts of a version this machine should install, if any. */
-export function chooseArtifact(artifacts, platform = hostPlatform()) {
-  return artifacts.find(artifact => artifact.platform === platform)
-    ?? artifacts.find(artifact => artifact.platform === ANY)
-    ?? null;
-}

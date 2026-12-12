@@ -5,7 +5,7 @@ import path from 'node:path';
 import {createHash, randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {parse, stringify} from 'smol-toml';
+import {parse} from 'smol-toml';
 
 // LOOG_EXT_ROOT points the tools at another checkout (the tests use a temporary one).
 export const ROOT = path.resolve(process.env.LOOG_EXT_ROOT ?? fileURLToPath(new URL('../../', import.meta.url)));
@@ -17,7 +17,6 @@ export const assert = (condition, message) => { if (!condition) throw new Error(
 
 export const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 export const readToml = file => parse(fs.readFileSync(file, 'utf8'));
-export const toToml = data => stringify(data);
 
 export const hash = value => createHash('sha256').update(value).digest('hex');
 export const fileHash = file => hash(fs.readFileSync(file));

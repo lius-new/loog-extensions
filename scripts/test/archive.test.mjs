@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as tar from 'tar';
 import {createPackage, extractPackage, listPackage, MAX_ENTRIES} from '../lib/archive.mjs';
-import {artifactName, chooseArtifact, hostPlatform, nodeKey, validPlatform} from '../lib/platform.mjs';
+import {artifactName, hostPlatform, validPlatform} from '../lib/platform.mjs';
 import {theme, workspace} from './fixtures.mjs';
 
 test('packing is reproducible and unpacks to the same files', async t => {
@@ -48,17 +48,8 @@ test('platforms are named os-arch and the host maps onto them', () => {
   assert.equal(hostPlatform('darwin', 'arm64'), 'macos-aarch64');
   assert.equal(hostPlatform('linux', 'arm64'), 'linux-aarch64');
   assert.throws(() => hostPlatform('freebsd', 'x64'));
-  assert.equal(nodeKey('windows-x86_64'), 'win32-x64');
-  assert.equal(nodeKey('macos-aarch64'), 'darwin-arm64');
   assert.ok(validPlatform('any') && validPlatform('linux-x86_64') && !validPlatform('macos-universal'));
   assert.equal(artifactName('loog.lang.rust', '1.0.0', 'any'), 'loog.lang.rust-1.0.0-any.loogext');
-});
-
-test('the platform package wins over the generic one', () => {
-  const artifacts = [{platform: 'any', url: 'a'}, {platform: 'linux-x86_64', url: 'b'}];
-  assert.equal(chooseArtifact(artifacts, 'linux-x86_64').url, 'b');
-  assert.equal(chooseArtifact(artifacts, 'macos-aarch64').url, 'a');
-  assert.equal(chooseArtifact([{platform: 'linux-x86_64'}], 'macos-aarch64'), null);
 });
 
 test('large server packages retain thousands of stubs while the entry bound remains enforced', async t => {
