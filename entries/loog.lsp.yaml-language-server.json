@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.yaml-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.yaml-language-server-v0.1.11/loog.lsp.yaml-language-server-0.1.11-any.loogext",
+          "sha256": "f6204bf3807bc1d7b57aaf2c4ce2681c29d154118c9df79b59052620b604e162",
+          "size": 4337817
+        }
+      ]
+    }
+  ]
+}
