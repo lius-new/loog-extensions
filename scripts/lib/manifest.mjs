@@ -148,7 +148,9 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
     } catch (error) { add(error.message); }
   }
   if (publishing) {
-    for (const field of ['name', 'publisher', 'description', 'license', 'repository', 'icon', 'readme', 'changelog']) {
+    // The license and the source address are the author's to give: a package may be
+    // closed source or commercial, and nobody checks what a license says.
+    for (const field of ['name', 'publisher', 'description', 'icon', 'readme', 'changelog']) {
       if (manifest[field] === undefined) add(`${field} is required`);
     }
     if (!categories.length) add('categories is required');

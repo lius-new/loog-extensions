@@ -22,9 +22,9 @@ published one must have (`loog-ext check` reports each problem):
 | `schema` | `1` |
 | `id` | `vendor.name…`, lowercase; the folder is named after it |
 | `version` | `major.minor.patch` |
-| `name`, `publisher`, `description`, `license` | One line each (60, 60, 200, 100 characters); `license` is an SPDX expression |
+| `name`, `publisher`, `description`, `license` | One line each (60, 60, 200, 100 characters); `license` is optional free text, never checked |
 | `categories` | At most three of Themes, Syntax Highlighting, Language Services, Snippets, Language Packs, Linters, Formatters, Editing, Source control, Productivity, Other |
-| `repository` | An `https://` address |
+| `repository` | Optional; an `https://` address |
 | `icon`, `readme`, `changelog` | A PNG or SVG (up to 256 KiB), and two Markdown files (up to 512 KiB) |
 | `engines.loog` | A version range, such as `>=0.1.8` |
 | `requires` | `["loog.runtime.node@^0.1.0"]`: extensions that must be installed with this one |

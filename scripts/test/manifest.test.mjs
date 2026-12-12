@@ -132,7 +132,9 @@ test('publishing needs what people see; development does not', t => {
   const dir = theme(root);
   write(dir, 'manifest.json', {schema: 1, id: 'loog.theme.demo', version: '1.0.0', contributes: {themes: [{id: 'loog.theme.demo.dark', path: 'themes/dark.json'}]}});
   const published = problems(dir).join('\n');
-  for (const field of ['name', 'publisher', 'description', 'license', 'categories', 'engines.loog']) assert.match(published, new RegExp(field));
+  for (const field of ['name', 'publisher', 'description', 'categories', 'engines.loog']) assert.match(published, new RegExp(field));
+  // The license and the repository are optional.
+  assert.doesNotMatch(published, /license is required|repository is required/);
   assert.deepEqual(problems(dir, {publishing: false}), []);
 });
 
