@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.yaml-language-server-v0.1.12/loog.lsp.yaml-language-server-0.1.12-any.loogext",
+          "sha256": "7a0fbd05f9a2531c20fffc98f8e1d0318f61409d670c98835ff173fca1a19e2f",
+          "size": 4336736
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
