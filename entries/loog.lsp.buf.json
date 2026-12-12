@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.buf",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.buf-v0.1.11/loog.lsp.buf-0.1.11-linux-aarch64.loogext",
+          "sha256": "5bc2a419587538a16a313d45e2e3529f7fcc1b048e284c28cc84ecab69292b54",
+          "size": 14727464
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.buf-v0.1.11/loog.lsp.buf-0.1.11-linux-x86_64.loogext",
+          "sha256": "f27cccf0f87cabc50a991d57d076fe4eac165aeba7ccd6c97f71c4f810300a30",
+          "size": 16229448
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.buf-v0.1.11/loog.lsp.buf-0.1.11-macos-aarch64.loogext",
+          "sha256": "e62a50867d08ead2b3cc95ab93086f7b482f101054f64eb48185e15273a14699",
+          "size": 15457910
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.buf-v0.1.11/loog.lsp.buf-0.1.11-macos-x86_64.loogext",
+          "sha256": "4f28e4708a3691d43683700788ba9454a959ae4f065e8777a3b8571d50556bed",
+          "size": 16608208
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.buf-v0.1.11/loog.lsp.buf-0.1.11-windows-aarch64.loogext",
+          "sha256": "cf529d8a35077e176335cc559465948b7b93642637ecd72b5b75970826246e82",
+          "size": 14829254
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.buf-v0.1.11/loog.lsp.buf-0.1.11-windows-x86_64.loogext",
+          "sha256": "ec7d9d01222e87542288b5c4ad696f5e82f47445e675c85f16102024eabef0af",
+          "size": 16596952
+        }
+      ]
+    }
+  ]
+}
