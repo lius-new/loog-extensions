@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.graphql-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.graphql-language-server-v0.1.11/loog.lsp.graphql-language-server-0.1.11-any.loogext",
+          "sha256": "41376b873c78520bf7e60a77d39dd806a0f8efc199d569c6be888d3381944dd3",
+          "size": 25022825
+        }
+      ]
+    }
+  ]
+}
