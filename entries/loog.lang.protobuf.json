@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.protobuf",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.protobuf-v0.1.11/loog.lang.protobuf-0.1.11-any.loogext",
+          "sha256": "ad6613d4e727d01513271eed9cb973890c74ccac332cab6a789c328a486338e6",
+          "size": 17620
+        }
+      ]
+    }
+  ]
+}
