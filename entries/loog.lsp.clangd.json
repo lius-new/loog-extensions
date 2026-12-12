@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.clangd",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.11/loog.lsp.clangd-0.1.11-linux-x86_64.loogext",
+          "sha256": "7630468398362c88de2c13cbe9e2eaa3deeb807c2321a2871ab7ddb5560e64d3",
+          "size": 120209008
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.11/loog.lsp.clangd-0.1.11-macos-aarch64.loogext",
+          "sha256": "cbe6d9eebff17d9a010b5f20cfca0e6373b19c9924c22822057931f58bd4f03d",
+          "size": 104836410
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.11/loog.lsp.clangd-0.1.11-macos-x86_64.loogext",
+          "sha256": "e3806a24b3be2b77db658393775a30fa159ef32304b9d4ed83ba28e0788f9694",
+          "size": 104836442
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.11/loog.lsp.clangd-0.1.11-windows-x86_64.loogext",
+          "sha256": "6365826081eab32304aaa3a84832c54568f8fe79eda7c03d5ffe24b6e08cdcbe",
+          "size": 31415746
+        }
+      ]
+    }
+  ]
+}
