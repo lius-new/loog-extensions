@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.bash",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.bash-v0.1.11/loog.lang.bash-0.1.11-any.loogext",
+          "sha256": "efa173b7d856d76c153193fc48ac712ae0c9826555c732be370cbacdb644df06",
+          "size": 187874
+        }
+      ]
+    }
+  ]
+}
