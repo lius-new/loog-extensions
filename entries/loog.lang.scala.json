@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.scala",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.scala-v0.1.11/loog.lang.scala-0.1.11-any.loogext",
+          "sha256": "f6b59f83c02b2dcfd9bf13a4d13ef2468a5e134f8005ea5612d32e504d145d0e",
+          "size": 510980
+        }
+      ]
+    }
+  ]
+}
