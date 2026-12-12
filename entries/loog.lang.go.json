@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.go",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.go-v0.1.11/loog.lang.go-0.1.11-any.loogext",
+          "sha256": "7951e40732d67444edf6cc8e4dca0b0e492674c5a4ff4c4863da4926f0e376bb",
+          "size": 43986
+        }
+      ]
+    }
+  ]
+}
