@@ -53,7 +53,7 @@ export function dropStaleBundle(source) {
 
 export async function run(argv) {
   const {options, ids} = parseArgs(argv, {to: 'string', run: 'string', source: 'string', 'no-run': 'boolean'});
-  assert(ids.length, 'Name the extensions to try, such as loog.theme.aura');
+  assert(ids.length, 'Name the extensions to try, such as loog.lang.json');
   // The Loog checkout: the builds compile against it and, unless told otherwise, it is what runs.
   const given = options.source || process.env.LOOG_SOURCE;
   const source = given ? path.resolve(given) : null;

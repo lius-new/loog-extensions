@@ -39,7 +39,7 @@ node scripts/loog-ext.mjs check path/to/packages   # would publishing accept the
 Try an extension in a local Loog without publishing anything:
 
 ```sh
-npm run try -- loog.theme.aura                   # starts the installed `loog`
+npm run try -- loog.lang.json                   # starts the installed `loog`
 npm run try -- loog.lsp.gopls --source <loog>    # builds against, and `cargo run`s, that checkout
 ```
 
@@ -49,8 +49,8 @@ with `LOOG_EXTENSIONS_DIR` set: `--run` or `LOOG_EXT_RUN` if given, else `cargo 
 the checkout, else `loog`. The same by hand:
 
 ```sh
-cd extensions/loog.theme.aura && npm ci && node build.mjs
-node scripts/loog-ext.mjs dev extensions/loog.theme.aura/dist --to ~/loog-extensions-dev
+cd extensions/loog.lang.json && npm ci && node build.mjs
+node scripts/loog-ext.mjs dev extensions/loog.lang.json/dist --to ~/loog-extensions-dev
 LOOG_EXTENSIONS_DIR=~/loog-extensions-dev loog
 ```
 
