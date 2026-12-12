@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.jdtls",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.jdtls-v0.1.11/loog.lsp.jdtls-0.1.11-any.loogext",
+          "sha256": "c33dd934156cdd6e8f47af337b31e17c39df7e1fe9fe589800637755b371f169",
+          "size": 51593769
+        }
+      ]
+    }
+  ]
+}
