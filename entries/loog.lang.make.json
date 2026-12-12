@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.make",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.make-v0.1.11/loog.lang.make-0.1.11-any.loogext",
+          "sha256": "37d53889d35744fdd642725e46e642484947f8a2dbbdd9f09a948c8d15335a5c",
+          "size": 40281
+        }
+      ]
+    }
+  ]
+}
