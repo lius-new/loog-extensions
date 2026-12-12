@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.vscode-langservers-extracted",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.vscode-langservers-extracted-v0.1.11/loog.lsp.vscode-langservers-extracted-0.1.11-any.loogext",
+          "sha256": "2cd38b210689c0935df9f085a6790e413a00a65e6434028afc65e9ced3f5b88d",
+          "size": 14707155
+        }
+      ]
+    }
+  ]
+}
