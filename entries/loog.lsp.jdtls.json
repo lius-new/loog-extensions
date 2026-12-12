@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.jdtls-v0.1.12/loog.lsp.jdtls-0.1.12-any.loogext",
+          "sha256": "d2ba165ce1817e486a00fac2b88360400a91ad3bf586585c28809ad109334b6c",
+          "size": 51592366
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
