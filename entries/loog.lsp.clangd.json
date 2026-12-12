@@ -8,6 +8,35 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.12/loog.lsp.clangd-0.1.12-linux-x86_64.loogext",
+          "sha256": "78485aa6101868b6ada334d624cc41763e990ee5d32962622473801a65d5bfa3",
+          "size": 120209898
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.12/loog.lsp.clangd-0.1.12-macos-aarch64.loogext",
+          "sha256": "797cf67c191628415c5574b291144a335aef9b115ef72de54d435febadbcb22f",
+          "size": 104838294
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.12/loog.lsp.clangd-0.1.12-macos-x86_64.loogext",
+          "sha256": "a275075de6ab165345213ee4b866aa1a95886c331aeb96876966b88938716cd1",
+          "size": 104838265
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.clangd-v0.1.12/loog.lsp.clangd-0.1.12-windows-x86_64.loogext",
+          "sha256": "d5ad643381434df627edd5091e3f6c8522056ef932d8bca888c9bf7f04721c31",
+          "size": 31413414
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
