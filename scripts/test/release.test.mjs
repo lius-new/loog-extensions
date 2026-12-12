@@ -2,65 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {execFileSync, spawnSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {checkout, populate, write} from './cli.mjs';
+import {checkout, write} from './cli.mjs';
 import {generateKeyPair, signIndex} from '../lib/sign.mjs';
-import {fingerprint, readRegistry, readRelease} from '../lib/release.mjs';
-import {clearStage} from '../lib/stage.mjs';
+import {readRegistry, readRelease} from '../lib/release.mjs';
 
 const commit = 'a'.repeat(40);
 const empty = {schema: 1, sequence: 3, keyId: 'test-1', generated: '2026-11-01T00:00:00Z',
   expires: '2026-12-01T00:00:00Z', extensions: []};
-
-function fixture(t) {
-  const repo = checkout(t); populate(repo, ['theme']);
-  // Inputs are what git sees, so the fixture is a repository.
-  execFileSync('git', ['init', '-q'], {cwd: repo.root});
-  return {...repo, dist: path.join(repo.root, 'dist'), work: path.join(repo.root, '.work')};
-}
-
-test('a fingerprint follows the files git sees, leaves out Markdown, and notices a deleted input', t => {
-  const repo = fixture(t);
-  const git = (...args) => execFileSync('git', args, {cwd: repo.root, encoding: 'utf8'}).trim();
-  git('config', 'user.name', 'Release test'); git('config', 'user.email', 'release@example.invalid');
-  git('add', '.'); git('commit', '-m', 'fixture'); const base = git('rev-parse', 'HEAD');
-  const original = fingerprint(repo.root, 'loog.theme.demo');
-  write(repo.extensions, 'loog.theme.demo/README.md', '# Updated documentation');
-  assert.equal(fingerprint(repo.root, 'loog.theme.demo'), original);
-  write(repo.root, '.gitignore', 'node_modules/\n');
-  write(repo.extensions, 'loog.theme.demo/node_modules/dependency/index.js', 'ignored');
-  assert.equal(fingerprint(repo.root, 'loog.theme.demo'), original);
-  fs.rmSync(path.join(repo.extensions, 'loog.theme.demo/icon.svg'));
-  assert.equal(fingerprint(repo.root, 'loog.theme.demo', base), original);
-  assert.notEqual(fingerprint(repo.root, 'loog.theme.demo'), original);
-});
-
-test('private language client sources affect all official client fingerprints only', t => {
-  const repo = fixture(t);
-  const theme = fingerprint(repo.root, 'loog.theme.demo');
-  const ids = ['loog.lsp.gopls', 'loog.lsp.typescript-language-server',
-    'loog.lsp.pyright', 'loog.lsp.yaml-language-server', 'loog.lsp.bash-language-server',
-    'loog.lsp.clangd', 'loog.lsp.lua-language-server', 'loog.lsp.taplo',
-    'loog.lsp.css-language-server', 'loog.lsp.html-language-server',
-    'loog.lsp.biome', 'loog.lsp.marksman', 'loog.lsp.ruff', 'loog.lsp.zls',
-    'loog.lsp.vscode-langservers-extracted', 'loog.lsp.eslint',
-    'loog.lsp.phpantom', 'loog.lsp.svelte-language-server',
-    'loog.lsp.dockerfile-language-server', 'loog.lsp.neocmakelsp',
-    'loog.lsp.roslyn', 'loog.lsp.postgres-language-server', 'loog.lsp.graphql-language-server',
-    'loog.lsp.jdtls', 'loog.lsp.buf'];
-  for (const id of ids) write(repo.extensions, `${id}/rust/Cargo.toml`, '[package]\nname = "client"');
-  const before = ids.map(id => fingerprint(repo.root, id));
-  write(repo.root, 'language-clients/rust/src/client.rs', 'const REVISION: u8 = 1;');
-  for (let at = 0; at < ids.length; at++) assert.notEqual(fingerprint(repo.root, ids[at]), before[at]);
-  assert.equal(fingerprint(repo.root, 'loog.theme.demo'), theme);
-  const source = fingerprint(repo.root, ids[0]);
-  write(repo.root, 'language-clients/README.md', '# Documentation');
-  assert.equal(fingerprint(repo.root, ids[0]), source);
-    write(repo.root, 'language-clients/rust/src/tests.rs', '#[test] fn test() {}');
-    write(repo.root, 'language-clients/fixtures/native-ui/rust/src/lib.rs', 'fn fixture() {}');
-    assert.equal(fingerprint(repo.root, ids[0]), source);
-});
 
 test('registry failures and invalid signatures never become an empty index', async () => {
   const keys = generateKeyPair();
@@ -123,17 +73,6 @@ test('a mismatched current index/signature pair recovers the newest verified imm
   responses['index.json'] = JSON.stringify({...empty, sequence: 4, generated: '2026-11-01T00:00:01Z'});
   responses['index.json.sig'] = signIndex(Buffer.from(responses['index.json']), keys.privatePem, 'test-1');
   await assert.rejects(readRegistry(config, fetcher), /Conflicting signed/);
-});
-
-test('release cleanup removes unfinished platform stages and preserves other extensions', t => {
-  const repo = checkout(t), dist = path.join(repo.root, 'dist');
-  write(dist, 'stage/any/loog.lang.demo/partial.wasm', 'partial build');
-  write(dist, 'stage/linux-x86_64/loog.lang.demo/manifest.json', '{}');
-  const other = write(dist, 'stage/any/loog.lang.other/resource', 'keep');
-  clearStage('loog.lang.demo', dist);
-  assert.equal(fs.existsSync(path.join(dist, 'stage/any/loog.lang.demo')), false);
-  assert.equal(fs.existsSync(path.join(dist, 'stage/linux-x86_64/loog.lang.demo')), false);
-  assert.equal(fs.readFileSync(other, 'utf8'), 'keep');
 });
 
 test('no workflow input or script can delete published extension releases', () => {

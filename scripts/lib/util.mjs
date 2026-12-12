@@ -9,7 +9,6 @@ import {parse, stringify} from 'smol-toml';
 
 // LOOG_EXT_ROOT points the tools at another checkout (the tests use a temporary one).
 export const ROOT = path.resolve(process.env.LOOG_EXT_ROOT ?? fileURLToPath(new URL('../../', import.meta.url)));
-export const EXTENSIONS = path.join(ROOT, 'extensions');
 export const DIST = path.join(ROOT, 'dist');
 export const WORK = path.join(ROOT, '.work');
 
@@ -100,15 +99,4 @@ export function run(command, args, options = {}) {
   return execFileSync(command, args, {
     cwd: ROOT, encoding: 'utf8', timeout: 600000, maxBuffer: 32 * 1024 * 1024, ...options,
   });
-}
-
-/** The extension folders to work on: the named ids, or all of them. */
-export function selectExtensions(ids, root = EXTENSIONS) {
-  const all = fs.existsSync(root)
-    ? fs.readdirSync(root, {withFileTypes: true}).filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
-    : [];
-  if (!ids?.length) return all;
-  for (const id of ids) assert(all.includes(id), `Unknown extension: ${id}`);
-  assert(new Set(ids).size === ids.length, 'Name each extension once');
-  return [...ids].sort();
 }

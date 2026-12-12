@@ -12,10 +12,6 @@ export function loadConfig(root = ROOT) {
   assert(/^[\w.-]+\/[\w.-]+$/.test(config.repository ?? ''), 'loog-ext.toml: repository must be owner/name');
   assert(Array.isArray(config.bundled) && config.bundled.every(validId), 'loog-ext.toml: bundled must list extension ids');
   assert(new Set(config.bundled).size === config.bundled.length, 'loog-ext.toml: bundled lists an extension twice');
-  config.deferred ??= [];
-  assert(Array.isArray(config.deferred) && config.deferred.every(validId), 'loog-ext.toml: deferred must list extension ids');
-  assert(new Set(config.deferred).size === config.deferred.length, 'loog-ext.toml: deferred lists an extension twice');
-  assert(!config.deferred.some(id => config.bundled.includes(id)), 'loog-ext.toml: a bundled extension cannot be deferred');
   // The people who can change any registry entry and hold the loog. ids, as `github:<login>`.
   const maintainers = config.registry?.maintainers ?? [];
   assert(Array.isArray(maintainers) && maintainers.every(name => /^github:[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(name)), 'loog-ext.toml: registry.maintainers must list github:<login> names');

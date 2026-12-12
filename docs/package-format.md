@@ -105,4 +105,5 @@ as this preview; without one it says "Preview". A manifest with a label needs Lo
 later. The package requests `process.execute-tool`. The renderer receives file bytes and view events from
 Loog and supplies its framebuffer. Protocol 2 also lets the renderer contribute
 native status bar nodes and handle events from its own buttons. The PDF recipe
-provides a reference implementation in `extensions/loog.preview.pdf`.
+provides a reference implementation in `loog.preview.pdf` of
+[loog-previews](https://github.com/lius-new/loog-previews).

@@ -7,8 +7,6 @@ repository = "lius-new/loog-extensions"
 # The extensions Loog ships inside its installer. `lock` pins exactly these.
 bundled = ["loog.theme.aura", "loog.lang.json", "loog.lang.markdown"]
 
-deferred = []
-
 [index]
 # Names the public key the application uses to check the index signature.
 key-id = "index-2026-1"

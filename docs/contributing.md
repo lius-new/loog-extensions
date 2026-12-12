@@ -1,47 +1,41 @@
 # Contributing
 
-## Application and plugin boundary
+## What belongs here
+
+This repository is the registry: the entries that list extensions, and the tools that
+check, sign and publish the index. Extension sources do not live here. Each extension is
+its own project, with its own build, version and release, and shares no source with the
+others; see [the registry design](registry-design.md).
 
 Plugins own their UI, shared keys and business/state rules. Loog supplies generic
 capabilities and MUST NOT gain an adapter or named container for each plugin.
-Using existing capabilities must not require changing or releasing Loog. Follow
-[the shared UI contract](shared-ui.md) for contributions and lifecycle rules.
 
-Only official extensions live here; there is no third-party submission.
+## Listing an extension, or a new version
 
-## Adding or changing an extension
-
-An extension is a project in `extensions/<id>/`. It owns its internal layout and
-build tools: `build.mjs` can use Node, Go, Rust or shell commands. CI installs the
-project with `npm ci` and invokes `node build.mjs`. The result, for every supported
-platform, must be a package named
-`<id>-<version>-<platform>.loogext` that Loog can import ([Packages](package-format.md)).
-Normally an extension depends only on its own folder or pinned external packages.
-The official Rust language clients intentionally compile the private common
-source under `language-clients/rust` independently into each component. Their
-individual Cargo manifests and lock files remain authoritative. This shared
-source owns their common UI policy; it must not be moved into Loog.
-
-1. Change the project. Pin what it downloads by hash, and commit the lock files.
-2. Bump the version in the extension's manifest. A published version never changes: if
-   the files in its folder changed (Markdown aside) and the version did not, publishing
-   refuses it.
-3. Build the packages as the project does, and try them:
-   `node scripts/loog-ext.mjs check <packages>` and `dev <packages> --to <dir>`.
-4. Add a line to the extension's `CHANGELOG.md`.
-5. This repository has no build matrix any more. The folders in `extensions/` are
-   published only after they move to their own repositories, which build and host
-   their packages and register each release by pull request.
+1. Build the packages in the extension's own project. The result, for every supported
+   platform, is a package named `<id>-<version>-<platform>.loogext` that Loog can
+   import ([Packages](package-format.md)). Pin what it downloads by hash, and commit
+   the lock files.
+2. Bump the version in the extension's manifest and add a line to its `CHANGELOG.md`.
+   A listed version never changes.
+3. Check the packages: `node scripts/loog-ext.mjs check <packages>`, and try them in
+   Loog with `dev <packages> --to <dir>`.
+4. Publish them as a release of the extension's repository, then open a pull request
+   that adds the version to `entries/<id>.json`. The extensions in the official
+   repositories do this in their release workflow (it needs the repository secret
+   `REGISTRY_TOKEN`, which may open pull requests here). The check runs on the pull
+   request; merging it publishes the index.
 
 ## Naming
 
-`loog.lang.<name>`, `loog.lsp.<name>`, `loog.runtime.<name>`, `loog.theme.<name>`,
-`loog.queries.<name>`. Lowercase letters, digits and hyphens.
+`loog.lang.<name>`, `loog.lsp.<name>`, `loog.preview.<name>`, `loog.remote.<name>`,
+`loog.runtime.<name>`, `loog.theme.<name>`, `loog.locale.<name>`, `loog.queries.<name>`.
+Lowercase letters, digits and hyphens.
 
-## Releasing
+## Releasing the index
 
-Releases of an extension are registered by pull request on `entries/`; a listed
-version never changes. See [the registry design](registry-design.md).
+Merging a change to `entries/` publishes the signed index; nothing else is needed. See
+[the registry design](registry-design.md).
 
 The publisher produces the bundle lock and index snapshot as artifacts. Copy them
 into Loog's repository before its next application release.

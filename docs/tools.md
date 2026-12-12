@@ -6,9 +6,8 @@ committed.
 
 | Command | What it does |
 | --- | --- |
-| `check <package or folder…>` | Takes the packages in as publishing would, without publishing: each is unpacked, its manifest and files are checked, and with `loog-ext-validate` Loog's own loaders import it. |
+| `check <package or folder…>` | Checks finished packages without publishing: each is unpacked, its manifest and files are checked, and with `loog-ext-validate` Loog's own loaders import it. |
 | `dev <package or folder…> [--to dir]` | Unpacks the package for this machine (or the one that runs anywhere) into a folder Loog reads (`LOOG_EXTENSIONS_DIR`). |
-| `try <id…> [--source loog-dir] [--to dir] [--run command] [--no-run]` | Builds the named extensions for this machine (`node build.mjs <platform>` in each folder, `npm ci` first when `node_modules` is missing), unpacks them as `dev` does, then starts Loog on that folder. Extensions they `requires` are built too unless the folder already holds them. The folder is `--to`, `LOOG_EXTENSIONS_DIR` or `.work/dev-extensions`; The Loog checkout is `--source` or `LOOG_SOURCE`: builds compile against it, and with no `--run` or `LOOG_EXT_RUN` Loog starts as `cargo run` in it. Otherwise Loog is `--run`, `LOOG_EXT_RUN` or `loog`, run from the current directory. `--no-run` stops after unpacking. Before `cargo run` it deletes `target/debug/extensions` in the checkout: a debug build never refreshes those bundled copies, so one left by an older Loog would show an extension at a version that no longer exists. Loog is restarted on every run; nothing is reloaded in place. |
 | `registry check [--base ref] [--actor login] [--comment file]` | Judges the entries a pull request changed against `--base` (default `origin/main`): their form, who may change them, and each new version's packages (downloaded, matched to their hash, imported). Prints what Loog will show and exits non-zero on any problem. See [registry design](registry-design.md). |
 | `registry build [--fresh] [--previous index.json]` | Builds `dist/index/index.json` and the details files from `entries/`, reading only new versions' packages. Signs it when `LOOG_INDEX_KEY` is set. Without `--previous` it continues the published index; `--fresh` starts at sequence 1. |
 | `registry preflight` | Checks that the signing key (`LOOG_INDEX_KEY`) is the one Loog trusts. |
@@ -32,8 +31,8 @@ Platforms are written `<os>-<arch>` (`windows-x86_64`, `linux-aarch64`,
 - `registry.maintainers`: `github:<login>` names that can change any entry and hold the
   `loog.` ids and the publisher name Loog.
 
-Environment: `LOOG_INDEX_KEY` (the private key), `LOOG_EXTENSIONS_DIR` (where `dev` and
-`try` copy to), `LOOG_EXT_RUN` (the command `try` starts), `LOOG_EXT_VALIDATE` (the validator binary), `LOOG_EXT_ROOT` (run the tools
+Environment: `LOOG_INDEX_KEY` (the private key), `LOOG_EXTENSIONS_DIR` (where `dev`
+copies to), `LOOG_EXT_VALIDATE` (the validator binary), `LOOG_EXT_ROOT` (run the tools
 against another checkout).
 
 ## loog-ext-validate

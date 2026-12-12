@@ -5,10 +5,9 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {generateKeyPair, publicKeyOf, signIndex, verifyIndex} from '../lib/sign.mjs';
-import {MAX_DOCUMENT, shorten, validateIndex} from '../lib/index.mjs';
+import {MAX_DOCUMENT, describeDirectory, shorten, validateIndex} from '../lib/index.mjs';
 import {GitHubReleases} from '../lib/github.mjs';
 import {createPackage} from '../lib/archive.mjs';
-import {intake} from '../lib/intake.mjs';
 import {runValidator} from '../lib/validator.mjs';
 import {checkout, cli, populate, write} from './cli.mjs';
 
@@ -16,7 +15,7 @@ const NOW = '2026-11-01T00:00:00.000Z';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = (repo, file) => JSON.parse(fs.readFileSync(path.join(repo.root, file), 'utf8'));
 
-/** Package extension `id` as some project would, at `version`, and take the package in. */
+/** Package extension `id` as some project would, at `version`; what the index says about it. */
 async function takeIn(repo, id, version = '1.0.0', change = () => {}) {
   const folder = path.join(repo.root, 'out', id, version);
   fs.rmSync(folder, {recursive: true, force: true});
@@ -28,9 +27,9 @@ async function takeIn(repo, id, version = '1.0.0', change = () => {}) {
   fs.cpSync(folder, named, {recursive: true});
   const file = path.join(repo.root, 'handed-over', `${id}-${version}-any.loogext`);
   await createPackage(named, file, id);
-  const [result] = await intake([file], {root: repo.root, dist: repo.dist, work: path.join(repo.root, '.work'), validator: null});
-  assert.equal(result.error, undefined);
-  return result;
+  const bytes = fs.readFileSync(file);
+  return {id, version, description: describeDirectory(id, named),
+    records: [{id, version, platform: 'any', file: path.basename(file), sha256: sha(bytes), size: bytes.length}]};
 }
 
 async function packaged(t, {bundled = ['loog.theme.demo'], what = ['theme', 'language']} = {}) {

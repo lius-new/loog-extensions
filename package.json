@@ -2,13 +2,12 @@
   "name": "loog-extensions",
   "private": true,
   "type": "module",
-  "description": "The official extensions for Loog: their sources, recipes and the tools that build, sign and publish them.",
+  "description": "The registry of Loog's extensions: the entries that list them, and the tools that check, sign and publish the index.",
   "engines": { "node": ">=22" },
   "bin": { "loog-ext": "scripts/loog-ext.mjs" },
   "scripts": {
     "test": "node --test \"scripts/test/*.test.mjs\"",
-    "check": "node scripts/loog-ext.mjs check",
-    "try": "node scripts/loog-ext.mjs try"
+    "check": "node scripts/loog-ext.mjs check"
   },
   "dependencies": {
     "smol-toml": "1.6.0",

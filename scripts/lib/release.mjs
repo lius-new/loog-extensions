@@ -1,30 +1,8 @@
 // What publication reads from outside: the signed registry and the releases of this
 // repository, and the check that the signing key is the one Loog trusts.
-import fs from 'node:fs';
-import path from 'node:path';
-import {execFileSync} from 'node:child_process';
-import {assert, fileHash, hash} from './util.mjs';
+import {assert} from './util.mjs';
 import {validateIndex} from './index.mjs';
 import {verifyIndex, publicKeyOf} from './sign.mjs';
-import clients from '../../language-clients/rust/clients.json' with {type: 'json'};
-
-const meaningful = name => !/\.md$/i.test(name);
-const git = (root, args) => execFileSync('git', args, {cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024});
-
-/** Only the extension's own packaging inputs require a version bump. Shared
- * builder/toolchain changes affect future builds; documentation alone is skipped. */
-export function fingerprint(root, id, ref) {
-  const prefix = `extensions/${id}/`;
-  const prefixes = [prefix];
-  if (Object.hasOwn(clients, id)) prefixes.push('language-clients/');
-  const entries = ref
-    ? git(root, ['ls-tree', '-r', '--name-only', '-z', ref, '--', ...prefixes]).split('\0').filter(Boolean)
-    // What git tracks or would track: ignored folders (dependencies, build output) are not inputs.
-    : git(root, ['ls-files', '-z', '-c', '-o', '--exclude-standard', '--', ...prefixes]).split('\0').filter(file => file && fs.existsSync(path.join(root, file)));
-  const input = file => meaningful(file) && (!file.startsWith('language-clients/') || (!['tests.rs', 'config_tests.rs'].includes(file.split('/').at(-1)) && !file.startsWith('language-clients/fixtures/')));
-  return hash(JSON.stringify(entries.filter(input).sort().map(file => [file.startsWith(prefix) ? file.slice(prefix.length) : `../${file}`,
-    ref ? hash(execFileSync('git', ['show', `${ref}:${file}`], {cwd: root, maxBuffer: 32 * 1024 * 1024})) : fileHash(path.join(root, file))])));
-}
 
 async function get(url, fetcher = fetch, headers = {}) {
   const fresh = url + (url.includes('?') ? '&' : '?') + '_check=' + Date.now() + '-' + Math.random().toString(16).slice(2);

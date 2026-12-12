@@ -1,77 +1,64 @@
 # loog-extensions
 
-The official extensions for [Loog](https://github.com/lius-new/loog): each one is its
-own project, and the tools here take in the packages they build, check that Loog can
-import them, sign and publish them. Loog itself ships almost none of this; it fetches
-a signed index from here and installs what a person asks for, and what a file needs.
+The registry of [Loog](https://github.com/lius-new/loog)'s extensions. It holds no
+extension sources and builds no packages: each extension is its own project, hosts its
+own releases, and is listed here by one file in `entries/`. The tools here check a pull
+request that changes an entry, then sign and publish the index that Loog fetches.
+Loog ships almost no extensions itself; it reads that signed index and installs what a
+person asks for, and what a file needs.
 
-| Kind | Id | What it is |
-| --- | --- | --- |
-| Highlight | `loog.lang.<name>` | Syntax highlighting: a Tree-sitter grammar compiled to WebAssembly, its queries and file types |
-| Language service | `loog.lsp.<name>` | An extension component with typed language providers, its own private client and the server payload |
-| Runtime | `loog.runtime.<name>` | An interpreter other extensions run on, such as Node.js |
-| Theme | `loog.theme.<name>` | Color themes |
-| Queries | `loog.queries.<name>` | Extra highlight rules for a grammar that another extension owns |
+## Where the extensions are
+
+| Repository | Extensions |
+| --- | --- |
+| [loog-languages](https://github.com/lius-new/loog-languages) | `loog.lang.<name>`: syntax highlighting, a Tree-sitter grammar compiled to WebAssembly |
+| [loog-language-servers](https://github.com/lius-new/loog-language-servers) | `loog.lsp.<name>`: language services, a typed client and the server payload |
+| [loog-lsp-rust-analyzer](https://github.com/lius-new/loog-lsp-rust-analyzer) | `loog.lsp.rust-analyzer` |
+| [loog-previews](https://github.com/lius-new/loog-previews) | `loog.preview.<name>`: file previews |
+| [loog-remote](https://github.com/lius-new/loog-remote) | `loog.remote.<name>`: Docker, SSH and WSL |
+| [loog-runtimes](https://github.com/lius-new/loog-runtimes) | `loog.runtime.<name>`: interpreters other extensions run on, such as Node.js |
+| [loog-theme-aura](https://github.com/lius-new/loog-theme-aura) | `loog.theme.aura` |
+| [loog-locale-zh-cn](https://github.com/lius-new/loog-locale-zh-cn) | `loog.locale.zh-cn` |
 
 Highlighting and the language service are separate extensions, so each can be chosen,
 updated and disabled on its own. A highlight extension names the language service
 extensions it works well with in `recommends`.
 
-Every language service recipe under `extensions/loog.lsp.*` uses a Rust WASM
-client. See [language-clients](language-clients/README.md) for the shared source
-and staging checks. Each manifest declares its minimum Loog version.
+## How a release gets listed
 
-## What an extension is here
-
-A folder under `extensions/` that builds a package. How is up to the extension: its
-own language, tools and dependencies, nothing shared with the others. What counts is
-the result, a `.loogext` package that Loog can import. See
-[Packages](docs/package-format.md) and [Contributing](docs/contributing.md).
+An extension's own repository builds its packages and publishes them as a GitHub
+release, then opens a pull request here that adds the version to
+`entries/<id>.json`. `.github/workflows/registry.yml` checks that pull request: its
+form, who may change the entry, and each new version's packages (downloaded, matched to
+their hash, imported). Once it is merged, `.github/workflows/registry-publish.yml` signs
+and publishes the index, and re-signs it weekly. See
+[the registry design](docs/registry-design.md).
 
 ## Using the tools
 
 ```sh
 npm ci --ignore-scripts          # a few small dependencies for the tools
 node scripts/loog-ext.mjs help   # the commands
-node scripts/loog-ext.mjs check path/to/packages   # would publishing accept them?
+node scripts/loog-ext.mjs check path/to/packages   # would the registry accept them?
 ```
 
-Try an extension in a local Loog without publishing anything:
+To try a package in a local Loog without publishing anything, unpack it into a folder
+Loog reads:
 
 ```sh
-npm run try -- loog.lang.json                   # starts the installed `loog`
-npm run try -- loog.lsp.gopls --source <loog>    # builds against, and `cargo run`s, that checkout
-```
-
-Set `LOOG_SOURCE` to your Loog checkout once and `--source` is no longer needed.
-`try` builds for this machine, unpacks into `.work/dev-extensions` and starts Loog
-with `LOOG_EXTENSIONS_DIR` set: `--run` or `LOOG_EXT_RUN` if given, else `cargo run` in
-the checkout, else `loog`. The same by hand:
-
-```sh
-cd extensions/loog.lang.json && npm ci && node build.mjs
-node scripts/loog-ext.mjs dev extensions/loog.lang.json/dist --to ~/loog-extensions-dev
+node scripts/loog-ext.mjs dev path/to/packages --to ~/loog-extensions-dev
 LOOG_EXTENSIONS_DIR=~/loog-extensions-dev loog
 ```
-
-## Automatic releases
-
-This repository no longer builds or releases extensions. Each extension is built and
-hosted by its own project, which registers a release by pull request on `entries/`.
-`.github/workflows/registry.yml` checks that pull request; once it is merged,
-`.github/workflows/registry-publish.yml` signs and publishes the index, and re-signs
-it weekly. See [the registry design](docs/registry-design.md). The extensions still
-in `extensions/` are not published until they are moved out and registered.
 
 ## Layout
 
 ```text
-extensions/<id>/        one project per extension; builds its packages however it likes
-.github/workflows/      batch extension builds, the shared publisher, and tool tests
+entries/                one file per extension id: its owners and every released version
+.github/workflows/      the pull request check, the publisher, and the tool tests
 tools/validator.lock    where to download loog-ext-validate
 loog-ext.toml           the repository, the extensions Loog bundles, and index settings
 scripts/                the loog-ext command line (Node, no build step) and its tests
-docs/                   package format, index format, the tools, releases, contributing
+docs/                   package format, index format, the tools, the registry design
 ```
 
 ## More

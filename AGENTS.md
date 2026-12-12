@@ -1,10 +1,10 @@
 # Repository instructions
 
-Follow [plugin-owned shared UI](docs/shared-ui.md). Plugin-specific UI keys,
-presentation and state policy belong here, never in Loog. Reuse general host
-capabilities; adding a plugin that uses them must not require a Loog release.
+This repository is the registry: the entries that list Loog's extensions and the
+tools that check, sign and publish the index. Extensions live in their own
+repositories; do not add extension sources here.
 
-Prefer focused checks for affected plugins. Do not run full regression suites on
+Prefer focused checks for the changed tools. Do not run full regression suites on
 each iteration; explain the need before expanding coverage.
 
 Follow the [compatibility code policy](CONTRIBUTING.md#compatibility-code).

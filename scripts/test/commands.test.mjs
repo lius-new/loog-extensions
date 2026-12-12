@@ -2,10 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {createPackage} from '../lib/archive.mjs';
-import {hostPlatform} from '../lib/platform.mjs';
-import {theme} from './fixtures.mjs';
 import {checkout, cli, populate, write} from './cli.mjs';
 
 /** Package extension `id` the way any project might, into `<root>/handed-over`. */
@@ -61,92 +58,9 @@ test('dev unpacks the package for this machine into the folder Loog reads', asyn
   assert.match(cli(repo.root, ['dev', path.join(repo.root, 'handed-over')], {LOOG_EXTENSIONS_DIR: ''}).err, /Say where to put them/);
 });
 
-/** Give extension `id` a build.mjs that packs it the way a project might, for the platform it is given. */
-function buildable(repo, id) {
-  const archive = pathToFileURL(path.join(import.meta.dirname, '../lib/archive.mjs')).href;
-  write(repo.extensions, `${id}/build.mjs`, `import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import {createPackage} from ${JSON.stringify(archive)};
-const here = import.meta.dirname, id = path.basename(here);
-const staged = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'try-build-')), id);
-fs.cpSync(here, staged, {recursive: true, filter: source => !/(build\\.mjs|dist|seen\\.txt|source\\.txt)$/.test(source)});
-fs.writeFileSync(path.join(here, 'seen.txt'), process.argv.slice(2).join(' '));
-fs.writeFileSync(path.join(here, 'source.txt'), process.env.LOOG_SOURCE ?? '');
-await createPackage(staged, path.join(here, 'dist', id + '-1.0.0-any.loogext'), id);
-`);
-}
-
-test('try builds for this machine, unpacks, and starts Loog with the folder', async t => {
-  const repo = checkout(t); populate(repo, ['theme']);
-  buildable(repo, 'loog.theme.demo');
-  write(repo.root, 'loog.mjs', `import fs from 'node:fs';
-fs.writeFileSync('started.txt', process.env.LOOG_EXTENSIONS_DIR);
-process.exit(3);
-`);
-  const target = path.join(repo.root, 'dev-dir');
-  const result = cli(repo.root, ['try', 'loog.theme.demo', '--to', target, '--run', 'node loog.mjs']);
-  assert.equal(result.status, 3, result.all);
-  assert.equal(fs.readFileSync(path.join(repo.extensions, 'loog.theme.demo/seen.txt'), 'utf8'), hostPlatform());
-  assert.ok(fs.existsSync(path.join(target, 'loog.theme.demo/1.0.0/manifest.json')));
-  assert.equal(fs.readFileSync(path.join(repo.root, 'started.txt'), 'utf8'), target);
-  assert.match(cli(repo.root, ['try', 'loog.theme.unknown', '--no-run']).err, /Unknown extension/);
-  assert.match(cli(repo.root, ['try']).err, /Name the extensions to try/);
-});
-
-test('try takes the Loog checkout from --source, for the build and for running', async t => {
-  const repo = checkout(t); populate(repo, ['theme']);
-  buildable(repo, 'loog.theme.demo');
-  const loog = path.join(repo.root, 'elsewhere/loog');
-  assert.match(cli(repo.root, ['try', 'loog.theme.demo', '--source', loog, '--no-run']).err, /not a Loog checkout/);
-  write(loog, 'Cargo.toml', '[package]\n');
-  const result = cli(repo.root, ['try', 'loog.theme.demo', '--source', loog, '--to', path.join(repo.root, 'dev-dir'), '--run', 'node -e 1'], {LOOG_SOURCE: ''});
-  assert.equal(result.status, 0, result.all);
-  assert.equal(fs.readFileSync(path.join(repo.extensions, 'loog.theme.demo/source.txt'), 'utf8'), loog);
-});
-
-test('try removes the stale bundled extensions of the Loog checkout it runs with cargo', async t => {
-  const repo = checkout(t); populate(repo, ['theme']);
-  buildable(repo, 'loog.theme.demo');
-  const loog = path.join(repo.root, 'elsewhere/loog');
-  write(loog, 'Cargo.toml', '[package]\n');
-  const bundled = path.join(loog, 'target/debug/extensions');
-  write(bundled, 'loog.lang.json/manifest.json', '{}');
-  const target = path.join(repo.root, 'dev-dir');
-  // A command of your own runs elsewhere, and leaves the checkout's build output alone.
-  const custom = cli(repo.root, ['try', 'loog.theme.demo', '--source', loog, '--to', target, '--run', 'node -e 1'], {LOOG_SOURCE: ''});
-  assert.equal(custom.status, 0, custom.all);
-  assert.ok(fs.existsSync(bundled));
-  const bare = cli(repo.root, ['try', 'loog.theme.demo', '--source', loog, '--to', target, '--no-run'], {LOOG_SOURCE: ''});
-  assert.equal(bare.status, 0, bare.all);
-  assert.ok(fs.existsSync(bundled));
-  // `cargo run` is not started in a test, so the cleanup it precedes is checked directly.
-  const {dropStaleBundle} = await import('../commands/try.mjs');
-  dropStaleBundle(loog);
-  assert.ok(!fs.existsSync(bundled));
-  assert.ok(fs.existsSync(path.join(loog, 'Cargo.toml')));
-  dropStaleBundle(loog);
-});
-
-test('try builds what an extension requires unless it is already installed', async t => {
-  const repo = checkout(t); populate(repo, ['theme']);
-  theme(repo.extensions, 'loog.theme.base');
-  for (const id of ['loog.theme.demo', 'loog.theme.base']) buildable(repo, id);
-  const manifest = path.join(repo.extensions, 'loog.theme.demo/manifest.json');
-  const demo = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  write(repo.extensions, 'loog.theme.demo/manifest.json', {...demo, requires: ['loog.theme.base@^1.0.0']});
-  const target = path.join(repo.root, 'dev-dir');
-  const first = cli(repo.root, ['try', 'loog.theme.demo', '--to', target, '--no-run']);
-  assert.equal(first.status, 0, first.all);
-  assert.match(first.out, /requires loog\.theme\.base/);
-  assert.ok(fs.existsSync(path.join(target, 'loog.theme.base/1.0.0/manifest.json')));
-  const second = cli(repo.root, ['try', 'loog.theme.demo', '--to', target, '--no-run']);
-  assert.doesNotMatch(second.out, /requires loog\.theme\.base/);
-});
-
-test('unknown commands and the removed build commands are refused', t => {
+test('unknown commands and the removed commands are refused', t => {
   const repo = checkout(t);
   assert.match(cli(repo.root, ['frobnicate']).err, /Unknown command/);
-  for (const command of ['build', 'pack', 'index', 'publish', 'validate', 'pin']) assert.match(cli(repo.root, [command]).err, /Unknown command/, command);
+  for (const command of ['build', 'pack', 'index', 'publish', 'validate', 'pin', 'try']) assert.match(cli(repo.root, [command]).err, /Unknown command/, command);
   assert.equal(cli(repo.root, ['help']).status, 0);
 });

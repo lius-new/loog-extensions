@@ -8,7 +8,7 @@ import {developmentDirectory, registerDevelopment} from '../lib/development.mjs'
 import {extractPackage} from '../lib/archive.mjs';
 import {checkExtension} from '../lib/manifest.mjs';
 import {ANY, hostPlatform} from '../lib/platform.mjs';
-import {packageFiles, platformOf} from '../lib/intake.mjs';
+import {packageFiles, platformOf} from '../lib/packages.mjs';
 import {parseArgs} from '../lib/cli.mjs';
 
 export const usage = 'dev <package or folder…> [--to dir]    Unpack finished packages into a folder Loog loads extensions from';

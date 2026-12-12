@@ -1,9 +1,9 @@
 # Registry design: an index of entries, extensions in their own projects
 
 Status: the entries, `registry check|build|publish` and the schema 2 index are
-implemented here, and Loog reads the new index. It replaced the monorepo release flow
-in `docs/releases.md`: `extensions.yml`, `publish.yml` and the `release` and `reindex`
-commands are removed, and `registry-publish.yml` publishes on every merged entry change and weekly. The signed `index.json` that Loog reads keeps its shape
+implemented here, and Loog reads the new index. It replaced the monorepo release flow:
+`extensions.yml`, `publish.yml` and the `release` and `reindex` commands are removed,
+every official extension has moved to its own repository (see the README), and `registry-publish.yml` publishes on every merged entry change and weekly. The signed `index.json` that Loog reads keeps its shape
 ([index-format.md](index-format.md)) except for the additions below; what changes mainly
 is who writes it and how. No compatibility with the current index or its published
 packages is kept.
@@ -15,8 +15,8 @@ packages is kept.
    version and release. Extensions never share source directories, workspace members
    or path dependencies with each other. Duplicated code between extensions is
    accepted; a clean boundary matters more than saving lines. This applies to the
-   official extensions too, including what `language-clients/` and `remote/` hold
-   today: each extension carries its own copy.
+   official extensions too, including what `language-clients/` and `remote/` used to
+   hold: each extension carries its own copy.
 2. **The only shared contract is the host interface.** The Loog SDK and its WIT
    interfaces are versioned by the host and pinned by each extension. A
    `COMPAT(...)` rule or SDK bump is applied per extension, never through a shared
@@ -41,9 +41,6 @@ entries/
 scripts/                     entry validation and index generation, no package builds
 loog-ext.toml                index key id, public keys, validity, maintainers
 ```
-
-While extensions still live in this repository their `extensions/<id>/` folders sit
-beside `entries/`; the two never mix.
 
 One file per extension keeps pull requests from conflicting. `index.json` and
 `index.json.sig` are generated from these files on `main` and published as assets
@@ -245,7 +242,9 @@ rejects a download that does not match, wherever the file is hosted.
    the whole path.
 4. Move the others one at a time. Copy what used to be shared into each extension;
    do not leave a shared package behind to avoid duplication.
-5. When every extension is out, delete the monorepo build and release workflows.
+5. When every extension is out, delete the monorepo build and release workflows, the
+   extension folders and the code only they used. Done: every official extension is
+   registered from its own repository, and this repository holds only entries and tools.
 
 ## Open decisions
 

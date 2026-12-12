@@ -1,7 +1,0 @@
-{
-  "name": "loog-preview-xlsx",
-  "private": true,
-  "type": "module",
-  "engines": {"node": ">=22"},
-  "scripts": {"test": "node build.mjs --host && node --test"}
-}

@@ -32,7 +32,7 @@ function documents(dir) {
   write(dir, 'CHANGELOG.md', '# Changelog\n');
 }
 
-/** A folder `extensions/<id>` holding a valid theme extension. */
+/** A folder `<root>/<id>` holding a valid theme extension, the source of a test package. */
 export function theme(root, id = 'loog.theme.demo') {
   const dir = path.join(root, id);
   write(dir, 'manifest.json', base(id, {categories: ['Themes'], contributes: {themes: [{id: `${id}.dark`, path: 'themes/dark.json'}]}}));

@@ -2,12 +2,6 @@ node_modules/
 # Everything the tools produce.
 dist/
 .work/
-/extensions/*/rust/target/
-/remote/acceptance/target/
-/remote/agent/target/
-__pycache__/
-/extensions/*/extension.wasm
-/language-clients/rust/workspace/target/
 # Downloaded validator, see tools/validator.lock.
 tools/bin/
 *.tmp

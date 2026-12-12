@@ -6,15 +6,11 @@ import path from 'node:path';
 import {DIST, HASH, assert, readJson} from './util.mjs';
 import {checkExtension, validId} from './manifest.mjs';
 import {compare, validRange, validVersion} from './semver.mjs';
-import {stageDirectory, stagedPlatforms} from './stage.mjs';
 import {validPlatform} from './platform.mjs';
 
 export const SCHEMA = 1;
 /** The index written from registry entries (see docs/registry-design.md). */
 export const REGISTRY_SCHEMA = 2;
-
-/** Where the package `file` of release `tag` is downloaded from. */
-export const releaseTag = (id, version) => `${id}-${version}`;
 
 /** Largest icon, README and changelog the index carries; the index as a whole is limited too. */
 export const MAX_ICON = 32 * 1024;
@@ -51,13 +47,6 @@ export function shorten(bytes, limit = MAX_DOCUMENT) {
   const cut = bytes.subarray(0, room).toString('utf8').replace(/�+$/, '');
   const paragraph = cut.lastIndexOf('\n\n');
   return (paragraph > 0 ? cut.slice(0, paragraph) : cut).trimEnd() + SHORTENED;
-}
-
-/** What the index says about an extension, taken from a staged copy of it. */
-export function describe(id, dist = DIST) {
-  const platform = stagedPlatforms(id, dist)[0];
-  assert(platform, `${id}: nothing is staged; run build first`);
-  return describeDirectory(id, stageDirectory(id, platform, dist));
 }
 
 /** What the index says about the unpacked extension in `directory`. */
