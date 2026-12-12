@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.graphql",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.graphql-v0.1.11/loog.lang.graphql-0.1.11-any.loogext",
+          "sha256": "48985ec287c6220103ffeefb0533203a79bf3ea5822cfb9d77ba2ea193382aae",
+          "size": 22887
+        }
+      ]
+    }
+  ]
+}
