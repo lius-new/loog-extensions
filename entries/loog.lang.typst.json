@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.typst",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.typst-v0.1.11/loog.lang.typst-0.1.11-any.loogext",
+          "sha256": "4b27fc6bd8fbffe3e51905ac08594acf1a83411b181a66f7b92ffc476e855693",
+          "size": 103262
+        }
+      ]
+    }
+  ]
+}
