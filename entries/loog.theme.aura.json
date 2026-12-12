@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.theme.aura",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-theme-aura",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-theme-aura/releases/download/v0.1.11/loog.theme.aura-0.1.11-any.loogext",
+          "sha256": "46fe693cefb27ef497003baefb9734b29cda12f9437312c11caa8beb1d4e1bc9",
+          "size": 3506
+        }
+      ]
+    }
+  ]
+}
