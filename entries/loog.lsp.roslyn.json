@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.12/loog.lsp.roslyn-0.1.12-linux-aarch64.loogext",
+          "sha256": "18d6ce552fcd8035622fdec393c2562342946b967077cfcf26829a9e9e58c3d4",
+          "size": 61988481
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.12/loog.lsp.roslyn-0.1.12-linux-x86_64.loogext",
+          "sha256": "0e96b22718ed85435fad625000471488a67ea737873d730e1c0fe5d9274fce0b",
+          "size": 65316537
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.12/loog.lsp.roslyn-0.1.12-macos-aarch64.loogext",
+          "sha256": "c05810c743c16a087f3388bdb86420a3f1650c1da1fd639b83784e10250fb91f",
+          "size": 62112200
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.12/loog.lsp.roslyn-0.1.12-macos-x86_64.loogext",
+          "sha256": "69bee291a40fd7b1a52819fd2e3680627bbf48f762874f82ad57d3856f65548d",
+          "size": 65539993
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.12/loog.lsp.roslyn-0.1.12-windows-aarch64.loogext",
+          "sha256": "25c08f249e5d2315daa9cdda463e33d1606d7147c88228a5014cdf53b102c9ba",
+          "size": 63009659
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.12/loog.lsp.roslyn-0.1.12-windows-x86_64.loogext",
+          "sha256": "213926d8d5aa57626656a3078a05abf3c671d950aff068c4c70b744f79b6df9e",
+          "size": 65423909
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
