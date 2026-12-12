@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.fish",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.fish-v0.1.11/loog.lang.fish-0.1.11-any.loogext",
+          "sha256": "080fafa4a715ea26278a408f3be10e18e6f95cb5fb359735019f9874519d2419",
+          "size": 21857
+        }
+      ]
+    }
+  ]
+}
