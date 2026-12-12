@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.julia",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.julia-v0.1.11/loog.lang.julia-0.1.11-any.loogext",
+          "sha256": "96acbf652d8dfc1134e87b80c3240c8dd8c5a95384391248c190590a889326e9",
+          "size": 252833
+        }
+      ]
+    }
+  ]
+}
