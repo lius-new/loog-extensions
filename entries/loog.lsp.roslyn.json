@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.roslyn",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.11/loog.lsp.roslyn-0.1.11-linux-aarch64.loogext",
+          "sha256": "50a9576264b811446877e551e07cd9031b4a4a83b233daa66c4508a78ece3ec7",
+          "size": 61988366
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.11/loog.lsp.roslyn-0.1.11-linux-x86_64.loogext",
+          "sha256": "6dc22c689f1bdcc4abf7dbd077456020ec2095e56a401b7c772c01b07ba183c8",
+          "size": 65315936
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.11/loog.lsp.roslyn-0.1.11-macos-aarch64.loogext",
+          "sha256": "a10232e712fd9318ee792e564a08f2481b3ea5b658c815b011848483f41745ce",
+          "size": 62112663
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.11/loog.lsp.roslyn-0.1.11-macos-x86_64.loogext",
+          "sha256": "ca8f698760091784d4a26d0b7f27c910355e8f795078c6853c27376bb1dfa113",
+          "size": 65539936
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.11/loog.lsp.roslyn-0.1.11-windows-aarch64.loogext",
+          "sha256": "7e92582eef24131bd6cf9ece836b75ccc81f984d2b1fa04348132bf7094c2176",
+          "size": 63010160
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.roslyn-v0.1.11/loog.lsp.roslyn-0.1.11-windows-x86_64.loogext",
+          "sha256": "b75d0662558e2133606f0782473accf0bca35c78c139f737dcd9f0d2815b3bd6",
+          "size": 65426168
+        }
+      ]
+    }
+  ]
+}
