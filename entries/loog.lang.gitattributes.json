@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.gitattributes",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.gitattributes-v0.1.11/loog.lang.gitattributes-0.1.11-any.loogext",
+          "sha256": "9e56ca467f047ddaf70f7165366307e6831453f57b4e10ec0632e6abce1dffdb",
+          "size": 8348
+        }
+      ]
+    }
+  ]
+}
