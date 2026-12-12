@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.locale.zh-cn",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-locale-zh-cn",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-locale-zh-cn/releases/download/v0.1.11/loog.locale.zh-cn-0.1.11-any.loogext",
+          "sha256": "50bf66eaf898bc8a3be4b2e78a4213d78a2663809a5d5b13b4b605791ac2547d",
+          "size": 18084
+        }
+      ]
+    }
+  ]
+}
