@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.bash-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.bash-language-server-v0.1.11/loog.lsp.bash-language-server-0.1.11-any.loogext",
+          "sha256": "c3d0f8fd83af6323f8c21d8f95a3360a25a1b9932dc9947123926e42546e7e31",
+          "size": 4230519
+        }
+      ]
+    }
+  ]
+}
