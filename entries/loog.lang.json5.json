@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.json5",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.json5-v0.1.11/loog.lang.json5-0.1.11-any.loogext",
+          "sha256": "799f2067aa61bb5b29ff9c422837e4e31e55cbe77bd5f30fea87494b448b6d81",
+          "size": 9809
+        }
+      ]
+    }
+  ]
+}
