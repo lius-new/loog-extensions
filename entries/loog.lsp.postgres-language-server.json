@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.postgres-language-server-v0.1.12/loog.lsp.postgres-language-server-0.1.12-linux-aarch64.loogext",
+          "sha256": "1969e0d293353b0f9881d5b3633b2b373ac8dc653ea8f56fcbc6860868c0a553",
+          "size": 9234550
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.postgres-language-server-v0.1.12/loog.lsp.postgres-language-server-0.1.12-linux-x86_64.loogext",
+          "sha256": "fb7e6a122014986188bc802ce0c36938f63152fe975f760539a1a91f72db048a",
+          "size": 9575719
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.postgres-language-server-v0.1.12/loog.lsp.postgres-language-server-0.1.12-macos-aarch64.loogext",
+          "sha256": "8c1a6971807528723009e2bb617f0c1886a8f1183867c90a8535c545611d6034",
+          "size": 8994485
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.postgres-language-server-v0.1.12/loog.lsp.postgres-language-server-0.1.12-macos-x86_64.loogext",
+          "sha256": "cee7e0def5860a5ac66f7353524227fcf34f08e6ccedeede0b1155ddbf80caeb",
+          "size": 9143625
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.postgres-language-server-v0.1.12/loog.lsp.postgres-language-server-0.1.12-windows-aarch64.loogext",
+          "sha256": "f7eacd2fa28d00c3ddd21f5ae12f2b48d287d8b07856eaebcd2ee61e60811104",
+          "size": 9192028
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.postgres-language-server-v0.1.12/loog.lsp.postgres-language-server-0.1.12-windows-x86_64.loogext",
+          "sha256": "187fbb695f0891f86bb8aba85801f18ca08d843e28514692c3a5f933bd903298",
+          "size": 9643013
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
