@@ -253,9 +253,10 @@ rejects a download that does not match, wherever the file is hosted.
 - The size limit for a downloaded artifact during validation. Today an entry's `size`
   is capped at 256 MiB and checked after the download; the download itself is not
   stopped early.
-- Ahead-of-time compiled code. Official language clients are published with
-  platform-specific AOT code that the index key authenticates, which changes the
-  package and its hash. A registry that never touches packages cannot add it; hosts
-  fall back to the plain WASM until this is decided.
+- Ahead-of-time compiled code. Official language clients used to be published with
+  platform-specific AOT code that the index key authenticated, which changed the
+  package and its hash. The AOT tooling was removed with the monorepo flow: a registry
+  that never touches packages cannot add it, and hosts run the plain WASM. If it
+  returns, it is a separate decision about who may vouch for compiled code.
 - How bundled extensions are chosen in `loog-ext.toml`, given that bundling is a
   Loog release decision and not a registry one.

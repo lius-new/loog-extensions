@@ -79,5 +79,5 @@ policy versions belong in this repository, not in application source.
 
 Local test packages may be rebuilt/staged without changing manifest versions.
 Do not publish or alter immutable release packages during development. A future
-release must first align the committed SDK source, importer/validator and AOT
-compiler pins with the shared interface, then run all three component checks.
+release must first align the committed SDK source and importer/validator pins with
+the shared interface, then run all three component checks.

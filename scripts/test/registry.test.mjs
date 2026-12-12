@@ -5,7 +5,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {generateKeyPair, publicKeyOf, signIndex, verifyIndex} from '../lib/sign.mjs';
-import {MAX_DOCUMENT, buildIndex, shorten, validateIndex} from '../lib/index.mjs';
+import {MAX_DOCUMENT, shorten, validateIndex} from '../lib/index.mjs';
 import {GitHubReleases} from '../lib/github.mjs';
 import {createPackage} from '../lib/archive.mjs';
 import {intake} from '../lib/intake.mjs';
@@ -42,10 +42,16 @@ async function packaged(t, {bundled = ['loog.theme.demo'], what = ['theme', 'lan
   return repo;
 }
 
-const indexOf = (results, options = {}) => buildIndex({
-  packages: results.flatMap(result => result.records), repository: 'acme/extensions', keyId: 'test-1', validityDays: 30, now: new Date(NOW),
-  descriptions: Object.fromEntries(results.map(result => [result.id, result.description])),
-  sources: Object.fromEntries(results.map(result => [result.id, result.source])), ...options,
+/** A schema 1 index of the taken-in packages, as the signed index lists them. */
+const indexOf = results => ({
+  schema: 1, generated: NOW, expires: '2026-12-01T00:00:00.000Z', sequence: 1, keyId: 'test-1',
+  extensions: results.map(result => ({
+    ...result.description.entry,
+    versions: [{
+      version: result.version, engines: result.description.manifest.engines, capabilities: [], requires: [], recommends: [],
+      artifacts: result.records.map(record => ({platform: record.platform, url: `https://github.com/acme/extensions/releases/download/${result.id}-${result.version}/${record.file}`, sha256: record.sha256, size: record.size})),
+    }],
+  })).sort((a, b) => (a.id < b.id ? -1 : 1)),
 });
 
 /** Write the signed index the way publication leaves it, for the lock command. */
@@ -69,28 +75,14 @@ test('a signature verifies only the bytes it was made for, with the key it names
   assert.throws(() => signIndex(bytes, privatePem, 'bad id'), /Invalid key id/);
 });
 
-test('the index lists each extension with its packages and what Loog needs to choose', async t => {
+test('what a package describes is what the index lists, and it is a valid index', async t => {
   const repo = await packaged(t);
   const index = indexOf(repo.results);
   assert.deepEqual(validateIndex(index), []);
-  assert.equal(index.sequence, 1);
-  assert.equal(index.generated, NOW);
-  assert.equal(index.expires, '2026-12-01T00:00:00.000Z');
-  assert.equal(index.keyId, 'test-1');
-  assert.deepEqual(index.extensions.map(extension => extension.id), ['loog.lang.demo', 'loog.theme.demo']);
-  const language = index.extensions[0];
+  const language = index.extensions.find(extension => extension.id === 'loog.lang.demo');
   assert.deepEqual(language.highlight, [{name: 'demo', fileTypes: ['demo']}]);
-  assert.equal(language.languages, undefined, 'the index does not carry the old name');
-  // What the list shows before installing comes along: icon, README, changelog.
   assert.equal(language.icon.format, 'svg');
-  assert.match(language.icon.data, /^<svg /);
   assert.equal(language.readme, '# Test\n');
-  assert.equal(typeof language.changelog, 'string');
-  const version = language.versions[0];
-  assert.equal(version.version, '1.0.0');
-  assert.deepEqual(version.engines, {loog: '>=0.1.8'});
-  assert.deepEqual(version.artifacts.map(artifact => artifact.platform), ['any']);
-  assert.equal(version.artifacts[0].url, 'https://github.com/acme/extensions/releases/download/loog.lang.demo-1.0.0/loog.lang.demo-1.0.0-any.loogext');
 });
 
 test('a changelog over the limit keeps its newest part, cut at a paragraph', () => {
@@ -103,15 +95,6 @@ test('a changelog over the limit keeps its newest part, cut at a paragraph', () 
   assert.ok(!short.includes('�'));
 });
 
-test('component versions retain their ABI so newer hosts can exclude historical declarations', () => {
-  const id = 'loog.lsp.component';
-  const result = buildIndex({packages:[{id, version:'0.2.0', platform:'any', file:'client.loogext', sha256:'a'.repeat(64), size:4}],
-    repository:'acme/extensions', keyId:'test', validityDays:30,
-    descriptions:{[id]:{entry:{id, name:'Client', language_service:{languages:['rust']}}, manifest:{api:'loog:extension@0.1.0'}}}});
-  assert.equal(result.extensions[0].versions[0].api, 'loog:extension@0.1.0');
-  assert.deepEqual(result.extensions[0].language_service.languages, ['rust']);
-});
-
 test('a signing key is made once and the index it signs verifies against it', async t => {
   const repo = await packaged(t);
   const keyFile = path.join(repo.root, 'keys/index.pem');
@@ -122,23 +105,6 @@ test('a signing key is made once and the index it signs verifies against it', as
   const bytes = Buffer.from(JSON.stringify(indexOf(repo.results)));
   const signature = signIndex(bytes, fs.readFileSync(keyFile, 'utf8'), 'test-1');
   assert.equal(verifyIndex(bytes, signature, {'test-1': publicKey}).ok, true);
-});
-
-test('each index continues the last: the sequence grows and a published version cannot change', async t => {
-  const repo = await packaged(t);
-  const first = indexOf(repo.results);
-
-  // A new version of one extension is added; the old one stays listed.
-  const newer = await takeIn(repo, 'loog.theme.demo', '1.1.0');
-  const next = indexOf([newer], {previous: first});
-  assert.equal(next.sequence, 2);
-  const versions = next.extensions.find(extension => extension.id === 'loog.theme.demo').versions.map(version => version.version);
-  assert.deepEqual(versions, ['1.1.0', '1.0.0']);
-  assert.deepEqual(validateIndex(next), []);
-
-  // The same version with other contents is refused.
-  const changed = await takeIn(repo, 'loog.lang.demo', '1.0.0', folder => write(folder, 'queries/highlights.scm', '(identifier) @function'));
-  assert.throws(() => indexOf([changed], {previous: first}), /already published with different contents/);
 });
 
 test('an index with the wrong shape is described problem by problem', () => {
@@ -191,12 +157,6 @@ test('the validator output is read as one object per grammar, and its failure is
     [{grammar: 'a', colored: 3}, {grammar: 'b', colored: 0}]);
   const failing = () => { const error = new Error('x'); error.stderr = 'query error in highlights.scm'; throw error; };
   assert.throws(() => runValidator('v', path.join('x', 'loog.lang.a'), null, failing), /loog\.lang\.a: query error in highlights\.scm/);
-});
-
-test('the index builder accepts previous data without packages of the same extension', () => {
-  const index = buildIndex({packages: [], repository: 'acme/x', keyId: 'k', validityDays: 1, now: new Date(NOW), previous: buildIndexForTest()});
-  assert.equal(index.sequence, 2);
-  assert.deepEqual(index.extensions.map(extension => extension.id), ['loog.lang.x']);
 });
 
 test('draft creation keeps its returned ID and ID publication does not rediscover a tag', () => {

@@ -14,7 +14,6 @@ export const SCHEMA = 1;
 export const REGISTRY_SCHEMA = 2;
 
 /** Where the package `file` of release `tag` is downloaded from. */
-export const downloadUrl = (repository, tag, file) => `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(file)}`;
 export const releaseTag = (id, version) => `${id}-${version}`;
 
 /** Largest icon, README and changelog the index carries; the index as a whole is limited too. */
@@ -89,42 +88,6 @@ export function describeDirectory(id, directory) {
     if (name) entry.language_service.name = name;
   }
   return {entry, manifest};
-}
-
-/** The index for the packages in `packages`, extending `previous` (the last published one). */
-export function buildIndex({packages, repository, keyId, validityDays, now = new Date(), previous = null, dist = DIST, descriptions = {}, sources = {}}) {
-  const byExtension = new Map();
-  for (const record of packages) {
-    if (!byExtension.has(record.id)) byExtension.set(record.id, []);
-    byExtension.get(record.id).push(record);
-  }
-  const extensions = new Map((previous?.extensions ?? []).map(extension => [extension.id, structuredClone(extension)]));
-  for (const [id, records] of byExtension) {
-    const { entry, manifest } = descriptions[id] ?? describe(id, dist);
-    const published = extensions.get(id);
-    const versions = new Map((published?.versions ?? []).map(version => [version.version, version]));
-    const version = records[0].version;
-    assert(records.every(record => record.version === version), `${id}: staged packages are of different versions`);
-    const artifacts = records.map(record => ({platform: record.platform, url: downloadUrl(repository, releaseTag(id, version), record.file), sha256: record.sha256, size: record.size}))
-      .sort((a, b) => (a.platform < b.platform ? -1 : 1));
-    const old = versions.get(version);
-    if (old) {
-      // A published version never changes.
-      assert(JSON.stringify(old.artifacts) === JSON.stringify(artifacts), `${id} ${version} is already published with different contents; release a new version`);
-    }
-    versions.set(version, {
-      version, ...(manifest.api ? {api: manifest.api} : {}), engines: manifest.engines, capabilities: manifest.capabilities ?? [], requires: manifest.requires ?? [],
-      recommends: manifest.recommends ?? [], artifacts,
-      ...((old?.source ?? sources[id]) ? {source: old?.source ?? sources[id]} : {}),
-    });
-    extensions.set(id, {...entry, versions: [...versions.values()].sort((a, b) => compare(b.version, a.version))});
-  }
-  const generated = now.toISOString();
-  const expires = new Date(now.getTime() + validityDays * 86400000).toISOString();
-  return {
-    schema: SCHEMA, generated, expires, sequence: (previous?.sequence ?? 0) + 1, keyId,
-    extensions: [...extensions.values()].sort((a, b) => (a.id < b.id ? -1 : 1)),
-  };
 }
 
 /** Problems with an index; empty when it is well formed. */
