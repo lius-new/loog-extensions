@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.gitignore",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.gitignore-v0.1.11/loog.lang.gitignore-0.1.11-any.loogext",
+          "sha256": "155ce82ade2437d47560279995f0a52c2d00f82181d4461d1fdb8bfb07e5b20d",
+          "size": 7126
+        }
+      ]
+    }
+  ]
+}
