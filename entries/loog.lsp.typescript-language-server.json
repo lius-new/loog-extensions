@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.typescript-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.typescript-language-server-v0.1.11/loog.lsp.typescript-language-server-0.1.11-any.loogext",
+          "sha256": "eb858866c4cec28f2526c3ad85366b1121bca292920c09e9482cb85891b99bcc",
+          "size": 5370437
+        }
+      ]
+    }
+  ]
+}
