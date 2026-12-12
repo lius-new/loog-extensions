@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.rust-analyzer",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-lsp-rust-analyzer",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.11/loog.lsp.rust-analyzer-0.1.11-linux-aarch64.loogext",
+          "sha256": "d2ba18933efc5fd66b2c0d62096c67b1eeef3477cce4432ab118e0e5391bedac",
+          "size": 15905527
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.11/loog.lsp.rust-analyzer-0.1.11-linux-x86_64.loogext",
+          "sha256": "a4b648cb9a2a9f87a5e5fcbd2277fa6a1f435da6c0ebb696fba7f6f75d6f6274",
+          "size": 16271787
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.11/loog.lsp.rust-analyzer-0.1.11-macos-aarch64.loogext",
+          "sha256": "8cf8fcf459672cb21d8447261664a2eb32891399cc0fdf03cf8d52a561021fcb",
+          "size": 15474306
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.11/loog.lsp.rust-analyzer-0.1.11-macos-x86_64.loogext",
+          "sha256": "f707faa5a2173932ec434501d64f96da8fbd5f171807856a4fe2041de0f58afd",
+          "size": 15959839
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.11/loog.lsp.rust-analyzer-0.1.11-windows-aarch64.loogext",
+          "sha256": "44e3197aecb2af7bfeba67497e909fdb0c4780e6d670f5ae71a7d42d345f9ce1",
+          "size": 15097312
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.11/loog.lsp.rust-analyzer-0.1.11-windows-x86_64.loogext",
+          "sha256": "5dffb15c4f8fe450ff50384a36d5cf63ff09c326d6664e178ada895019c80f90",
+          "size": 15737529
+        }
+      ]
+    }
+  ]
+}
