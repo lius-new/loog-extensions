@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.css",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.css-v0.1.11/loog.lang.css-0.1.11-any.loogext",
+          "sha256": "d5ecf3542b91c78d7484ee22ca28c987ca06b9a8d45f9cd459714d2955935c7d",
+          "size": 25130
+        }
+      ]
+    }
+  ]
+}
