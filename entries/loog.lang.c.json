@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.c",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.c-v0.1.11/loog.lang.c-0.1.11-any.loogext",
+          "sha256": "9fb27b644973c55857633a2cae9dd8ad5e24a195c6d95f18548543d16c4b8dc1",
+          "size": 78666
+        }
+      ]
+    }
+  ]
+}
