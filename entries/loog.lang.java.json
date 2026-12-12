@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.java",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.java-v0.1.11/loog.lang.java-0.1.11-any.loogext",
+          "sha256": "5a28239432f65ef90e8c047dc0632cfbe9a0b41132708cc90375c4c0755f7982",
+          "size": 56692
+        }
+      ]
+    }
+  ]
+}
