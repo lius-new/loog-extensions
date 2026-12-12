@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.preview.xlsx",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-previews",
+  "versions": [
+    {
+      "version": "0.3.1",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.xlsx-v0.3.1/loog.preview.xlsx-0.3.1-linux-aarch64.loogext",
+          "sha256": "7110d6b3a8a82ffe551ae566afa259f2e5787aa8eb9f298d8b49935ac11aea36",
+          "size": 14162020
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.xlsx-v0.3.1/loog.preview.xlsx-0.3.1-linux-x86_64.loogext",
+          "sha256": "ba6f205babb752c41da6317c1567f988a7a36adbba7f0d673dfabf8ef79447b4",
+          "size": 15275702
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.xlsx-v0.3.1/loog.preview.xlsx-0.3.1-macos-aarch64.loogext",
+          "sha256": "4668771833dd61b99f5654af1ad2ac88a4e8b71b3615852ba002e14ec81ec752",
+          "size": 13971942
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.xlsx-v0.3.1/loog.preview.xlsx-0.3.1-macos-x86_64.loogext",
+          "sha256": "bdccd364c2264352b7d448aac76466e7df16cb93d7585bf4a30e9ea220031952",
+          "size": 14811577
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.xlsx-v0.3.1/loog.preview.xlsx-0.3.1-windows-aarch64.loogext",
+          "sha256": "28c09e48ccd540b96dda40e44b244780864d5718f3f794cd7a8b4a1314759f6e",
+          "size": 15105864
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.xlsx-v0.3.1/loog.preview.xlsx-0.3.1-windows-x86_64.loogext",
+          "sha256": "21c52e2a7069b36518e690aa56b72124efea82f9e0a54ab83e04a2275b675e05",
+          "size": 16341269
+        }
+      ]
+    }
+  ]
+}
