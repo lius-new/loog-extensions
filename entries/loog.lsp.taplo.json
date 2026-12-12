@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.taplo",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.11/loog.lsp.taplo-0.1.11-linux-aarch64.loogext",
+          "sha256": "51783038f3be36b42b0cab9701fa5bec230a3461fed773381963cfc8c2a65d79",
+          "size": 5284711
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.11/loog.lsp.taplo-0.1.11-linux-x86_64.loogext",
+          "sha256": "7dd15a8524444ab63cde44b5756cea823593edb220add18a474714fa2a352c5b",
+          "size": 5690704
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.11/loog.lsp.taplo-0.1.11-macos-aarch64.loogext",
+          "sha256": "08ab485cdf371e041d1dba2208b1f43f954ae5bb62581ed3a2b33dfb2f3ffdbb",
+          "size": 5261550
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.11/loog.lsp.taplo-0.1.11-macos-x86_64.loogext",
+          "sha256": "37d9a05318feed3c9fa5e2470e8083f056c04e4d8bfdebf30b9439a037217eec",
+          "size": 5486485
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.11/loog.lsp.taplo-0.1.11-windows-aarch64.loogext",
+          "sha256": "63a1c63c0c68c0cd1891bfcf627505010644c771a05b9f1577b65faa5356a9f7",
+          "size": 5513573
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.11/loog.lsp.taplo-0.1.11-windows-x86_64.loogext",
+          "sha256": "b19bb7d4edc1a9feca468cc88a5a456d584efdd423be192f8c3b1252de6ff9f2",
+          "size": 5826000
+        }
+      ]
+    }
+  ]
+}
