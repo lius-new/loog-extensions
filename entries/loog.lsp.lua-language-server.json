@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.lua-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.11/loog.lsp.lua-language-server-0.1.11-linux-aarch64.loogext",
+          "sha256": "488d8d388e496abc055e27c74be68308047a8a3b9b3b8664f2f22fb24b95809f",
+          "size": 3081056
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.11/loog.lsp.lua-language-server-0.1.11-linux-x86_64.loogext",
+          "sha256": "291f7d44710764704043b64028d3d921bf70320cb5cf656c9218d2054db73fb4",
+          "size": 4102479
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.11/loog.lsp.lua-language-server-0.1.11-macos-aarch64.loogext",
+          "sha256": "05732dd3df024a28fc560adcc74ca65a7c0ff32c5db23e17c2eb1459b3cd0b8d",
+          "size": 3694253
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.11/loog.lsp.lua-language-server-0.1.11-macos-x86_64.loogext",
+          "sha256": "a9c4ac1992e589753db83bc77716f809f0ef9df0321880bb473ecd44497a0b46",
+          "size": 2769634
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.11/loog.lsp.lua-language-server-0.1.11-windows-x86_64.loogext",
+          "sha256": "721423b06896b2017a89c9ad448f5dedc2838e8b6b2b2ecade3a00cce0e172f2",
+          "size": 4551582
+        }
+      ]
+    }
+  ]
+}
