@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.csharp",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.csharp-v0.1.11/loog.lang.csharp-0.1.11-any.loogext",
+          "sha256": "750d6dd52376501daeb00ef487e99cefe4552d281b1005b23decbee8b4adeeb8",
+          "size": 323386
+        }
+      ]
+    }
+  ]
+}
