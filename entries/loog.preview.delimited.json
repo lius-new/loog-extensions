@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.preview.delimited",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-previews",
+  "versions": [
+    {
+      "version": "0.2.2",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.delimited-v0.2.2/loog.preview.delimited-0.2.2-linux-aarch64.loogext",
+          "sha256": "cc221a95b6cce869f47d405835b7a5f1932f8e02652549eb9b4db5988af5f529",
+          "size": 13861099
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.delimited-v0.2.2/loog.preview.delimited-0.2.2-linux-x86_64.loogext",
+          "sha256": "7d442b43566554871cfa48d54cf28f0edfc86566856a262304afe9db2455ed4c",
+          "size": 14974643
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.delimited-v0.2.2/loog.preview.delimited-0.2.2-macos-aarch64.loogext",
+          "sha256": "acf63e9182ac7c2279c58e10bb3974d5842c920e312d7181b326f494707aa9aa",
+          "size": 13670763
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.delimited-v0.2.2/loog.preview.delimited-0.2.2-macos-x86_64.loogext",
+          "sha256": "4b57964fd4f2385772f724f74f2b511f39e0460a2e38ff671456f007a000b461",
+          "size": 14510522
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.delimited-v0.2.2/loog.preview.delimited-0.2.2-windows-aarch64.loogext",
+          "sha256": "ff5e9fbcd39cbb27f61359a633926d330b739a4a6a1776d2bea30a7599b9a125",
+          "size": 14804585
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.delimited-v0.2.2/loog.preview.delimited-0.2.2-windows-x86_64.loogext",
+          "sha256": "49fd37ab62e0947e5d95a818c694368b182d4a0ace49d524b6ea4408d9c2c6fa",
+          "size": 16039568
+        }
+      ]
+    }
+  ]
+}
