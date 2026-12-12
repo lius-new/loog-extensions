@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.perl",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.perl-v0.1.11/loog.lang.perl-0.1.11-any.loogext",
+          "sha256": "4d04cb23ec1f86b8f9c119e1bfea7e25fbe03406e9e6c4468ad72b114ec32e14",
+          "size": 177501
+        }
+      ]
+    }
+  ]
+}
