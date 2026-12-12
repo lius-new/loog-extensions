@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.ruby",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.ruby-v0.1.11/loog.lang.ruby-0.1.11-any.loogext",
+          "sha256": "66592e4be5766842b999e00d351bb6931f88fed934687c3ea9d74fdb1e538e3e",
+          "size": 170017
+        }
+      ]
+    }
+  ]
+}
