@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.pyright",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.pyright-v0.1.11/loog.lsp.pyright-0.1.11-any.loogext",
+          "sha256": "e535565cf4e494a1d4e82cf611efd04a9516fe4f0bef506d91ca048ea96e4408",
+          "size": 4395477
+        }
+      ]
+    }
+  ]
+}
