@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.hcl",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.hcl-v0.1.11/loog.lang.hcl-0.1.11-any.loogext",
+          "sha256": "3ecf898f818406b614ba8338ef7da3f4ab5b1fbcd2494707934446a0b1e11380",
+          "size": 33817
+        }
+      ]
+    }
+  ]
+}
