@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.marksman",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.marksman-v0.1.11/loog.lsp.marksman-0.1.11-linux-aarch64.loogext",
+          "sha256": "9a6e76c120a567d0a212069e8847d74943fc0afa59a31acf34276efb30b716dc",
+          "size": 15757713
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.marksman-v0.1.11/loog.lsp.marksman-0.1.11-linux-x86_64.loogext",
+          "sha256": "080a92fc5c7e96a4fe69b009d431a3601c72b2bf7412238e1be9801447e7ec88",
+          "size": 15978916
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.marksman-v0.1.11/loog.lsp.marksman-0.1.11-macos-aarch64.loogext",
+          "sha256": "e97f6454c23d4f79a82e3bef24ab2c928c999c4446641baf379893deef78a698",
+          "size": 30975407
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.marksman-v0.1.11/loog.lsp.marksman-0.1.11-macos-x86_64.loogext",
+          "sha256": "d1e4d590cdb0671106818a164cefb817a06d00e7e10c670020e88e0c05561278",
+          "size": 30975424
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.marksman-v0.1.11/loog.lsp.marksman-0.1.11-windows-x86_64.loogext",
+          "sha256": "8667a128dba0d00483e2bc2f72d489a0ac7eb33e2de5ebc630b1937a897694ed",
+          "size": 15676896
+        }
+      ]
+    }
+  ]
+}
