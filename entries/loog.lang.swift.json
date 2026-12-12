@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.swift",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.swift-v0.1.11/loog.lang.swift-0.1.11-any.loogext",
+          "sha256": "1acd6e9961d4132d71a5e69adcfbedab0d5bb58f1fec75e0d43c19efd390cea9",
+          "size": 317531
+        }
+      ]
+    }
+  ]
+}
