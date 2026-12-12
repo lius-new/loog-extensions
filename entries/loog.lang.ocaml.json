@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.ocaml",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.ocaml-v0.1.11/loog.lang.ocaml-0.1.11-any.loogext",
+          "sha256": "c7fcbdacefd3d232af20ef99e4bb1852157570d98f41d56a2aff9425db898e2d",
+          "size": 759196
+        }
+      ]
+    }
+  ]
+}
