@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.xml",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.xml-v0.1.11/loog.lang.xml-0.1.11-any.loogext",
+          "sha256": "c147d01def30c853136d518babdf4ae210b25fc3aefdd01682e7bce1b6b54ee9",
+          "size": 19413
+        }
+      ]
+    }
+  ]
+}
