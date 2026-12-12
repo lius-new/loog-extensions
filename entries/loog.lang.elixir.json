@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.elixir",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.elixir-v0.1.11/loog.lang.elixir-0.1.11-any.loogext",
+          "sha256": "c0fc25a75e74e16b70484e014bd7c07ddc17277af71d112c2de27f87ae96cb5c",
+          "size": 160325
+        }
+      ]
+    }
+  ]
+}
