@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.gopls",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.gopls-v0.1.11/loog.lsp.gopls-0.1.11-linux-aarch64.loogext",
+          "sha256": "2d79e3eb1268aba797c9c97822375ba9e434fce325f0556830fd12f3c986aaec",
+          "size": 21215349
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.gopls-v0.1.11/loog.lsp.gopls-0.1.11-linux-x86_64.loogext",
+          "sha256": "adc443829bae047eea672501fe01112370e5aa8058ffdfd4ac8c4f63fbd8101e",
+          "size": 23177069
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.gopls-v0.1.11/loog.lsp.gopls-0.1.11-macos-aarch64.loogext",
+          "sha256": "38f2d9bd4c1fc17870ab0a019f379890bee0f10d67ced5e4bf71897f4851b0a5",
+          "size": 22309569
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.gopls-v0.1.11/loog.lsp.gopls-0.1.11-macos-x86_64.loogext",
+          "sha256": "63380068422dfc42bd27abaa2de81be4f76cf247694e46466bbe81df40e9339d",
+          "size": 23778504
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.gopls-v0.1.11/loog.lsp.gopls-0.1.11-windows-aarch64.loogext",
+          "sha256": "2967bff957592b303f3dbf1e8091c0276a2dac996302afd8fbc54ca232021656",
+          "size": 21320077
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.gopls-v0.1.11/loog.lsp.gopls-0.1.11-windows-x86_64.loogext",
+          "sha256": "f9877c0c5c31a1040d0df306695b7035327738a32657c02555edce31b9dd37b6",
+          "size": 23414151
+        }
+      ]
+    }
+  ]
+}
