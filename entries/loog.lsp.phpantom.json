@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.12/loog.lsp.phpantom-0.1.12-linux-aarch64.loogext",
+          "sha256": "03e7ba6e27be22120b648e5c6f0f00b664bfd3efb7fc18c77d4ec8dde2b4cf44",
+          "size": 17485851
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.12/loog.lsp.phpantom-0.1.12-linux-x86_64.loogext",
+          "sha256": "a19df1b55a1ded9783e75422415f12431fca50b9954df14b3c12ab0d383f1d58",
+          "size": 18032036
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.12/loog.lsp.phpantom-0.1.12-macos-aarch64.loogext",
+          "sha256": "9df22e48913ccd01429d7fe1948c10f0942f8a7bb097b4825d7e88af3a5962b8",
+          "size": 15715845
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.12/loog.lsp.phpantom-0.1.12-macos-x86_64.loogext",
+          "sha256": "14d40874303e6ce1b33d269e849a3a50d87d4b674466b9bc5711e5265dcd1437",
+          "size": 16949908
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.12/loog.lsp.phpantom-0.1.12-windows-aarch64.loogext",
+          "sha256": "9ec296ccb99c1ff3a2542f08c67e78a7d505dae567e334087228cf0130da00e4",
+          "size": 15199810
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.phpantom-v0.1.12/loog.lsp.phpantom-0.1.12-windows-x86_64.loogext",
+          "sha256": "251718b9831cede45e7c795c9bb347196124f9376ac108f642819696592f7cdf",
+          "size": 16216591
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
