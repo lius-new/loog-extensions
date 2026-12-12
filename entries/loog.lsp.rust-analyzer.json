@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-lsp-rust-analyzer",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.12/loog.lsp.rust-analyzer-0.1.12-linux-aarch64.loogext",
+          "sha256": "930e01cee647f8c8d35798a0467014496d351c90b92591f4e46c0bfe37c9ded4",
+          "size": 15904913
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.12/loog.lsp.rust-analyzer-0.1.12-linux-x86_64.loogext",
+          "sha256": "ea03c5fc8c6e27538843e0857571286cac0c0f588137bde8221cede500943610",
+          "size": 16270800
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.12/loog.lsp.rust-analyzer-0.1.12-macos-aarch64.loogext",
+          "sha256": "06f37e36fdd0ea84c21754fa967b3cd7452a1326ed293d6090f8a8e208602d66",
+          "size": 15473630
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.12/loog.lsp.rust-analyzer-0.1.12-macos-x86_64.loogext",
+          "sha256": "50504401804645a8dd71211fc2fe31707aee93d55c7987ecfecc0933f0c20daa",
+          "size": 15959472
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.12/loog.lsp.rust-analyzer-0.1.12-windows-aarch64.loogext",
+          "sha256": "c859fdd21c4365cdb226603578ff5e482cc674775c077987d2d86152732dbcc7",
+          "size": 15096327
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-lsp-rust-analyzer/releases/download/v0.1.12/loog.lsp.rust-analyzer-0.1.12-windows-x86_64.loogext",
+          "sha256": "7e947c17c9f9649367cdc6796e87859b0fcf4f771e7cc4b904482b3dca1ed474",
+          "size": 15736862
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
