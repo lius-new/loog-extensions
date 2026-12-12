@@ -78,7 +78,7 @@ docs/                   package format, index format, the tools, releases, contr
 
 - [The tools](docs/tools.md)
 - [Packages](docs/package-format.md) and [the index](docs/index-format.md)
-- [Automatic releases](docs/releases.md)
+- [The registry](docs/registry-design.md)
 - [Contributing](docs/contributing.md)
 
 Licensed under MIT or Apache-2.0, at your option. The grammars, queries and programs

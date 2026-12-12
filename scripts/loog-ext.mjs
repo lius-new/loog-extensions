@@ -2,7 +2,7 @@
 // The loog-extensions command line. Each command is a module in ./commands.
 import {main} from './lib/cli.mjs';
 
-const COMMANDS = ['check', 'dev', 'try', 'lock', 'keygen', 'reindex', 'release', 'registry'];
+const COMMANDS = ['check', 'dev', 'try', 'lock', 'keygen', 'registry'];
 
 main(async () => {
   const [name, ...rest] = process.argv.slice(2);

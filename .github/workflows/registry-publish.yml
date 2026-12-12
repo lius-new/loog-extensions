@@ -35,7 +35,7 @@ jobs:
       - name: Check the signing key
         env:
           LOOG_INDEX_KEY: ${{ secrets.LOOG_INDEX_KEY }}
-        run: node scripts/loog-ext.mjs release preflight
+        run: node scripts/loog-ext.mjs registry preflight
       - name: Build, sign and publish the index
         env:
           GH_TOKEN: ${{ github.token }}

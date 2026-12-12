@@ -14,7 +14,7 @@ import {signIndex} from '../lib/sign.mjs';
 import {indexFile, signatureFile, validateIndex} from '../lib/index.mjs';
 import {buildRegistry, checkChange, describeForReview, entryPath, inspectVersion, readEntries, validateEntry} from '../lib/registry.mjs';
 
-export const usage = 'registry <check|build|publish>    Check a pull request\'s entries, build the index from the entries, sign and publish it';
+export const usage = 'registry <check|build|publish|preflight>    Check a pull request\'s entries, build the index from the entries, sign and publish it; preflight checks the signing key';
 
 const COMMENT_MARKER = '<!-- registry-check -->';
 const git = (...args) => execFileSync('git', args, {cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
@@ -149,7 +149,7 @@ async function publish(argv, config) {
 
 export async function run(argv) {
   const [action, ...rest] = argv;
-  const actions = {check, build, publish};
+  const actions = {check, build, publish, preflight: async (_argv, config) => checkSigningKey(config, process.env.LOOG_INDEX_KEY)};
   assert(actions[action], usage);
   await actions[action](rest, loadConfig());
 }

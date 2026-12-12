@@ -2,8 +2,8 @@
 
 Status: the entries, `registry check|build|publish` and the schema 2 index are
 implemented here, and Loog reads the new index. It replaced the monorepo release flow
-in [releases.md](releases.md): `extensions.yml` and `publish.yml` are removed, and
-`registry-publish.yml` publishes on every merged entry change and weekly. The signed `index.json` that Loog reads keeps its shape
+in `docs/releases.md`: `extensions.yml`, `publish.yml` and the `release` and `reindex`
+commands are removed, and `registry-publish.yml` publishes on every merged entry change and weekly. The signed `index.json` that Loog reads keeps its shape
 ([index-format.md](index-format.md)) except for the additions below; what changes mainly
 is who writes it and how. No compatibility with the current index or its published
 packages is kept.
@@ -163,7 +163,7 @@ building anything:
    validated or installed; a paid extension distributes the package openly and checks
    its license itself.
 3. The package unpacks, its manifest id and version equal the entry's, and Loog's own
-   loader accepts it (the validator already used by `release intake`).
+   loader accepts it (the `loog-ext-validate` validator).
 4. All platforms of one version carry the same manifest version.
 5. The version is new for this id, or only gains `yanked`. A listed version's
    `url`, `sha256` and `size` never change; to fix a version, publish a new one.
@@ -223,8 +223,8 @@ rejects a download that does not match, wherever the file is hosted.
 
 ## What this removes from the current repository
 
-- The per-extension build matrix, `publish.yml`, `release intake` and `release publish`:
-  extensions build and host their own packages.
+- The per-extension build matrix, `publish.yml`, `release intake`, `release publish`
+  and `reindex` (all removed): extensions build and host their own packages.
 - `extensions.lock`'s assumption that bundled extensions live in this repository;
   `lock` instead resolves each bundled id from the signed index.
 - The `deferred` list and fingerprint-against-git checks. Immutability is enforced on

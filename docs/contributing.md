@@ -40,10 +40,8 @@ source owns their common UI policy; it must not be moved into Loog.
 
 ## Releasing
 
-Merge the versioned changes to `main`; the build matrix builds the affected projects
-and the shared publisher delivers their completed packages in one batch. See
-[Automatic releases](releases.md) for immutable versions, validation and interrupted-run
-recovery.
+Releases of an extension are registered by pull request on `entries/`; a listed
+version never changes. See [the registry design](registry-design.md).
 
 The publisher produces the bundle lock and index snapshot as artifacts. Copy them
 into Loog's repository before its next application release.
