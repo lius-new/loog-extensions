@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.nix",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.nix-v0.1.11/loog.lang.nix-0.1.11-any.loogext",
+          "sha256": "a2480acf924e11356573f0bbd9740d1761a85618d8bdc77af6db7e9bbfd8fea3",
+          "size": 25244
+        }
+      ]
+    }
+  ]
+}
