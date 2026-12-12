@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.kotlin",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.kotlin-v0.1.11/loog.lang.kotlin-0.1.11-any.loogext",
+          "sha256": "b569f93cb74fa5d69f6c192e53bd246d1d86b10f4bb5f6c489adaa83d20243ed",
+          "size": 401455
+        }
+      ]
+    }
+  ]
+}
