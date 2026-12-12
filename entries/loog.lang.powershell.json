@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.powershell",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.powershell-v0.1.11/loog.lang.powershell-0.1.11-any.loogext",
+          "sha256": "4fcba488bc5d0d966c7beb1df9ea9f94e4671ea3fb756d9274e26ef7a88f049b",
+          "size": 87711
+        }
+      ]
+    }
+  ]
+}
