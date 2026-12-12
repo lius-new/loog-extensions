@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.preview.pdf",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-previews",
+  "versions": [
+    {
+      "version": "0.2.2",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.pdf-v0.2.2/loog.preview.pdf-0.2.2-linux-aarch64.loogext",
+          "sha256": "2978567fa9bc5093fd851354155b705ffb6685e8c79e5231aa3126c0d933da08",
+          "size": 16551305
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.pdf-v0.2.2/loog.preview.pdf-0.2.2-linux-x86_64.loogext",
+          "sha256": "60b708f7feca0d134938235dfad40243dfaa19919b9f9ace9fe955d97f01def7",
+          "size": 17664487
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.pdf-v0.2.2/loog.preview.pdf-0.2.2-macos-aarch64.loogext",
+          "sha256": "b0c0189e2f9b9aec90c382567edea139416085b655f15feffdd1a869281f4e0d",
+          "size": 16361863
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.pdf-v0.2.2/loog.preview.pdf-0.2.2-macos-x86_64.loogext",
+          "sha256": "302c878c81196cc30dc0f67bb361b66feead5843434e5faac658a3f64d136adb",
+          "size": 17201241
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.pdf-v0.2.2/loog.preview.pdf-0.2.2-windows-aarch64.loogext",
+          "sha256": "210895105e173dd1b4ab5d7126b456fbe3595486ae689b68d46690256f6ebe9e",
+          "size": 17495453
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.pdf-v0.2.2/loog.preview.pdf-0.2.2-windows-x86_64.loogext",
+          "sha256": "06beac1645f44d53dfbb254ca314e8a57bee5795f788860bf070509cd329825b",
+          "size": 18730292
+        }
+      ]
+    }
+  ]
+}
