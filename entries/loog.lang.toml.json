@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.toml",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.toml-v0.1.11/loog.lang.toml-0.1.11-any.loogext",
+          "sha256": "60c752e9cd83460f2d2e8bcf12daab430a324b4ae5ed6cf7a35cfdb2de0e68f0",
+          "size": 10611
+        }
+      ]
+    }
+  ]
+}
