@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.sql",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.sql-v0.1.11/loog.lang.sql-0.1.11-any.loogext",
+          "sha256": "09c4da777d3785db08021628e6bead03a3663f839073d7d840660fa196af3be7",
+          "size": 843138
+        }
+      ]
+    }
+  ]
+}
