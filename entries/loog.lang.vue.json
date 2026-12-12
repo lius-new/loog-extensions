@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.vue",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.vue-v0.1.11/loog.lang.vue-0.1.11-any.loogext",
+          "sha256": "27125dcbf14dcca69fbe65f5280367f8faab0f2ac5f14c7dffc4055d8659a05f",
+          "size": 12967
+        }
+      ]
+    }
+  ]
+}
