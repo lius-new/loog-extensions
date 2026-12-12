@@ -18,3 +18,7 @@ validity-days = 30
 # Trusted index public keys; private keys remain in Actions secrets.
 [index.keys]
 index-2026-1 = "rB3b9rxiXnaM5RDpE4QYDT5M3aJxWBByg7XePFL5ORo="
+
+[registry]
+# Who can change any entry in entries/, and who holds the loog. ids and the publisher name Loog.
+maintainers = ["github:lius-new"]

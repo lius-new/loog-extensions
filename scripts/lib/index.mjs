@@ -10,6 +10,8 @@ import {stageDirectory, stagedPlatforms} from './stage.mjs';
 import {validPlatform} from './platform.mjs';
 
 export const SCHEMA = 1;
+/** The index written from registry entries (see docs/registry-design.md). */
+export const REGISTRY_SCHEMA = 2;
 
 /** Where the package `file` of release `tag` is downloaded from. */
 export const downloadUrl = (repository, tag, file) => `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(file)}`;
@@ -56,7 +58,11 @@ export function shorten(bytes, limit = MAX_DOCUMENT) {
 export function describe(id, dist = DIST) {
   const platform = stagedPlatforms(id, dist)[0];
   assert(platform, `${id}: nothing is staged; run build first`);
-  const directory = stageDirectory(id, platform, dist);
+  return describeDirectory(id, stageDirectory(id, platform, dist));
+}
+
+/** What the index says about the unpacked extension in `directory`. */
+export function describeDirectory(id, directory) {
   const {manifest, problems} = checkExtension(directory, {built: true});
   assert(!problems.length, `${id}:\n  ${problems.join('\n  ')}`);
   const entry = {
@@ -125,7 +131,8 @@ export function buildIndex({packages, repository, keyId, validityDays, now = new
 export function validateIndex(index) {
   const problems = [];
   const bad = message => problems.push(message);
-  if (index?.schema !== SCHEMA) bad(`schema must be ${SCHEMA}`);
+  const registry = index?.schema === REGISTRY_SCHEMA;
+  if (index?.schema !== SCHEMA && !registry) bad(`schema must be ${SCHEMA} or ${REGISTRY_SCHEMA}`);
   if (!Number.isSafeInteger(index?.sequence) || index.sequence < 1) bad('sequence must be a positive integer');
   if (Number.isNaN(Date.parse(index?.generated)) || Number.isNaN(Date.parse(index?.expires))) bad('generated and expires must be dates');
   else if (Date.parse(index.expires) <= Date.parse(index.generated)) bad('expires must be after generated');
@@ -137,8 +144,16 @@ export function validateIndex(index) {
     if (seen.has(extension.id)) here('listed twice');
     seen.add(extension.id);
     if (extension.icon !== undefined && (!['svg', 'png'].includes(extension.icon?.format) || typeof extension.icon.data !== 'string' || extension.icon.data.length > MAX_ICON * 2)) here('invalid icon');
-    for (const field of ['readme', 'changelog']) {
-      if (extension[field] !== undefined && (typeof extension[field] !== 'string' || Buffer.byteLength(extension[field]) > MAX_DOCUMENT)) here(`invalid ${field}`);
+    if (registry) {
+      // Documents and the contributions summary live in the details file.
+      if (typeof extension.publisher !== 'string' || !extension.publisher.trim()) here('publisher is required');
+      const details = extension.details;
+      if (!String(details?.url ?? '').startsWith('https://') || !HASH.test(details?.sha256 ?? '') || !Number.isSafeInteger(details?.size) || details.size <= 0) here('invalid details reference');
+      for (const field of ['readme', 'changelog']) if (extension[field] !== undefined) here(`${field} belongs in the details file`);
+    } else {
+      for (const field of ['readme', 'changelog']) {
+        if (extension[field] !== undefined && (typeof extension[field] !== 'string' || Buffer.byteLength(extension[field]) > MAX_DOCUMENT)) here(`invalid ${field}`);
+      }
     }
     if (!extension.versions?.length) here('has no versions');
     const versions = new Set();
@@ -147,6 +162,8 @@ export function validateIndex(index) {
       if (versions.has(version.version)) here(`version ${version.version} listed twice`);
       versions.add(version.version);
       if (version.engines?.loog !== undefined && !validRange(version.engines.loog)) here(`${version.version}: invalid engines.loog`);
+      if (registry && Number.isNaN(Date.parse(version.published))) here(`${version.version}: published must be a date`);
+      if (version.yanked !== undefined && (typeof version.yanked !== 'string' || !version.yanked.trim())) here(`${version.version}: yanked must give a reason`);
       if (!version.artifacts?.length) here(`${version.version}: no packages`);
       const platforms = new Set();
       for (const artifact of version.artifacts ?? []) {

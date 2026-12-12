@@ -12,6 +12,9 @@ committed.
 | `release preflight` | Checks that the signing key is the one Loog trusts. |
 | `release intake <package or folder…> [--dry-run]` | Checks the packages against the signed index and the releases already published, and records what is to be published. `--dry-run` only checks. |
 | `release publish` | Uploads the releases, then the signed index; see [Automatic releases](releases.md). |
+| `registry check [--base ref] [--actor login] [--comment file]` | Judges the entries a pull request changed against `--base` (default `origin/main`): their form, who may change them, and each new version's packages (downloaded, matched to their hash, imported). Prints what Loog will show and exits non-zero on any problem. See [registry design](registry-design.md). |
+| `registry build [--fresh] [--previous index.json]` | Builds `dist/index/index.json` and the details files from `entries/`, reading only new versions' packages. Signs it when `LOOG_INDEX_KEY` is set. Without `--previous` it continues the published index; `--fresh` starts at sequence 1. |
+| `registry publish` | Builds, signs and uploads the index and its details files to the registry release. Requires `gh` authentication and `LOOG_INDEX_KEY`. |
 | `lock [--out dir]` | Writes `extensions.lock` and an index snapshot for Loog's repository. Needs a signed index. |
 | `keygen --out file` | Makes the index signing key; prints the public key for Loog. |
 
@@ -28,6 +31,8 @@ Platforms are written `<os>-<arch>` (`windows-x86_64`, `linux-aarch64`,
 - `bundled`: the extensions Loog ships in its installer. `lock` pins exactly these.
 - `index.key-id`: names the public key Loog uses to check the signature.
 - `index.validity-days`: how long a signed index stays valid.
+- `registry.maintainers`: `github:<login>` names that can change any entry and hold the
+  `loog.` ids and the publisher name Loog.
 
 Environment: `LOOG_INDEX_KEY` (the private key), `LOOG_EXTENSIONS_DIR` (where `dev` and
 `try` copy to), `LOOG_EXT_RUN` (the command `try` starts), `LOOG_EXT_VALIDATE` (the validator binary), `LOOG_EXT_ROOT` (run the tools

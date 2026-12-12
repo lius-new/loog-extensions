@@ -1,7 +1,9 @@
 # Registry design: an index of entries, extensions in their own projects
 
-Status: proposal. It replaces the monorepo release flow in [releases.md](releases.md)
-once extensions have moved out. The signed `index.json` that Loog reads keeps its shape
+Status: the entries, `registry check|build|publish` and the schema 2 index are
+implemented here; Loog reads the new index separately. It replaces the monorepo
+release flow in [releases.md](releases.md) once extensions have moved out; until then
+`registry-publish.yml` runs only by hand. The signed `index.json` that Loog reads keeps its shape
 ([index-format.md](index-format.md)) except for the additions below; what changes mainly
 is who writes it and how. No compatibility with the current index or its published
 packages is kept.
@@ -33,13 +35,15 @@ packages is kept.
 ## What the registry repository contains
 
 ```text
-extensions/
+entries/
   loog.lang.rust.json        one file per extension id
   acme.tool.example.json
-schema/entry.schema.json
-tools/                       validation and index generation, no package builds
-loog-ext.toml                index key id, public keys, validity
+scripts/                     entry validation and index generation, no package builds
+loog-ext.toml                index key id, public keys, validity, maintainers
 ```
+
+While extensions still live in this repository their `extensions/<id>/` folders sit
+beside `entries/`; the two never mix.
 
 One file per extension keeps pull requests from conflicting. `index.json` and
 `index.json.sig` are generated from these files on `main` and published as assets
@@ -121,17 +125,19 @@ reference:
   "readme": "<Markdown of the newest version>",
   "changelog": "<Markdown>",
   "contributions": [
-    { "kind": "theme", "name": "Aura Light" },
-    { "kind": "theme", "name": "Ember" },
-    { "kind": "theme", "name": "High Contrast" }
+    { "kind": "themes", "id": "loog.theme.aura.light", "detail": "themes/light.json" },
+    { "kind": "themes", "id": "loog.theme.aura.ember", "detail": "themes/ember.json" },
+    { "kind": "themes", "id": "loog.theme.aura.contrast", "detail": "themes/contrast.json" }
   ]
 }
 ```
 
-- `contributions` summarizes the newest version's manifest: a kind and a display name
-  per contribution, and the Contributions tab's count is its length. It lets a page
-  show what an extension adds before it is installed. Kinds and names come from the
-  manifest; the registry defines no kind of its own.
+- `contributions` summarizes the newest version's manifest: one row per contribution
+  with its `kind` (the manifest's own name for the contribution point, such as
+  `commands`, `themes`, `locales` or `language_service`), its `id` and an optional
+  `detail` text. The Contributions tab's count is its length, at most 512 rows of
+  200 characters. It lets a page show what an extension adds before it is installed.
+  The registry defines no kind of its own.
 - `readme` and `changelog` keep the size limits in [index-format.md](index-format.md).
 - The details file is named by the content hash, so the signed index's `sha256` and
   the file name always agree and a stale file cannot be served for a new index. Details
@@ -165,10 +171,11 @@ building anything:
 7. The extracted metadata stays within the existing limits (icon, README, changelog),
    and the manifest's publisher equals the entry's.
 
-CI then posts what it extracted as a comment on the pull request: the list fields, the
+CI then shows what it extracted in the run's summary: the list fields, the
 contributions summary, and the README and changelog, as Loog would show them. Reviewers
-see the result of merging, not only the entry's diff. The comment is replaced on each
-push.
+see the result of merging, not only the entry's diff. (A summary, not a comment: a
+pull request from a fork has no permission to comment.) `registry check --comment <file>`
+also writes it as Markdown.
 
 The validator does not judge licensing. `license` is optional free text that is shown
 as written (`MIT`, `Proprietary`, a link to terms); it is not parsed as SPDX, not
@@ -243,6 +250,12 @@ rejects a download that does not match, wherever the file is hosted.
 ## Open decisions
 
 - Whether `owners` accepts only GitHub identities at first, or other forges as well.
-- The size limit for a downloaded artifact during validation.
+- The size limit for a downloaded artifact during validation. Today an entry's `size`
+  is capped at 256 MiB and checked after the download; the download itself is not
+  stopped early.
+- Ahead-of-time compiled code. Official language clients are published with
+  platform-specific AOT code that the index key authenticates, which changes the
+  package and its hash. A registry that never touches packages cannot add it; hosts
+  fall back to the plain WASM until this is decided.
 - How bundled extensions are chosen in `loog-ext.toml`, given that bundling is a
   Loog release decision and not a registry one.

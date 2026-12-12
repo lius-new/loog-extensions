@@ -1,0 +1,39 @@
+name: Publish registry
+
+# Builds the signed index from entries/ and uploads it with its details files. Run by
+# hand for now: extensions.yml and publish.yml still publish this repository's own
+# extensions to the same release, and two writers must not run at once. When those are
+# retired, run this on pushes that change entries/ and on a schedule, so the index is
+# re-signed before it expires.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    concurrency:
+      group: extension-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the signing key
+        env:
+          LOOG_INDEX_KEY: ${{ secrets.LOOG_INDEX_KEY }}
+        run: node scripts/loog-ext.mjs release preflight
+      - name: Build, sign and publish the index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOOG_INDEX_KEY: ${{ secrets.LOOG_INDEX_KEY }}
+        run: node scripts/loog-ext.mjs registry publish

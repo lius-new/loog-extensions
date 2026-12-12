@@ -62,6 +62,20 @@ platform. It is published as an asset of the `registry` release, next to
   seen, so an old index cannot be put back. After `expires` Loog treats the index as
   stale and offers nothing new, while already installed extensions keep working.
 
+## Schema 2: the index built from registry entries
+
+`registry build` writes `"schema": 2` (see [registry design](registry-design.md)). It
+differs from schema 1 as follows; everything else above applies.
+
+- `publisher` is required and `license` is optional free text. `repository` and
+  `homepage` are optional links.
+- `readme` and `changelog` are not in the index. Each extension has a `details`
+  reference, `{ "url", "sha256", "size" }`, to a file holding its README, changelog and
+  contributions summary; Loog checks the hash before using it. `icon` stays in the index.
+- Each version has `published`, the time it was first listed, and may have `yanked`, a
+  reason; Loog stops offering a yanked version.
+- A version has no `source` receipt: the packages are not built here.
+
 ## The signature
 
 `index.json.sig` names the key and carries an Ed25519 signature of the exact bytes of

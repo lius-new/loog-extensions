@@ -16,6 +16,9 @@ export function loadConfig(root = ROOT) {
   assert(Array.isArray(config.deferred) && config.deferred.every(validId), 'loog-ext.toml: deferred must list extension ids');
   assert(new Set(config.deferred).size === config.deferred.length, 'loog-ext.toml: deferred lists an extension twice');
   assert(!config.deferred.some(id => config.bundled.includes(id)), 'loog-ext.toml: a bundled extension cannot be deferred');
+  // The people who can change any registry entry and hold the loog. ids, as `github:<login>`.
+  const maintainers = config.registry?.maintainers ?? [];
+  assert(Array.isArray(maintainers) && maintainers.every(name => /^github:[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(name)), 'loog-ext.toml: registry.maintainers must list github:<login> names');
   const index = config.index ?? {};
   assert(typeof index['key-id'] === 'string' && /^[\w.-]+$/.test(index['key-id']), 'loog-ext.toml: index.key-id is required');
   assert(Number.isInteger(index['validity-days']) && index['validity-days'] > 0, 'loog-ext.toml: index.validity-days must be a positive number');

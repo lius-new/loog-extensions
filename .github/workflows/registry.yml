@@ -1,0 +1,30 @@
+name: Registry
+
+# Entries in entries/ are the registry. A pull request that changes them is checked
+# here: each new version's packages are downloaded, matched against their hashes and
+# imported, and the result is shown in the run's summary. Nothing is signed or published.
+on:
+  pull_request:
+    paths: ['entries/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check entries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the changed entries
+        env:
+          ACTOR: ${{ github.event.pull_request.user.login }}
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/loog-ext.mjs registry check --base "$BASE" --actor "$ACTOR"
