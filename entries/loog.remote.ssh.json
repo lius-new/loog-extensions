@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.remote.ssh",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-remote",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-remote/releases/download/loog.remote.ssh-v0.1.11/loog.remote.ssh-0.1.11-any.loogext",
+          "sha256": "02ad660bb400ac02317b44516c73a5f3093e443ab748cf1cdedd6f9372eb7abe",
+          "size": 2315240
+        }
+      ]
+    }
+  ]
+}
