@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.remote.wsl",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-remote",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-remote/releases/download/loog.remote.wsl-v0.1.11/loog.remote.wsl-0.1.11-any.loogext",
+          "sha256": "674218f1fda1e66343f413620e90e71434735e6170c7a392b9bd7a03ba819266",
+          "size": 2309844
+        }
+      ]
+    }
+  ]
+}
