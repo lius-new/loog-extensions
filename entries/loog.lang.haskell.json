@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.haskell",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.haskell-v0.1.11/loog.lang.haskell-0.1.11-any.loogext",
+          "sha256": "f5be13bb75d532bcafa277c7b34157ffd03ebf5707235efe1f9e99d33259b760",
+          "size": 307632
+        }
+      ]
+    }
+  ]
+}
