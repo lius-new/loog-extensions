@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.cmake",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.cmake-v0.1.11/loog.lang.cmake-0.1.11-any.loogext",
+          "sha256": "0ae72924c0e074788fbde6ad3cccc8ed64fe88cb8273771f7fdbb2de976720c5",
+          "size": 25896
+        }
+      ]
+    }
+  ]
+}
