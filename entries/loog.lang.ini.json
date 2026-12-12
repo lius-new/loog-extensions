@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.ini",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.ini-v0.1.11/loog.lang.ini-0.1.11-any.loogext",
+          "sha256": "b6a8f7b24e53cc162d0231d8c350eb2da44c56db54d6b5c1590ba77fe594e114",
+          "size": 8025
+        }
+      ]
+    }
+  ]
+}
