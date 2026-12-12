@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.css-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.css-language-server-v0.1.11/loog.lsp.css-language-server-0.1.11-any.loogext",
+          "sha256": "439276cd8f33d68054555fa0c1b146a3247836b07ac3040b57adba8487b40d0e",
+          "size": 14277343
+        }
+      ]
+    }
+  ]
+}
