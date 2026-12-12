@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-const usage='node language-clients/rust/aot-benchmark.mjs --loog <checkout> --host <release-test-executable> --baseline <extensions-root> --candidate <extensions-root> --out <empty-directory> [--language rust|javascript|typescript|go] [--runs 3] [--cost <component_cost-executable>] [--test-authority <benchmark-public-key-file>]';
+const usage='node language-clients/rust/aot-benchmark.mjs --loog <checkout> --host <release-test-executable> --baseline <extensions-root> --candidate <extensions-root> --out <empty-directory> [--language javascript|typescript|go] [--runs 3] [--cost <component_cost-executable>] [--test-authority <benchmark-public-key-file>]';
 const argv=process.argv.slice(2);
 if(argv.includes('--help')){console.log(usage);process.exit(0);}
 const options={};
@@ -23,12 +23,12 @@ const digest=file=>createHash('sha256').update(fs.readFileSync(file)).digest('he
 const packages={wasm:path.resolve(options.baseline),aot:path.resolve(options.candidate)};
 const publicKeyFile=options['test-authority']?path.resolve(options['test-authority']):null;
 const publicKey=publicKeyFile?fs.readFileSync(publicKeyFile,'utf8').trim():null;
-const language=options.language??'rust';
-const ids={rust:'loog.lsp.rust-analyzer',javascript:'loog.lsp.typescript-language-server',typescript:'loog.lsp.typescript-language-server',go:'loog.lsp.gopls'};
+const language=options.language??'go';
+const ids={javascript:'loog.lsp.typescript-language-server',typescript:'loog.lsp.typescript-language-server',go:'loog.lsp.gopls'};
 const id=ids[language];if(!id)throw new Error('Unsupported --language');
 const versions=Object.fromEntries(['wasm','aot'].map(route=>[route,JSON.parse(fs.readFileSync(path.join(packages[route],'extensions.json'),'utf8')).extensions[id].version]));
 const components=Object.fromEntries(['wasm','aot'].map(route=>[route,path.join(packages[route],id,versions[route],'extension.wasm')]));
-const server=route=>path.join(packages[route],id,versions[route],(language==='rust'?'rust-analyzer':'gopls')+(process.platform==='win32'?'.exe':''));
+const server=route=>path.join(packages[route],id,versions[route],'gopls'+(process.platform==='win32'?'.exe':''));
 function treeDigest(root){
   const hash=createHash('sha256');
   function walk(folder){for(const name of fs.readdirSync(folder).sort()){
@@ -71,7 +71,7 @@ const metadata={aot_profile:'loog-wasmtime-50.0.1-portable-v1',benchmark_authori
   component_sha256:Object.fromEntries(['wasm','aot'].map(route=>[route,digest(components[route])])),
   component_bytes:Object.fromEntries(['wasm','aot'].map(route=>[route,fs.statSync(components[route]).size])),
   server_sha256:serverDigest('wasm'),
-  server_version:language==='rust'?execFileSync(server('wasm'),['--version'],{encoding:'utf8'}).trim():language==='go'?execFileSync(server('wasm'),['version'],{encoding:'utf8'}).trim():JSON.parse(fs.readFileSync(path.join(packages.wasm,id,versions.wasm,'node_modules/typescript-language-server/package.json'),'utf8')).version,
+  server_version:language==='go'?execFileSync(server('wasm'),['version'],{encoding:'utf8'}).trim():JSON.parse(fs.readFileSync(path.join(packages.wasm,id,versions.wasm,'node_modules/typescript-language-server/package.json'),'utf8')).version,
   node_runtime_sha256:runtime('wasm')?digest(runtime('wasm')):null,
   executable_sha256:digest(executable),cost_executable_sha256:digest(cost),
   methodology:{native_cold_repeats:repeats,native_repeats:repeats,samples_per_operation_per_repeat:100,warmups_per_operation:10,readiness:'10 consecutive usable completion/hover/definition probes and at least 2 seconds; first usable time recorded separately',sizes:[0,1048576,8388608],memory:'Loog process resident/private bytes, excluding separately running language servers and their child processes; TS server still uses Node; pre-activation snapshots retained',component_repeats:repeats,builds_during_measurement:false},

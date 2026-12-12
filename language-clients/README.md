@@ -71,7 +71,7 @@ on the next activation.
 Rust checks (run for each extension ID):
 
 ```sh
-LOOG_SOURCE=/path/to/loog cargo test --manifest-path extensions/loog.lsp.rust-analyzer/rust/Cargo.toml --locked --lib
+LOOG_SOURCE=/path/to/loog cargo test --manifest-path extensions/loog.lsp.gopls/rust/Cargo.toml --locked --lib
 ```
 
 The previous TypeScript client sources and SDK have been removed. Release
@@ -91,9 +91,8 @@ other installed packages and disabled choices while pinning the staged versions.
 Loog loads the versions named in that index, not flat folders next to it.
 Set `LOOG_EXTENSIONS_DIR` to the absolute `.work/packages` path and launch Loog
 from the same terminal so the test process inherits the override. The script uses
-the built pinned gopls (falling back to the available local binary), pinned
-downloaded rust-analyzer and locked TypeScript
-payload. Release packaging uses each extension's `build.mjs` and pinned server
+the built pinned gopls (falling back to the available local binary) and the locked
+TypeScript payload. Release packaging uses each extension's `build.mjs` and pinned server
 toolchain; the local staging command is not a release or an installation.
 
 The ignored native Loog acceptance uses these packages through the real WASM

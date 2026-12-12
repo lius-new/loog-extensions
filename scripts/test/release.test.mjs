@@ -53,7 +53,7 @@ test('a fingerprint follows the files git sees, leaves out Markdown, and notices
 test('private language client sources affect all official client fingerprints only', t => {
   const repo = fixture(t);
   const theme = fingerprint(repo.root, 'loog.theme.demo');
-  const ids = ['loog.lsp.rust-analyzer', 'loog.lsp.gopls', 'loog.lsp.typescript-language-server',
+  const ids = ['loog.lsp.gopls', 'loog.lsp.typescript-language-server',
     'loog.lsp.pyright', 'loog.lsp.yaml-language-server', 'loog.lsp.bash-language-server',
     'loog.lsp.clangd', 'loog.lsp.lua-language-server', 'loog.lsp.taplo',
     'loog.lsp.css-language-server', 'loog.lsp.html-language-server',

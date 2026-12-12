@@ -7,12 +7,6 @@ fn selected_package_has_its_startup_configuration() {
             assert_eq!(config.program, "${extension}/gopls");
             assert!(!config.outermost);
         }
-        "loog.lsp.rust-analyzer" => {
-            assert_eq!(config.languages, &["rust"]);
-            assert_eq!(config.program, "${extension}/rust-analyzer");
-            assert_eq!(config.markers, &["Cargo.toml", "rust-project.json"]);
-            assert!(config.outermost && config.file_fallback);
-        }
         "loog.lsp.typescript-language-server" => {
             assert_eq!(config.languages, &["javascript", "typescript"]);
             assert_eq!(config.program, "${runtime.node}/node");

@@ -54,7 +54,7 @@ Preserve the TS baseline before staging the candidate. Both roots need valid ext
 cargo test --release --bin Loog --no-run --offline
 cargo build --release -p loog-extension-host --example component_cost --offline
 # In the extensions repository, HOST is the release test executable printed above:
-node language-clients/rust/benchmark.mjs --loog LOOG --host HOST --baseline TS_ROOT --candidate RUST_ROOT --out EMPTY_OUTPUT --language rust --runs 3
+node language-clients/rust/benchmark.mjs --loog LOOG --host HOST --baseline TS_ROOT --candidate RUST_ROOT --out EMPTY_OUTPUT --language go --runs 3
 # Repeat with --language javascript and --language typescript, each with a fresh output directory.
 ```
 

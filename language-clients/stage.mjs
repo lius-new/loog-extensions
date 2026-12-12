@@ -10,7 +10,7 @@ const repository = path.resolve(import.meta.dirname, '..');
 const output = path.join(import.meta.dirname, '.work/packages');
 fs.mkdirSync(output, { recursive: true });
 const staged = [];
-for (const id of ['loog.lsp.rust-analyzer', 'loog.lsp.gopls', 'loog.lsp.typescript-language-server']) {
+for (const id of ['loog.lsp.gopls', 'loog.lsp.typescript-language-server']) {
   const source = path.join(repository, 'extensions', id);
   const manifest = JSON.parse(fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'));
   const component = buildClient(source);
@@ -19,7 +19,6 @@ for (const id of ['loog.lsp.rust-analyzer', 'loog.lsp.gopls', 'loog.lsp.typescri
   for (const name of ['manifest.json', 'README.md', 'CHANGELOG.md', 'icon.svg']) fs.copyFileSync(path.join(source, name), path.join(target, name));
   fs.cpSync(path.join(source, 'languages'), path.join(target, 'languages'), { recursive: true });
   fs.copyFileSync(component, path.join(target, 'extension.wasm'));
-  if (id.endsWith('rust-analyzer')) fs.copyFileSync(path.join(source, 'dist/package/windows-x86_64', id, 'rust-analyzer.exe'), path.join(target, 'rust-analyzer.exe'));
   if (id.endsWith('gopls')) {
     const built = path.join(source, 'dist/package/windows-x86_64', id, 'gopls.exe');
     const binary = process.env.GOPLS ?? (fs.existsSync(built) ? built : execFileSync('where.exe', ['gopls'], { encoding: 'utf8', windowsHide: true }).trim().split(/\r?\n/)[0]);

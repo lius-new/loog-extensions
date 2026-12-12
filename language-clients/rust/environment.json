@@ -1,8 +1,4 @@
 {
-  "loog.lsp.rust-analyzer": {
-    "kind": "native",
-    "pins": "extensions/loog.lsp.rust-analyzer/pins.json"
-  },
   "loog.lsp.vscode-langservers-extracted": {
     "kind": "node",
     "pins": "extensions/loog.runtime.node/pins.json",
