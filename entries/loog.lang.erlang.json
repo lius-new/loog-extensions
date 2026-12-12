@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.erlang",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.erlang-v0.1.11/loog.lang.erlang-0.1.11-any.loogext",
+          "sha256": "a73c4392aed03f81254af90c329ae5235028be98e6e59510dcd9ed04df053b4b",
+          "size": 57753
+        }
+      ]
+    }
+  ]
+}
