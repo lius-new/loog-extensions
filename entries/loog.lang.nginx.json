@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.nginx",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.nginx-v0.1.11/loog.lang.nginx-0.1.11-any.loogext",
+          "sha256": "1c817df3332dd4582270521c2158accba46dacb5f3c97bb0a56a6722eb0ae120",
+          "size": 21528
+        }
+      ]
+    }
+  ]
+}
