@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.ruff",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.ruff-v0.1.11/loog.lsp.ruff-0.1.11-linux-aarch64.loogext",
+          "sha256": "68dd3253321be5190ed421bc93321662bb92dc55201d1b2cf9d700fb16432903",
+          "size": 10443584
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.ruff-v0.1.11/loog.lsp.ruff-0.1.11-linux-x86_64.loogext",
+          "sha256": "2bd70d277fc5a35cafd51a04797db870c3c555b30cbddd18cc71ff7a513aa0fe",
+          "size": 11097291
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.ruff-v0.1.11/loog.lsp.ruff-0.1.11-macos-aarch64.loogext",
+          "sha256": "8f47a620e2159993f8ffe5c2e9fd2439757235803f66c6fe6601abbd5981514c",
+          "size": 10104784
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.ruff-v0.1.11/loog.lsp.ruff-0.1.11-macos-x86_64.loogext",
+          "sha256": "5cfe9f40892f91de304952f94bb837c70ab778f4f8ce1710928d47514e1b873e",
+          "size": 10879335
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.ruff-v0.1.11/loog.lsp.ruff-0.1.11-windows-aarch64.loogext",
+          "sha256": "a52fdf138f8474f4b2214160d0057230aab9fd34b3051b2a5411c3ef9d4b1093",
+          "size": 10786920
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.ruff-v0.1.11/loog.lsp.ruff-0.1.11-windows-x86_64.loogext",
+          "sha256": "7f7638300a7550f3c8bb84232288039d50376ce41522dc18cbcd211adeec7cbe",
+          "size": 10909272
+        }
+      ]
+    }
+  ]
+}
