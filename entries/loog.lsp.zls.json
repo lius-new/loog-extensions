@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.zls",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.11/loog.lsp.zls-0.1.11-linux-aarch64.loogext",
+          "sha256": "19a34cf1b1b7a6873f0df083f446428ea19240babfeb536da575fe4c4b2bc448",
+          "size": 5849683
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.11/loog.lsp.zls-0.1.11-linux-x86_64.loogext",
+          "sha256": "b068173705c2e2381f3e854cdb843643202f12e0207d7d9d05ced121e7e4fd1c",
+          "size": 5978589
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.11/loog.lsp.zls-0.1.11-macos-aarch64.loogext",
+          "sha256": "0b114e43778e490c9a2aa5feddf53eba715f4ddf498f6929a88c0f29a45ddd3d",
+          "size": 2053578
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.11/loog.lsp.zls-0.1.11-macos-x86_64.loogext",
+          "sha256": "177bfd8fb20c518b9f539429511f343a6e62176703deefa2715fe51cbbba554d",
+          "size": 2114227
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.11/loog.lsp.zls-0.1.11-windows-aarch64.loogext",
+          "sha256": "a5c211ebc02df4fb087a1496e1d5d88e9e3085e97d87a3e5aba46af64aa958ea",
+          "size": 5357987
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.11/loog.lsp.zls-0.1.11-windows-x86_64.loogext",
+          "sha256": "a01c614a5fcd355682ea9d2eafe34bd3f43dbaf4c00def15b1e09c213c9350c6",
+          "size": 5617449
+        }
+      ]
+    }
+  ]
+}
