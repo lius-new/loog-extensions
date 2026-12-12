@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.eslint",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.eslint-v0.1.11/loog.lsp.eslint-0.1.11-any.loogext",
+          "sha256": "edabbe18a13dc8d6e8b8c104e0a3deb51e924d8839cbfb28ba3d3e34ff376032",
+          "size": 14276939
+        }
+      ]
+    }
+  ]
+}
