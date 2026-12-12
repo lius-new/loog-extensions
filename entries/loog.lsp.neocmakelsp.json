@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.neocmakelsp",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.11/loog.lsp.neocmakelsp-0.1.11-linux-aarch64.loogext",
+          "sha256": "6ee17143ac6574d104c5cb52d3979b5b6c711dc1d67c9f9d41e5b61921aa2dc8",
+          "size": 3955912
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.11/loog.lsp.neocmakelsp-0.1.11-linux-x86_64.loogext",
+          "sha256": "f54c52c1fba5d5b913f659ae98b739c6ff20a3b5ec7af5825190981e14840d05",
+          "size": 4178324
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.11/loog.lsp.neocmakelsp-0.1.11-macos-aarch64.loogext",
+          "sha256": "74f9393ded3e068c4b163c5d37b53b861fc22065b45945a2bbb3984d87b1f3a2",
+          "size": 7905845
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.11/loog.lsp.neocmakelsp-0.1.11-macos-x86_64.loogext",
+          "sha256": "ab57ed6e37114c8a38e8d695962ace6426d5d58dab5a1e96e15ca4c6066514d3",
+          "size": 7905849
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.11/loog.lsp.neocmakelsp-0.1.11-windows-aarch64.loogext",
+          "sha256": "760cc10a52d6793083d7a928c7873fea573452e59f8c3e2e2c74c654a252f8d6",
+          "size": 4079853
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.11/loog.lsp.neocmakelsp-0.1.11-windows-x86_64.loogext",
+          "sha256": "abcadf8609d24fd97f15fe25dc5ae81fcf77cebcdccaab8aef4e59d3068c7143",
+          "size": 4344980
+        }
+      ]
+    }
+  ]
+}
