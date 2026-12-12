@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.dockerfile",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.dockerfile-v0.1.11/loog.lang.dockerfile-0.1.11-any.loogext",
+          "sha256": "619c54f2cca4e176ecc747427385dcbf90d19be7b65ee9f00217be694ac724bb",
+          "size": 20738
+        }
+      ]
+    }
+  ]
+}
