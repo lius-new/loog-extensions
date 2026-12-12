@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "loog.preview.sqlite",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-previews",
+  "versions": [
+    {
+      "version": "0.2.2",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.sqlite-v0.2.2/loog.preview.sqlite-0.2.2-linux-aarch64.loogext",
+          "sha256": "f8124a2b5c8788ae34f1cdd52ae42fdb694f73c6d98737e65551509aec2703de",
+          "size": 13897378
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.sqlite-v0.2.2/loog.preview.sqlite-0.2.2-linux-x86_64.loogext",
+          "sha256": "9f812162a04e5b6c55071663b2009cf9c5068cd0287ee114879006ac319d819e",
+          "size": 15014686
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.sqlite-v0.2.2/loog.preview.sqlite-0.2.2-macos-aarch64.loogext",
+          "sha256": "6f5ff443f40e0b741afd56293df3055f3336ee8f50eaaf66baf6eab335c96cc8",
+          "size": 13711730
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.sqlite-v0.2.2/loog.preview.sqlite-0.2.2-macos-x86_64.loogext",
+          "sha256": "01abfc47d6a222a55b0a09746a12c9942716ec3c115ea7452906ad4e84fbb28f",
+          "size": 14548056
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.sqlite-v0.2.2/loog.preview.sqlite-0.2.2-windows-aarch64.loogext",
+          "sha256": "b580b46af7d4f8d75f557baa95eefb0bd499226a6f89777fbccd13d63d2e794a",
+          "size": 14845351
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-previews/releases/download/loog.preview.sqlite-v0.2.2/loog.preview.sqlite-0.2.2-windows-x86_64.loogext",
+          "sha256": "b94951c83bb7d305512ad335984fd40bcfaf676ef3db04db51120efc7e45ceec",
+          "size": 16080417
+        }
+      ]
+    }
+  ]
+}
