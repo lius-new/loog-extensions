@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.svelte",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.svelte-v0.1.11/loog.lang.svelte-0.1.11-any.loogext",
+          "sha256": "81d7438e4c72168606d1a126eea31c1c2645e4d54f4e0d75ad6f75059492f808",
+          "size": 51121
+        }
+      ]
+    }
+  ]
+}
