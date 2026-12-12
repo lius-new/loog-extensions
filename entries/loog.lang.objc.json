@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.objc",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.objc-v0.1.11/loog.lang.objc-0.1.11-any.loogext",
+          "sha256": "73f0786cc29f5318fc871af6bf7dc613d8edc0dcb68291df5b27a7be07a04ff4",
+          "size": 291498
+        }
+      ]
+    }
+  ]
+}
