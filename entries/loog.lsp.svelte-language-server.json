@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.svelte-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.svelte-language-server-v0.1.11/loog.lsp.svelte-language-server-0.1.11-any.loogext",
+          "sha256": "7614dfdb777ebe8278994e4d3fa45009be180531f5366f551de9d8ef9a3c0513",
+          "size": 11520578
+        }
+      ]
+    }
+  ]
+}
