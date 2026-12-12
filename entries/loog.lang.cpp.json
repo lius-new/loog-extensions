@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.cpp",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.cpp-v0.1.11/loog.lang.cpp-0.1.11-any.loogext",
+          "sha256": "6929558d7accb6664fbff0ee5f082822e96e6e494003f07cdac1697246a04b8e",
+          "size": 438497
+        }
+      ]
+    }
+  ]
+}
