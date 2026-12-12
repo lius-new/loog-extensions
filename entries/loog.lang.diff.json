@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.diff",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.diff-v0.1.11/loog.lang.diff-0.1.11-any.loogext",
+          "sha256": "2641a4498a81123e5340f15988d6c8d0d2eeca78abab3e7c7f7a36931bf640f8",
+          "size": 10043
+        }
+      ]
+    }
+  ]
+}
