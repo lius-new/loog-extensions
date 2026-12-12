@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lang.gitcommit",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-languages",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.gitcommit-v0.1.11/loog.lang.gitcommit-0.1.11-any.loogext",
+          "sha256": "d67f1987a14a0ab1b522e45f550df46c8564a6ff7fb4469d354623d7407a174b",
+          "size": 232808
+        }
+      ]
+    }
+  ]
+}
