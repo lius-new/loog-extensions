@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "loog.lsp.dockerfile-language-server",
+  "publisher": "Loog",
+  "owners": [
+    "github:lius-new"
+  ],
+  "repository": "https://github.com/lius-new/loog-language-servers",
+  "versions": [
+    {
+      "version": "0.1.11",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.dockerfile-language-server-v0.1.11/loog.lsp.dockerfile-language-server-0.1.11-any.loogext",
+          "sha256": "432228cc0bac944147f57c320fbb5d8ca0afebc6968652a91c7f284a123d15a5",
+          "size": 893698
+        }
+      ]
+    }
+  ]
+}
