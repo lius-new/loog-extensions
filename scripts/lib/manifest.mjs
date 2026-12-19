@@ -354,7 +354,9 @@ export function checkExtension(dir, {built = false, publishing = true} = {}) {
   }
   const kind = validId(id) ? kindOf(id) : null;
   if (kind && !kind.need(contributes)) add(`an extension named ${kind.prefix}* must ${kind.message}`);
-  if (kind?.name === 'highlight' && !(manifest.recommends ?? []).every(item => item.startsWith('loog.lsp.'))) add('a highlight extension recommends only language service extensions (loog.lsp.*)');
+  // A highlight extension suggests language services, and the language packages it embeds (HTML highlights CSS).
+  if (kind?.name === 'highlight' && !(manifest.recommends ?? []).every(item => item.startsWith('loog.lsp.') || item.startsWith('loog.lang.')))
+    add('a highlight extension recommends only language service or highlight extensions (loog.lsp.*, loog.lang.*)');
 
   // Grammars run in a sandbox; a native library would not.
   try { for (const name of files(dir)) if (NATIVE.test(name) && !['language service', 'runtime', 'file preview'].includes(kind?.name)) add(`${name}: native libraries are not allowed in this kind of extension`); }
