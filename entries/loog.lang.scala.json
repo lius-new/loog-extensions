@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.scala-v0.1.12/loog.lang.scala-0.1.12-any.loogext",
+          "sha256": "6551659702d55cf97eefed0198bf4e6c6ce75aee35a547f3d04fac57bbaf3bde",
+          "size": 512729
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

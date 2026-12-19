@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.protobuf-v0.1.12/loog.lang.protobuf-0.1.12-any.loogext",
+          "sha256": "a137cba7658380afd0d9048f3accf8070f408ed1f35e2627dd58f0eb9b912686",
+          "size": 18589
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

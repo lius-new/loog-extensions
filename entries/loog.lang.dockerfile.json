@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.dockerfile-v0.1.12/loog.lang.dockerfile-0.1.12-any.loogext",
+          "sha256": "ba5d5d3b0473c1e4c9d6caaa586a89a695d1026a9ec26ab9a45fd7da903dc601",
+          "size": 22160
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
