@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.hcl-v0.1.12/loog.lang.hcl-0.1.12-any.loogext",
+          "sha256": "0687391121b0ea068309f139209e16ce5b01e30a08181fd45c7a75c263e681af",
+          "size": 34537
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

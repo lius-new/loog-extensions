@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.fish-v0.1.12/loog.lang.fish-0.1.12-any.loogext",
+          "sha256": "35a41b9c8c1432e2983d3598033083b5a7b30779edf96f7cdff18626e7987030",
+          "size": 23118
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
