@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.svelte-v0.1.12/loog.lang.svelte-0.1.12-any.loogext",
+          "sha256": "75fb73fd160ad80e25409ba3394c092bdae3c65b9932ecb685f5a79e902089f4",
+          "size": 51842
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
