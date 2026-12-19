@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.ocaml-v0.1.12/loog.lang.ocaml-0.1.12-any.loogext",
+          "sha256": "005c1dbf9429acb87574fdae62f7ba582c1a33a63d62f51ce2cb1dbcea8feafa",
+          "size": 760645
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
