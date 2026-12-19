@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.dart-v0.1.12/loog.lang.dart-0.1.12-any.loogext",
+          "sha256": "63bcf3e434142dcfdf6f2b17881095ba2207b457b98e93ff8007a20803d6eadc",
+          "size": 126070
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

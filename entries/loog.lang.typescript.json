@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.typescript-v0.1.12/loog.lang.typescript-0.1.12-any.loogext",
+          "sha256": "f5783e7f93e4914afd580b2fb1406048a8dfe13a35028ed2ae5a2b8abcaec2b5",
+          "size": 290221
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

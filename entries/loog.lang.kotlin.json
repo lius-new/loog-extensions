@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.kotlin-v0.1.12/loog.lang.kotlin-0.1.12-any.loogext",
+          "sha256": "67253afbfe2e364f11c2018bd4a8311c92345280395bfcaded1fe0bf39b38249",
+          "size": 405687
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

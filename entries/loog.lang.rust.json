@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.rust-v0.1.12/loog.lang.rust-0.1.12-any.loogext",
+          "sha256": "af9e89fe983dd7f2785d8ead2a975cacdea3977cebd398de7be838ff9d089521",
+          "size": 124904
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

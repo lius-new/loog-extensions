@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.graphql-v0.1.12/loog.lang.graphql-0.1.12-any.loogext",
+          "sha256": "5ecfda0768ff93b8c8b26d2ea4fe4fdb885384c793c5dfc25315399f8bc9dddd",
+          "size": 25039
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

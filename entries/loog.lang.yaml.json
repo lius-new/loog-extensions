@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.yaml-v0.1.12/loog.lang.yaml-0.1.12-any.loogext",
+          "sha256": "c4822de6902e8d07a6c6f4fbb0bca4429c4451a18854db3da5311861116fa877",
+          "size": 42177
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
