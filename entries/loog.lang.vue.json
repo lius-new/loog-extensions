@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.vue-v0.1.12/loog.lang.vue-0.1.12-any.loogext",
+          "sha256": "435ead3af1a246367cc8e2b02fc54f8b2cc6ce3d0cfe2f95bb6e05dd0a917143",
+          "size": 14170
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
