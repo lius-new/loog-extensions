@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.powershell-v0.1.12/loog.lang.powershell-0.1.12-any.loogext",
+          "sha256": "095e1a7012a08990f7d4220df86876f8d7d96c897fae19d516bdae98e19d3eaa",
+          "size": 91059
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {
