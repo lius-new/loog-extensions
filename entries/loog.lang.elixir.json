@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-languages",
   "versions": [
     {
+      "version": "0.1.12",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-languages/releases/download/loog.lang.elixir-v0.1.12/loog.lang.elixir-0.1.12-any.loogext",
+          "sha256": "861a1769fefaa991b91bd15b3fa091961f2fdcfe0b40315799f0da8f564e291b",
+          "size": 163294
+        }
+      ]
+    },
+    {
       "version": "0.1.11",
       "artifacts": [
         {

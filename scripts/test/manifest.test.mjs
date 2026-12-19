@@ -232,8 +232,16 @@ test('requires, recommends and capabilities are checked', t => {
   write(dir, 'manifest.json', manifest);
   const text = problems(dir).join('\n');
   assert.match(text, /invalid requirement/);
-  assert.match(text, /recommends only language service extensions/);
+  assert.match(text, /recommends only language service or highlight extensions/);
   assert.match(text, /unknown capability teleport/);
+});
+
+test('a highlight extension may recommend language services and other highlight extensions', t => {
+  const dir = language(workspace(t));
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  manifest.recommends = ['loog.lsp.pyright', 'loog.lang.css'];
+  write(dir, 'manifest.json', manifest);
+  assert.deepEqual(problems(dir), []);
 });
 
 test('a display language needs a tag, its own name and a catalog of text', t => {
