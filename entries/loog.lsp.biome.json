@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.13/loog.lsp.biome-0.1.13-linux-aarch64.loogext",
+          "sha256": "99bac178fdb09eb2552323d7c935e77cc3efeb8e9ea4b83766164c8c5617e0a1",
+          "size": 23510322
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.13/loog.lsp.biome-0.1.13-linux-x86_64.loogext",
+          "sha256": "5f5e4192ddb7d15a38b19f9daec2a2ed8d59e101a570f1196cde7be47a985fac",
+          "size": 25171756
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.13/loog.lsp.biome-0.1.13-macos-aarch64.loogext",
+          "sha256": "e6fdf3490c309fe3625ce8f7fb51b75d1413a54f5833880727c3a9106c05b7b4",
+          "size": 23290335
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.13/loog.lsp.biome-0.1.13-macos-x86_64.loogext",
+          "sha256": "1cdab1be31d6c00f519c9fbbb5cdc4f7196abe11a54d6e4c97dd0f271afaa257",
+          "size": 24287230
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.13/loog.lsp.biome-0.1.13-windows-aarch64.loogext",
+          "sha256": "7899722e6027d7b22ba9f47717da3a6624ec01f9863eaaf08db444d67ce4d2f3",
+          "size": 25320414
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.biome-v0.1.13/loog.lsp.biome-0.1.13-windows-x86_64.loogext",
+          "sha256": "c50e8fa1d8e4c3bcbe6640f80dfe0fbb0526873046ac09274a074ad8b9c3c91b",
+          "size": 26781261
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
