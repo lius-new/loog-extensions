@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.html-language-server-v0.1.13/loog.lsp.html-language-server-0.1.13-any.loogext",
+          "sha256": "5628274f9777bf5c5b1595d12c587de8097c717f139b8ffc7bb00a1fdf00f1d5",
+          "size": 14277286
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
