@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.graphql-language-server-v0.1.13/loog.lsp.graphql-language-server-0.1.13-any.loogext",
+          "sha256": "26d30b3581548a9235a452a6259422325ea2d855cb7e31932541131059bfb431",
+          "size": 25022935
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
