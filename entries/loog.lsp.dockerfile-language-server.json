@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.dockerfile-language-server-v0.1.13/loog.lsp.dockerfile-language-server-0.1.13-any.loogext",
+          "sha256": "4d46be0f39c8273b1c7921fc3212231b349e99ebe6f37ef1e292d0e02b11f259",
+          "size": 893510
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
