@@ -8,6 +8,41 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.13/loog.lsp.lua-language-server-0.1.13-linux-aarch64.loogext",
+          "sha256": "7dc2c59ed9982e43962e047552589ee7191346748696e68cceedf376791e2204",
+          "size": 3080876
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.13/loog.lsp.lua-language-server-0.1.13-linux-x86_64.loogext",
+          "sha256": "8d3bf69162aa5ef1731fc569d750cf857fc5a10ff5f82b832da91ee2757a4f01",
+          "size": 4102196
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.13/loog.lsp.lua-language-server-0.1.13-macos-aarch64.loogext",
+          "sha256": "91b5f991ea9a7dc8f8f595c00f7affe74b49911370629691434f1b41fbb743ad",
+          "size": 3694066
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.13/loog.lsp.lua-language-server-0.1.13-macos-x86_64.loogext",
+          "sha256": "4a959da1e1aa00de5f14371f36c07fb0f71db455c5f6880f67827d961f3d7d49",
+          "size": 2769428
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.lua-language-server-v0.1.13/loog.lsp.lua-language-server-0.1.13-windows-x86_64.loogext",
+          "sha256": "8003d586b86bcc41301e4578699555011ca66056d9670fa3f6e92ec2c3c0c218",
+          "size": 4551367
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
