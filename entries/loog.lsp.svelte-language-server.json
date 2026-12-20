@@ -8,6 +8,17 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.svelte-language-server-v0.1.13/loog.lsp.svelte-language-server-0.1.13-any.loogext",
+          "sha256": "f43fc0fbe4512bb351b49be9b23b8e8c01c2f1bd5153320a5784aa190923a43b",
+          "size": 11520439
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
