@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.13/loog.lsp.taplo-0.1.13-linux-aarch64.loogext",
+          "sha256": "97bfc748bb425fb2cd36f1a3d184fec10496054d0320228328aa3e6f846f4198",
+          "size": 5284520
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.13/loog.lsp.taplo-0.1.13-linux-x86_64.loogext",
+          "sha256": "03aa20884d1262caa9626b9e808f8888a0b253689a44237a228f69a8431364ed",
+          "size": 5690558
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.13/loog.lsp.taplo-0.1.13-macos-aarch64.loogext",
+          "sha256": "0c3cadd742d7544cbbf011145f88f18882138394b9aa9da3ecba7b25606a742c",
+          "size": 5261389
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.13/loog.lsp.taplo-0.1.13-macos-x86_64.loogext",
+          "sha256": "9320ddc047b37744cac2ead68cb93f657e86793307845a03427c396920b2a870",
+          "size": 5486307
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.13/loog.lsp.taplo-0.1.13-windows-aarch64.loogext",
+          "sha256": "6b9947732f6825fdbe4c13e793aa771994147e8fbc4ea70ae4721412c89b48c8",
+          "size": 5513405
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.taplo-v0.1.13/loog.lsp.taplo-0.1.13-windows-x86_64.loogext",
+          "sha256": "e2aac79ce9c4a225b9b079542edb856bae6cb0fd0f2142e6e90fe8681f45c104",
+          "size": 5825840
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
