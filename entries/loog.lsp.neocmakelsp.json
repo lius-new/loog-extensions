@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.13/loog.lsp.neocmakelsp-0.1.13-linux-aarch64.loogext",
+          "sha256": "a273d91e407dceb3eb698f192fa6513d516f3e0ee0717dadb93c8bc952302d06",
+          "size": 3955785
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.13/loog.lsp.neocmakelsp-0.1.13-linux-x86_64.loogext",
+          "sha256": "c380379605511dbe8b39e02fb876e4d31172ea91e0fde02c980d03791a9465ae",
+          "size": 4178198
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.13/loog.lsp.neocmakelsp-0.1.13-macos-aarch64.loogext",
+          "sha256": "706cafb726ecb0748cbc06b9f96ec7327edd7ed46b1324a1c7b8e45d1dc1d388",
+          "size": 7905638
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.13/loog.lsp.neocmakelsp-0.1.13-macos-x86_64.loogext",
+          "sha256": "614d9a60b2283312ee2cef8700c2b988a2a407d9a7aaab47f4fd800100a4f4ce",
+          "size": 7905648
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.13/loog.lsp.neocmakelsp-0.1.13-windows-aarch64.loogext",
+          "sha256": "5037278943889960054dd448409c8711394662199b5ba5a8abef366ec9cf1b73",
+          "size": 4079753
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.neocmakelsp-v0.1.13/loog.lsp.neocmakelsp-0.1.13-windows-x86_64.loogext",
+          "sha256": "e7f7dee9b16d5f27966ca3cfaa336160ca9312839caef6b226d0dca799e89423",
+          "size": 4344736
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
