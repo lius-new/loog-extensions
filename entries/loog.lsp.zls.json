@@ -8,6 +8,47 @@
   "repository": "https://github.com/lius-new/loog-language-servers",
   "versions": [
     {
+      "version": "0.1.13",
+      "artifacts": [
+        {
+          "platform": "linux-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.13/loog.lsp.zls-0.1.13-linux-aarch64.loogext",
+          "sha256": "31547ac393ab1c4a77ea01bba5a73580e7ab87ba7b5c5d89b2cefde331988e19",
+          "size": 5849512
+        },
+        {
+          "platform": "linux-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.13/loog.lsp.zls-0.1.13-linux-x86_64.loogext",
+          "sha256": "b8a1433e59209b2f7b3b2ea49bb60b084d3afb7f204ef7b080e4f77a9074833b",
+          "size": 5978364
+        },
+        {
+          "platform": "macos-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.13/loog.lsp.zls-0.1.13-macos-aarch64.loogext",
+          "sha256": "e1764bebf6b58eab9892cf0b4a86a54e7de1a15037b84b5f551cb7ffd08483e0",
+          "size": 2053318
+        },
+        {
+          "platform": "macos-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.13/loog.lsp.zls-0.1.13-macos-x86_64.loogext",
+          "sha256": "4cfb62bf691d6dcbcfedade9d4b2c67e659bf68d661dfb92e2ee9bca6b0dc8ab",
+          "size": 2114000
+        },
+        {
+          "platform": "windows-aarch64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.13/loog.lsp.zls-0.1.13-windows-aarch64.loogext",
+          "sha256": "61c7442481f60ece5b5105ac7676762162991835c4e7e5da041ab8b501f0453d",
+          "size": 5357727
+        },
+        {
+          "platform": "windows-x86_64",
+          "url": "https://github.com/lius-new/loog-language-servers/releases/download/loog.lsp.zls-v0.1.13/loog.lsp.zls-0.1.13-windows-x86_64.loogext",
+          "sha256": "49b168f5716468a9e3bf0793666c53c83783f24c8d5b5879ad85b4c4a9fcdbdf",
+          "size": 5617234
+        }
+      ]
+    },
+    {
       "version": "0.1.12",
       "artifacts": [
         {
